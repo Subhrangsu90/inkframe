@@ -1,25 +1,33 @@
-import { Component, DestroyRef, inject } from '@angular/core';
-import { Editor } from '@inkframe-ui/editor';
-import { createCollabPlugins } from '@inkframe-ui/editor/collab';
-import { createYDoc } from '@inkframe-ui/model/ydoc';
+import { Component, inject, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, type CanDeactivateFn } from '@angular/router';
+import { map } from 'rxjs';
+import { LiveEditor } from '../live-editor';
 
-/**
- * A document held only in this tab's memory. The id in the address isn't used
- * until the server and the live connection exist (steps 4 and 5 of Phase 0).
- */
+/** `/doc/:id` */
 @Component({
   selector: 'if-editor-page',
-  imports: [Editor],
+  imports: [LiveEditor],
+  // The router keeps this page when only the id changes, so 'track' replaces the editor.
   template: `
-    <p>Nothing is saved yet. Closing this tab deletes the text.</p>
-    <ink-editor [plugins]="plugins" />
+    @for (id of [id()]; track id) {
+      <if-live-editor [documentId]="id" />
+    }
   `,
 })
 export class EditorPage {
-  private readonly ydoc = createYDoc();
-  protected readonly plugins = createCollabPlugins(this.ydoc);
+  protected readonly id = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
+    { requireSync: true },
+  );
+  private readonly editor = viewChild(LiveEditor);
 
-  constructor() {
-    inject(DestroyRef).onDestroy(() => this.ydoc.destroy());
+  canLeave(): boolean {
+    return (
+      !this.editor()?.hasUnsaved() ||
+      confirm("Your latest changes aren't saved yet. If you leave now, they are lost.")
+    );
   }
 }
+
+export const canLeaveEditor: CanDeactivateFn<EditorPage> = (page) => page.canLeave();

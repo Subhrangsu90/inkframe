@@ -32,10 +32,14 @@
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.2",
+    "@hocuspocus/provider": "^4.11.0",
     "@inkframe-ui/editor": "workspace:*",
     "@inkframe-ui/model": "workspace:*",
+    "@inkframe/contracts": "workspace:*",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",

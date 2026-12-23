@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
@@ -41,6 +42,9 @@ export class Editor {
   /** The name screen readers announce for the text area. */
   readonly label = input('Document');
 
+  /** The text can be read and copied, but not changed. */
+  readonly readOnly = input(false);
+
   private view?: EditorView;
 
   constructor() {
@@ -54,12 +58,19 @@ export class Editor {
           // The given plugins come first, so their shortcuts win.
           plugins: [...this.plugins(), keymap(baseKeymap)],
         }),
+        editable: () => !this.readOnly(),
         attributes: () => ({
           role: 'textbox',
           'aria-multiline': 'true',
+          'aria-readonly': String(this.readOnly()),
           'aria-label': this.label(),
         }),
       });
+    });
+    // ProseMirror asks for `editable` again only when its props are set.
+    effect(() => {
+      this.readOnly();
+      this.view?.setProps({});
     });
     inject(DestroyRef).onDestroy(() => this.view?.destroy());
   }

@@ -18,6 +18,18 @@ describe('Editor', () => {
     expect(area?.querySelectorAll('p').length).toBe(1);
   });
 
+  it('can be made read-only and editable again', async () => {
+    const { fixture, host } = await render();
+    const area = host.querySelector('[role="textbox"]');
+    fixture.componentRef.setInput('readOnly', true);
+    await fixture.whenStable();
+    expect(area?.getAttribute('contenteditable')).toBe('false');
+    expect(area?.getAttribute('aria-readonly')).toBe('true');
+    fixture.componentRef.setInput('readOnly', false);
+    await fixture.whenStable();
+    expect(area?.getAttribute('contenteditable')).toBe('true');
+  });
+
   it('removes the ProseMirror view when it is destroyed', async () => {
     const { fixture, host } = await render();
     fixture.destroy();

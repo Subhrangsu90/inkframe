@@ -53,6 +53,24 @@ jobs:
   e2e:
     name: End-to-end (Chrome, Firefox, WebKit)
     runs-on: ubuntu-latest
+    # The same ports as infra/compose.yaml, so the example settings fit.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ['5440:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+      valkey:
+        image: valkey/valkey:9.2-alpine
+        ports: ['6390:6379']
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+      mailpit:
+        image: axllent/mailpit:v1.35
+        ports: ['1025:1025', '8025:8025']
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -61,6 +79,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Create the database roles
+        run: psql postgres://postgres:postgres@localhost:5440/postgres -v ON_ERROR_STOP=1 -f infra/postgres/init.sql
+      - run: cp apps/server/.env.example apps/server/.env
       - run: pnpm --filter @inkframe/e2e exec playwright install --with-deps
       - run: pnpm test:e2e
       - if: ${{ !cancelled() }}

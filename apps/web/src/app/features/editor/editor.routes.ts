@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
-import { EditorPage } from './pages/editor-page';
+import { canLeaveEditor, EditorPage } from './pages/editor-page';
 
-export const editorRoutes: Routes = [{ path: '', component: EditorPage }];
+export const editorRoutes: Routes = [
+  { path: '', component: EditorPage, canDeactivate: [canLeaveEditor] },
+];

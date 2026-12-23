@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { newDocument } from './documents';
 
 const ownHosts = new Set(['localhost', '127.0.0.1']);
 
@@ -8,7 +9,7 @@ test('the app loads', async ({ page }) => {
 });
 
 // U4 and PLT-02: no tracking and no third-party requests. Add every new page here.
-const pages = ['/', '/doc/test'];
+const pages = ['/', '/dev'];
 
 test('the app makes no third-party requests', async ({ page }) => {
   const thirdParty: string[] = [];
@@ -19,7 +20,7 @@ test('the app makes no third-party requests', async ({ page }) => {
     }
   });
 
-  for (const path of pages) {
+  for (const path of [...pages, `/doc/${await newDocument(page)}`]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
   }
