@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { loadConfig } from './config/env';
-import { createDb } from './platform/db';
-import { createValkey } from './platform/queue';
+import { loadConfig } from './common/config/env';
+import { createDb } from './common/config/db';
+import { createValkey } from './common/config/queue';
 
 // The worker runs background jobs from the BullMQ queue on Valkey. The first
 // job, merging document updates, arrives in step 5 of the plan's order for the

@@ -13,13 +13,16 @@ const Env = z.object({
   VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
 });
 
-export type Config = z.infer<typeof Env>;
+type Config = z.infer<typeof Env>;
 
 /** Reads and checks the environment once at start. A bad value stops the process. */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
   const result = Env.safeParse(env);
   if (!result.success) {
     throw new Error(`Invalid environment:\n${z.prettifyError(result.error)}`);
   }
   return result.data;
-}
+};
+
+export { loadConfig };
+export type { Config };

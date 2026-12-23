@@ -269,11 +269,15 @@ A feature folder holds `pages/`, `components/`, `data/` (services and state) and
 src/
 ├── web.ts                      entry: REST, auth, collaboration
 ├── worker.ts                   entry: background jobs
-├── config/                     environment variables checked with Zod at start
-├── platform/                   database, transactions with user, queue, storage,
-│                               email, logging, errors, rate limits
+├── app.ts                      middleware, routes, error handler
+├── common/
+│   ├── config/                 environment variables checked with Zod at start,
+│   │                           database, transactions with user, queue, storage, email
+│   ├── dto/                    base class for request DTOs
+│   ├── middleware/             validation, errors, rate limits
+│   └── utils/                  ApiError, ApiResponse, logging
 ├── modules/<name>/             <name>.routes.ts, .controller.ts, .service.ts,
-│                               .repository.ts, .jobs.ts, tests
+│                               .repository.ts, .tables.ts, .jobs.ts, dto/, tests
 └── access/can.ts               the one access function
 drizzle/                        SQL migrations
 ```
@@ -460,7 +464,7 @@ Yjs lets people keep typing without a connection and merges everything when it r
 | `ai` | Provider proxy, streaming, quotas |
 | `billing` | Plans, limits, signed webhooks |
 
-Each module has routes, a controller, a service, a repository and Zod schemas. Controllers contain no business rules.
+Each module has routes, a controller, a service, a repository and DTOs. A DTO is a class that checks one request with a Zod schema from `packages/contracts`. Controllers contain no business rules. The code style is in `docs/decisions/0005-server-layout.md`.
 
 **Background jobs** use BullMQ on Valkey, connected with `ioredis`: merging document updates, JSON copy and search index, automatic versions, DOCX and PDF conversion, email, trash purge, image cleanup, version thinning, account deletion.
 

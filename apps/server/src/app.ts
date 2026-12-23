@@ -1,35 +1,25 @@
-import type { ErrorBody, HealthResponse } from '@inkframe/contracts';
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
-import express, { type ErrorRequestHandler, type Express } from 'express';
-import type { Config } from './config/env';
+import express, { type Express, type RequestHandler } from 'express';
+import type { Config } from './common/config/env';
+import { errorHandler, notFound } from './common/middleware/error.middleware';
+import healthRoutes from './modules/health/health.routes';
 
-export function createApp(_config: Config): Express {
+/** API responses are never cached (product plan, section 4.4). */
+const noStore: RequestHandler = (_req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+};
+
+const createApp = (_config: Config): Express => {
   const app = express();
   app.disable('x-powered-by');
 
-  const v1 = express.Router();
-  // API responses are never cached (product plan, section 4.4).
-  v1.use((_req, res, next) => {
-    res.set('Cache-Control', 'no-store');
-    next();
-  });
-  v1.get('/health', (_req, res) => {
-    const body: HealthResponse = { status: 'ok', schemaVersion: SCHEMA_VERSION };
-    res.json(body);
-  });
-  app.use('/v1', v1);
+  app.use('/v1', noStore);
+  app.use('/v1/health', healthRoutes);
 
-  app.use((_req, res) => {
-    const body: ErrorBody = { code: 'not_found', message: 'There is nothing at this address.' };
-    res.status(404).json(body);
-  });
-
-  const onError: ErrorRequestHandler = (error, _req, res, _next) => {
-    console.error(error);
-    const body: ErrorBody = { code: 'internal', message: 'Something went wrong on the server.' };
-    res.status(500).json(body);
-  };
-  app.use(onError);
+  app.use(notFound);
+  app.use(errorHandler);
 
   return app;
-}
+};
+
+export { createApp };

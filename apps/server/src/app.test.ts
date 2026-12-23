@@ -3,7 +3,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app';
-import { loadConfig } from './config/env';
+import { loadConfig } from './common/config/env';
 
 let server: Server;
 let base: string;

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Pool } from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
-import { serviceUrl } from '../test/services';
+import { serviceUrl } from '../../test/services';
 import { createDb, withUser, type Db } from './db';
 
 const roles = {

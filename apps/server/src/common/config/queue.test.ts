@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Queue, QueueEvents, Worker } from 'bullmq';
 import type { Redis } from 'ioredis';
 import { afterAll, describe, expect, it } from 'vitest';
-import { serviceUrl } from '../test/services';
+import { serviceUrl } from '../../test/services';
 import { createValkey } from './queue';
 
 const url = serviceUrl('VALKEY_URL');

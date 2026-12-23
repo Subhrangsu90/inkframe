@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { loadConfig } from './config/env';
+import { loadConfig } from './common/config/env';
 
 const config = loadConfig();
 const server = createApp(config).listen(config.PORT, (error) => {
