@@ -18,6 +18,7 @@ interface WriteQueueOptions {
 }
 
 interface Waiting extends NewUpdate {
+  saved: Promise<void>;
   stored: () => void;
   refused: (error: Error) => void;
 }
@@ -148,14 +149,25 @@ const createWriteQueue = ({
     // A copy, as the network layer may use its buffer again.
     const own = update.slice();
     const { waiting } = queue;
-    const saved = new Promise<void>((stored, refused) => {
-      waiting.push({ userId, update: own, stored, refused });
+    let stored!: () => void;
+    let refused!: (error: Error) => void;
+    const saved = new Promise<void>((resolve, reject) => {
+      stored = resolve;
+      refused = reject;
     });
+    waiting.push({ userId, update: own, saved, stored, refused });
     queue.bytes += own.byteLength;
     setFull(documentId, queue);
     schedule(documentId, queue, closing ? 0 : intervalMs);
     return saved;
   };
+
+  /**
+   * Resolves once everything that waits for the document now is stored. Rejects
+   * if the last of it never will be.
+   */
+  const whenStored = (documentId: string): Promise<void> =>
+    queues.get(documentId)?.waiting.at(-1)?.saved ?? Promise.resolve();
 
   const isFull = (documentId: string): boolean => queues.get(documentId)?.full ?? false;
 
@@ -187,7 +199,7 @@ const createWriteQueue = ({
     return allStored;
   };
 
-  return { add, isFull, close };
+  return { add, isFull, whenStored, close };
 };
 
 type WriteQueue = ReturnType<typeof createWriteQueue>;

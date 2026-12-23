@@ -10,7 +10,9 @@ import { createDb, type Db } from '../../common/config/db';
 import type { Mail } from '../../common/config/email';
 import { errorHandler } from '../../common/middleware/error.middleware';
 import { output } from '../../common/utils/logger';
+import { createUnusedCollab } from '../../test/collab';
 import { serviceUrl } from '../../test/services';
+import { createDocumentsService } from '../documents/documents.service';
 import { createAuthenticate } from './auth.middleware';
 import { createAuth } from './auth.service';
 import { account, session, user, verification } from './auth.tables';
@@ -52,7 +54,10 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
   beforeAll(async () => {
     const app = express();
     app.get('/me', createAuthenticate(auth), (req, res) => void res.json(req.user));
-    app.use(createApp({ appOrigin: ORIGIN, auth, db: appDb }));
+    const documents = createDocumentsService(appDb);
+    app.use(
+      createApp({ appOrigin: ORIGIN, auth, documents, collab: createUnusedCollab(documents) }),
+    );
     app.use(errorHandler);
     server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));

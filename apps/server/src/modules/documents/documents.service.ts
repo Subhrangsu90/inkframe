@@ -48,11 +48,28 @@ const checkId = (id: string): void => {
  * What a signed-in person can do with documents. Only `open` says that a document
  * exists but isn't theirs; everything else answers 404 (product plan, 4.14).
  */
-const createDocumentsService = (db: Db) => {
+const createDocumentsService = (
+  db: Db,
+  /** Called after a change that affects who may read or edit the document. */
+  onAccessChange: (documentId: string) => void = () => undefined,
+) => {
   /** The document, if this person may do `action` to it. */
   const findFor = async (tx: Tx, userId: string, id: string, action: Action) => {
     const row = await repository.findById(tx, id);
     return row && can({ id: userId }, action, row) ? row : undefined;
+  };
+
+  /** The document for someone who opens it by its id, or the reason they can't. */
+  const findToOpen = async (userId: string, id: string): Promise<DocumentRow> => {
+    checkId(id);
+    return withUser(db, userId, async (tx) => {
+      const row = await findFor(tx, userId, id, 'read');
+      if (row) return row;
+      if (await repository.exists(tx, id)) {
+        throw ApiError.forbidden('You do not have access to this document.', 'no_access');
+      }
+      throw ApiError.notFound(NOT_FOUND);
+    });
   };
 
   /** Checks access, then changes the document. `change` gets the row as it was. */
@@ -104,27 +121,40 @@ const createDocumentsService = (db: Db) => {
       });
     },
 
-    open: async (userId: string, id: string): Promise<Document> => {
-      checkId(id);
-      return withUser(db, userId, async (tx) => {
-        const row = await findFor(tx, userId, id, 'read');
-        if (row) return toDocument(row);
-        if (await repository.exists(tx, id)) {
-          throw ApiError.forbidden('You do not have access to this document.', 'no_access');
-        }
-        throw ApiError.notFound(NOT_FOUND);
-      });
+    open: async (userId: string, id: string): Promise<Document> =>
+      toDocument(await findToOpen(userId, id)),
+
+    /**
+     * For a live connection. A document in the trash can be read, but not edited.
+     * `documentId` is the id as stored: the same id in capitals would open a second
+     * live copy of the document.
+     */
+    access: async (
+      userId: string,
+      id: string,
+    ): Promise<{ documentId: string; canEdit: boolean }> => {
+      const row = await findToOpen(userId, id);
+      const canEdit = can({ id: userId }, 'edit', row) && row.deletedAt === null;
+      return { documentId: row.id, canEdit };
     },
 
     rename: (userId: string, id: string, { title }: UpdateDocumentBody) =>
       change(userId, id, 'edit', () => ({ title, updatedAt: new Date() })),
 
     /** Repeating it keeps the first date, because the trash is emptied 30 days after it. */
-    trash: (userId: string, id: string) =>
-      change(userId, id, 'manage', (row) => ({ deletedAt: row.deletedAt ?? new Date() })),
+    trash: async (userId: string, id: string): Promise<Document> => {
+      const document = await change(userId, id, 'manage', (row) => ({
+        deletedAt: row.deletedAt ?? new Date(),
+      }));
+      onAccessChange(document.id);
+      return document;
+    },
 
-    restore: (userId: string, id: string) =>
-      change(userId, id, 'manage', () => ({ deletedAt: null })),
+    restore: async (userId: string, id: string): Promise<Document> => {
+      const document = await change(userId, id, 'manage', () => ({ deletedAt: null }));
+      onAccessChange(document.id);
+      return document;
+    },
   };
 };
 

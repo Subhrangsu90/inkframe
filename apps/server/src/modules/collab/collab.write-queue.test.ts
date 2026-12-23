@@ -49,6 +49,24 @@ describe('the write queue', () => {
     expect(store).toHaveBeenCalledExactlyOnceWith('doc', [edit(1), edit(2, 'bob'), edit(3)]);
   });
 
+  it('can tell when everything that waits is stored', async () => {
+    const queue = createWriteQueue({ store });
+    expect(await queue.whenStored('doc')).toBeUndefined();
+    store.mockRejectedValueOnce(new Error('down'));
+    queue.add('doc', edit(1)).catch(() => undefined);
+    const all = follow(queue.whenStored('doc'));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(all.is).toBe('waiting');
+    await vi.advanceTimersByTimeAsync(400);
+    expect(all.is).toBe('saved');
+
+    store.mockRejectedValueOnce(new DocumentGoneError());
+    queue.add('doc', edit(2)).catch(() => undefined);
+    const lost = follow(queue.whenStored('doc'));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(lost.is).toBe('refused');
+  });
+
   it('says saved only after the database has answered', async () => {
     let answer = () => {};
     store.mockImplementation(() => new Promise((resolve) => (answer = resolve)));

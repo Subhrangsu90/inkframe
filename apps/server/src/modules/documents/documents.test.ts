@@ -13,6 +13,7 @@ import ApiError from '../../common/utils/api-error';
 import { serviceUrl } from '../../test/services';
 import { user } from '../auth/auth.tables';
 import createDocumentsRoutes from './documents.routes';
+import { createDocumentsService } from './documents.service';
 import { documents } from './documents.tables';
 
 const appUrl = serviceUrl('DATABASE_URL');
@@ -51,7 +52,8 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('/v1/documents', () => {
     [alice, bob] = [await newPerson(), await newPerson()];
     const app = express();
     app.use(express.json());
-    app.use('/v1/documents', createDocumentsRoutes(connect(appUrl ?? ''), authenticate));
+    const service = createDocumentsService(connect(appUrl ?? ''));
+    app.use('/v1/documents', createDocumentsRoutes(service, authenticate));
     app.use(errorHandler);
     server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));

@@ -47,6 +47,12 @@ const documentUpdates = pgTable(
       to: systemRole,
       withCheck: sql`true`,
     }),
+    // To open a document for live editing, after the person's access is checked.
+    pgPolicy('document_updates_select_system', {
+      for: 'select',
+      to: systemRole,
+      using: sql`true`,
+    }),
   ],
 );
 

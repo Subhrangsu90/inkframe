@@ -1,12 +1,14 @@
 import express, { type Express, type RequestHandler } from 'express';
-import type { Db } from './common/config/db';
 import { errorHandler, notFound } from './common/middleware/error.middleware';
 import { requireOrigin } from './common/middleware/origin.middleware';
 import { requestLog } from './common/middleware/request-log.middleware';
 import { createAuthenticate } from './modules/auth/auth.middleware';
 import createAuthRoutes from './modules/auth/auth.routes';
 import type { Auth } from './modules/auth/auth.service';
+import createCollabRoutes from './modules/collab/collab.routes';
+import type { CollabService } from './modules/collab/collab.service';
 import createDocumentsRoutes from './modules/documents/documents.routes';
+import type { DocumentsService } from './modules/documents/documents.service';
 import healthRoutes from './modules/health/health.routes';
 
 /** API responses are never cached (product plan, section 4.4). */
@@ -18,11 +20,11 @@ const noStore: RequestHandler = (_req, res, next) => {
 interface AppOptions {
   appOrigin: string;
   auth: Auth;
-  /** Connected as `inkframe_app`. */
-  db: Db;
+  documents: DocumentsService;
+  collab: CollabService;
 }
 
-const createApp = ({ appOrigin, auth, db }: AppOptions): Express => {
+const createApp = ({ appOrigin, auth, documents, collab }: AppOptions): Express => {
   const app = express();
   app.disable('x-powered-by');
 
@@ -34,7 +36,9 @@ const createApp = ({ appOrigin, auth, db }: AppOptions): Express => {
   app.use(createAuthRoutes(auth));
 
   app.use('/v1', requireOrigin(appOrigin), express.json({ limit: '100kb' }));
-  app.use('/v1/documents', createDocumentsRoutes(db, createAuthenticate(auth)));
+  const authenticate = createAuthenticate(auth);
+  app.use('/v1/documents', createCollabRoutes(collab, authenticate));
+  app.use('/v1/documents', createDocumentsRoutes(documents, authenticate));
 
   app.use(notFound);
   app.use(errorHandler);

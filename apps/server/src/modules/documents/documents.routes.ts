@@ -1,13 +1,12 @@
 import { Router, type RequestHandler } from 'express';
-import type { Db } from '../../common/config/db';
 import validate from '../../common/middleware/validate.middleware';
 import { createDocumentsController } from './documents.controller';
-import { createDocumentsService } from './documents.service';
+import type { DocumentsService } from './documents.service';
 import CreateDocumentDto from './dto/create-document.dto';
 import UpdateDocumentDto from './dto/update-document.dto';
 
-const createDocumentsRoutes = (db: Db, authenticate: RequestHandler) => {
-  const controller = createDocumentsController(createDocumentsService(db));
+const createDocumentsRoutes = (service: DocumentsService, authenticate: RequestHandler) => {
+  const controller = createDocumentsController(service);
   const router = Router();
 
   router.use(authenticate);

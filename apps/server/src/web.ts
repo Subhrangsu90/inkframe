@@ -2,8 +2,14 @@ import { createApp } from './app';
 import { createDb } from './common/config/db';
 import { createSendMail } from './common/config/email';
 import { loadConfig } from './common/config/env';
+import { createValkey } from './common/config/queue';
 import { captureConsole, log, logCrashes } from './common/utils/logger';
 import { createAuth } from './modules/auth/auth.service';
+import { createCollabLive } from './modules/collab/collab.live';
+import { createCollabRepository } from './modules/collab/collab.repository';
+import { createCollabService } from './modules/collab/collab.service';
+import { createCollabTokens } from './modules/collab/collab.tokens';
+import { createDocumentsService } from './modules/documents/documents.service';
 
 // Before the log takes over: a wrong setting is named on the console.
 const config = loadConfig();
@@ -11,23 +17,36 @@ captureConsole();
 logCrashes();
 
 const { db, pool } = createDb(config.DATABASE_URL);
-const auth = createAuth({ config, db, sendMail: createSendMail(config) });
-const server = createApp({ appOrigin: config.APP_ORIGIN, auth, db }).listen(
-  config.PORT,
-  (error) => {
-    if (error) throw error;
-    log.info('web started', { port: config.PORT });
-  },
-);
+// The timeout lets the write queue try again when the database hangs.
+const system = createDb(config.DATABASE_SYSTEM_URL, { timeoutMs: 5_000 });
+const valkey = createValkey(config.VALKEY_URL, { failFast: true });
 
-// Stop taking requests and finish the ones in flight. Once collaboration
-// ships, every write queue is emptied here first (product plan, 4.4).
-function shutDown(signal: NodeJS.Signals): void {
+const auth = createAuth({ config, db, sendMail: createSendMail(config) });
+const documents = createDocumentsService(db, (documentId) => live.accessChanged(documentId));
+const collab = createCollabService({ documents, tokens: createCollabTokens(valkey) });
+const live = createCollabLive({
+  appOrigin: config.APP_ORIGIN,
+  service: collab,
+  repository: createCollabRepository(system.db),
+});
+
+const app = createApp({ appOrigin: config.APP_ORIGIN, auth, documents, collab });
+const server = app.listen(config.PORT, (error) => {
+  if (error) throw error;
+  log.info('web started', { port: config.PORT });
+});
+live.attach(server);
+
+// Stop taking requests, finish the ones in flight, and store every edit that
+// still waits (product plan, 4.4).
+const shutDown = async (signal: NodeJS.Signals): Promise<void> => {
   log.info('web shutting down', { signal });
-  server.close(async () => {
-    await pool.end();
-    process.exit(0);
-  });
-}
+  const answered = new Promise((resolve) => server.close(resolve));
+  await live.close();
+  await answered;
+  valkey.disconnect();
+  await Promise.all([pool.end(), system.pool.end()]);
+  process.exit(0);
+};
 process.once('SIGTERM', shutDown);
 process.once('SIGINT', shutDown);

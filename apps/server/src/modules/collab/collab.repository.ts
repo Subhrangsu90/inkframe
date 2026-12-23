@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import type { Db } from '../../common/config/db';
 import { documentUpdates } from './collab.tables';
 
@@ -31,7 +32,19 @@ const createCollabRepository = (db: Db) => ({
       throw error;
     }
   },
+
+  /** Every edit of the document. Yjs needs no order, but this one is the cheapest to apply. */
+  load: async (documentId: string): Promise<Uint8Array[]> => {
+    const rows = await db
+      .select({ update: documentUpdates.update })
+      .from(documentUpdates)
+      .where(eq(documentUpdates.documentId, documentId))
+      .orderBy(documentUpdates.seq);
+    return rows.map(({ update }) => update);
+  },
 });
 
+type CollabRepository = ReturnType<typeof createCollabRepository>;
+
 export { createCollabRepository, DocumentGoneError };
-export type { NewUpdate };
+export type { CollabRepository, NewUpdate };

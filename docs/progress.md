@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 5: the collaboration endpoint. Of step 4, only Google sign-in is open; it needs keys.
+**Now:** Phase 0, step 5: save confirmations and connection-loss rules in the app. Of step 4, only Google sign-in is open; it needs keys.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -61,9 +61,9 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **5. Collaboration and saving**
 
-- [ ] Collaboration endpoint
-- [x] Write queue and the `document_updates` table; the collaboration endpoint will connect it to live editing
-- [ ] Save confirmations, sent only after the database write
+- [x] Collaboration endpoint on the server: single-use token, access checks, loading, live editing, size limits. The app doesn't connect to it yet
+- [x] Write queue and the `document_updates` table; live editing stores every edit through it
+- [ ] Save confirmations, sent only after the database write (the server sends them; the app doesn't ask for them or show "Saved" yet)
 - [ ] Connection-loss rules
 - [ ] Background job that merges updates and refreshes the JSON copy
 
