@@ -1,0 +1,104 @@
+import { describe, expect, test } from 'vitest';
+import { schema } from '../schema';
+import { DEFAULT_LIMITS, validateDocument, type DocumentLimits } from './index';
+
+const text = (value: string, extra: object = {}) => ({ type: 'text', text: value, ...extra });
+const paragraph = (...content: unknown[]) => ({ type: 'paragraph', content });
+const doc = (...content: unknown[]) => ({ type: 'doc', content });
+
+function code(input: unknown, limits?: DocumentLimits): string {
+  const result = validateDocument(input, limits);
+  return result.ok ? 'ok' : result.error.code;
+}
+
+describe('valid documents', () => {
+  test('come back as the shared schema with nothing changed', () => {
+    const input = doc(paragraph(text('Hello')), { type: 'paragraph' });
+    const result = validateDocument(input);
+    if (!result.ok) throw new Error(result.error.code);
+    expect(result.doc.type).toBe(schema.nodes.doc);
+    expect(result.doc.toJSON()).toEqual(input);
+  });
+});
+
+describe('refused documents', () => {
+  test.each<[string, unknown]>([
+    ['null', null],
+    ['a string', 'doc'],
+    ['a list', []],
+    ['no type', {}],
+    ['a paragraph as the root', paragraph(text('a'))],
+    ['content that is not a list', { type: 'doc', content: {} }],
+    ['a child that is not a node', doc(null)],
+    ['a node without a type', doc({ content: [] })],
+    ['empty text', doc(paragraph(text('')))],
+    ['text that is not a string', doc(paragraph({ type: 'text', text: 1 }))],
+    ['content inside text', doc(paragraph(text('a', { content: [] })))],
+    ['marks that are not a list', doc(paragraph(text('a', { marks: {} })))],
+    ['attributes that are not an object', doc({ type: 'paragraph', attrs: [] })],
+    // ProseMirror would drop this text without an error.
+    ['text on a paragraph', doc({ type: 'paragraph', text: 'lost' })],
+  ])('malformed: %s', (_name, input) => {
+    expect(code(input)).toBe('malformed');
+  });
+
+  test.each<[string, unknown]>([
+    ['a node', doc({ type: 'video' })],
+    ['a mark', doc(paragraph(text('a', { marks: [{ type: 'blink' }] })))],
+    ['a name from Object.prototype', doc({ type: 'constructor' })],
+    [
+      'a mark name from Object.prototype',
+      doc(paragraph(text('a', { marks: [{ type: 'toString' }] }))),
+    ],
+  ])('unknown type: %s', (_name, input) => {
+    expect(code(input)).toBe('unknown_type');
+  });
+
+  // ProseMirror would drop these without an error.
+  test.each(['align', 'constructor'])('unknown attribute: %s', (name) => {
+    expect(code(doc({ type: 'paragraph', attrs: { [name]: 'x' } }))).toBe('unknown_attribute');
+  });
+
+  test.each<[string, unknown]>([
+    ['no paragraph', doc()],
+    ['text directly in the document', doc(text('a'))],
+    ['a paragraph in a paragraph', doc(paragraph(paragraph()))],
+    ['a document in a document', doc(doc(paragraph()))],
+  ])('invalid content: %s', (_name, input) => {
+    expect(code(input)).toBe('invalid_content');
+  });
+
+  test('errors never repeat text from the document', () => {
+    const result = validateDocument(doc(paragraph(text('SECRET'), paragraph(text('SECRET')))));
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toContain('SECRET');
+  });
+});
+
+describe('limits', () => {
+  const input = doc(paragraph(text('abc')), paragraph(text('de')));
+
+  test('a document exactly at every limit is accepted', () => {
+    expect(code(input, { maxDepth: 3, maxNodes: 5, maxTextLength: 5 })).toBe('ok');
+  });
+
+  test.each<[string, Partial<DocumentLimits>]>([
+    ['too_deep', { maxDepth: 2 }],
+    ['too_many_nodes', { maxNodes: 4 }],
+    ['too_much_text', { maxTextLength: 4 }],
+  ])('one over the limit: %s', (expected, limit) => {
+    expect(code(input, { ...DEFAULT_LIMITS, ...limit })).toBe(expected);
+  });
+
+  test('very deep input is refused without overflowing the stack', () => {
+    let nested: object = { type: 'paragraph' };
+    for (let level = 0; level < 100_000; level++) nested = paragraph(nested);
+    expect(code(doc(nested))).toBe('too_deep');
+  });
+
+  test('input that contains itself is refused', () => {
+    const loop: { type: string; content: unknown[] } = { type: 'paragraph', content: [] };
+    loop.content.push(loop);
+    expect(code(doc(loop))).toBe('too_deep');
+  });
+});

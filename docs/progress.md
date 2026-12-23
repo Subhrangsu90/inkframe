@@ -2,8 +2,8 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 2: `packages/model` with paragraph and text only.
-**Last updated:** 2026-12-23
+**Now:** Phase 0, step 3: a basic ProseMirror editor bound to a Yjs document in memory.
+**Last updated:** 2026-12-24
 
 | Phase | Status |
 | --- | --- |
@@ -40,9 +40,9 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **2. Document model**
 
-- [ ] Schema with paragraph and text
-- [ ] Migrations, with fixture tests
-- [ ] Validation
+- [x] Schema with paragraph and text
+- [x] Migration runner, with a fixture for version 1 and a test that fails if a version has no migration or fixture
+- [x] Validation: structure, schema, and depth, node and text limits
 
 **3. Basic editor**
 
