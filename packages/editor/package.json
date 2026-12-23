@@ -1,0 +1,13 @@
+{
+  "name": "@inkframe-ui/editor",
+  "version": "0.0.0",
+  "description": "Inkframe's document editor as an Angular library.",
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

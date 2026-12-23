@@ -1,0 +1,232 @@
+{
+  "manifestVersion": 3,
+  "name": "Inkframe design system",
+  "namespace": "Inkframe",
+  "files": [
+    "components/Banner/README.md",
+    "components/Button/README.md",
+    "components/Callout/README.md",
+    "components/Choice/README.md",
+    "components/CodeBlock/README.md",
+    "components/Comment/README.md",
+    "components/Dialog/README.md",
+    "components/DocumentCard/README.md",
+    "components/DocumentList/README.md",
+    "components/EditorLayout/README.md",
+    "components/EmptyState/README.md",
+    "components/Field/README.md",
+    "components/FloatingToolbar/README.md",
+    "components/Icon/README.md",
+    "components/IconButton/README.md",
+    "components/LibraryPage/README.md",
+    "components/Menu/README.md",
+    "components/PageContent/README.md",
+    "components/PageSetup/README.md",
+    "components/PhoneEditor/README.md",
+    "components/PhoneLibrary/README.md",
+    "components/Presence/README.md",
+    "components/Ruler/README.md",
+    "components/SaveStatus/README.md",
+    "components/SidePanel/README.md",
+    "components/Sidebar/README.md",
+    "components/SignIn/README.md",
+    "components/Skeleton/README.md",
+    "components/StatusBar/README.md",
+    "components/Suggestion/README.md",
+    "components/Table/README.md",
+    "components/TitleBar/README.md",
+    "components/Toast/README.md",
+    "components/Toolbar/README.md",
+    "components/VersionList/README.md",
+    "components/bundle.css",
+    "fonts/IBMPlex-mono-400-normal.woff2",
+    "fonts/IBMPlex-mono-600-normal.woff2",
+    "fonts/IBMPlex-sans-400-italic.woff2",
+    "fonts/IBMPlex-sans-400-normal.woff2",
+    "fonts/IBMPlex-sans-500-normal.woff2",
+    "fonts/IBMPlex-sans-600-normal.woff2",
+    "fonts/IBMPlex-serif-400-italic.woff2",
+    "fonts/IBMPlex-serif-400-normal.woff2",
+    "fonts/IBMPlex-serif-600-normal.woff2",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Banner",
+      "group": "Messages",
+      "summary": "A message that stays above the page until the situation changes."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Starts an action, such as sharing or saving a setting."
+    },
+    {
+      "name": "Callout",
+      "group": "Document",
+      "summary": "A note that stands out from the text: information, success, warning or danger."
+    },
+    {
+      "name": "Choice",
+      "group": "Forms",
+      "summary": "Checkbox, radio button and switch."
+    },
+    {
+      "name": "CodeBlock",
+      "group": "Document",
+      "summary": "Code with line numbers, a language name and a copy button."
+    },
+    {
+      "name": "Comment",
+      "group": "Collaboration",
+      "summary": "A comment with its replies, shown in the side panel."
+    },
+    {
+      "name": "Dialog",
+      "group": "Messages",
+      "summary": "A window for a short task or a decision."
+    },
+    {
+      "name": "DocumentCard",
+      "group": "Library",
+      "summary": "A document in the library's grid view."
+    },
+    {
+      "name": "DocumentList",
+      "group": "Library",
+      "summary": "Documents as rows, for people with many of them."
+    },
+    {
+      "name": "EditorLayout",
+      "group": "Screens",
+      "summary": "The full editor on a desktop screen, built from the other components."
+    },
+    {
+      "name": "EmptyState",
+      "group": "Library",
+      "summary": "Shown when a list has nothing in it."
+    },
+    {
+      "name": "Field",
+      "group": "Forms",
+      "summary": "A label, a text field or select, and a line of help or an error."
+    },
+    {
+      "name": "FloatingToolbar",
+      "group": "Editor bars",
+      "summary": "Appears above selected text with the most used formatting and Comment."
+    },
+    {
+      "name": "Icon",
+      "group": "Actions",
+      "summary": "The icon set is Lucide (ISC license), drawn as lines."
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "A button with only an icon, for actions people repeat often."
+    },
+    {
+      "name": "LibraryPage",
+      "group": "Screens",
+      "summary": "The home of a signed-in person: all their documents."
+    },
+    {
+      "name": "Menu",
+      "group": "Menus",
+      "summary": "A list of actions, or the slash menu for inserting blocks."
+    },
+    {
+      "name": "PageContent",
+      "group": "Document",
+      "summary": "The page and the text styles inside it."
+    },
+    {
+      "name": "PageSetup",
+      "group": "Screens",
+      "summary": "The Page setup dialog, with its three tabs."
+    },
+    {
+      "name": "PhoneEditor",
+      "group": "Screens",
+      "summary": "The editor on a phone, under 768px."
+    },
+    {
+      "name": "PhoneLibrary",
+      "group": "Screens",
+      "summary": "The document library on a phone, with its menu open on the right."
+    },
+    {
+      "name": "Presence",
+      "group": "Collaboration",
+      "summary": "Shows who is in the document and where they are working."
+    },
+    {
+      "name": "Ruler",
+      "group": "Editor bars",
+      "summary": "Shows and changes the left and right margins, above the page."
+    },
+    {
+      "name": "SaveStatus",
+      "group": "Editor bars",
+      "summary": "Tells people whether their words are stored."
+    },
+    {
+      "name": "SidePanel",
+      "group": "Navigation",
+      "summary": "The outline on the left, 240px, and the review panel on the right, 320px."
+    },
+    {
+      "name": "Sidebar",
+      "group": "Navigation",
+      "summary": "The navigation of the document library."
+    },
+    {
+      "name": "SignIn",
+      "group": "Screens",
+      "summary": "Sign-in on a desktop and on a phone."
+    },
+    {
+      "name": "Skeleton",
+      "group": "Library",
+      "summary": "Holds the place of content that is loading."
+    },
+    {
+      "name": "StatusBar",
+      "group": "Editor bars",
+      "summary": "The quiet 28px bar under the page: word count on the left, page, paper and zoom on the right."
+    },
+    {
+      "name": "Suggestion",
+      "group": "Collaboration",
+      "summary": "A proposed change that someone can accept or reject."
+    },
+    {
+      "name": "Table",
+      "group": "Document",
+      "summary": "A table inside a document."
+    },
+    {
+      "name": "TitleBar",
+      "group": "Editor bars",
+      "summary": "The top bar of the editor: back, title, save status, people, Comment, Share and More."
+    },
+    {
+      "name": "Toast",
+      "group": "Messages",
+      "summary": "A short confirmation at the bottom of the screen, and the tooltip."
+    },
+    {
+      "name": "Toolbar",
+      "group": "Editor bars",
+      "summary": "The formatting bar under the title bar, 48px high."
+    },
+    {
+      "name": "VersionList",
+      "group": "Collaboration",
+      "summary": "The list of saved versions in the side panel."
+    }
+  ],
+  "assetGroups": []
+}

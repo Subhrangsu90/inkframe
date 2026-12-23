@@ -1,0 +1,39 @@
+{
+  "name": "@inkframe/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Inkframe's backend: the web process (REST, auth, collaboration) and the worker process (background jobs).",
+  "type": "module",
+  "scripts": {
+    "dev:web": "node --env-file-if-exists=.env --watch --import tsx src/web.ts",
+    "dev:worker": "node --env-file-if-exists=.env --watch --import tsx src/worker.ts",
+    "build": "tsdown",
+    "start:web": "node --env-file-if-exists=.env dist/web.mjs",
+    "start:worker": "node --env-file-if-exists=.env dist/worker.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@inkframe-ui/model": "workspace:*",
+    "@inkframe/contracts": "workspace:*",
+    "bullmq": "^6.9.0",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "ioredis": "^6.2.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsdown": "^0.23.11",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

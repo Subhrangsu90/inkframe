@@ -1,0 +1,59 @@
+# Services for local development only. Every password here is a development value.
+name: inkframe
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - '127.0.0.1:${INKFRAME_POSTGRES_PORT:-5440}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'inkframe']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # The background job queue (BullMQ). Settings match production: jobs are
+  # written to disk, and nothing is evicted when memory runs short.
+  valkey:
+    image: valkey/valkey:9.2-alpine
+    command: ['valkey-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:${INKFRAME_VALKEY_PORT:-6390}:6379'
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # S3-compatible file storage, standing in for Amazon S3 (docs/decisions/0003).
+  storage:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: inkframe
+      RUSTFS_SECRET_KEY: inkframe-dev-secret
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '127.0.0.1:${INKFRAME_S3_PORT:-9000}:9000'
+      - '127.0.0.1:${INKFRAME_S3_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - storage-data:/data
+
+  # Catches every email the server sends. Read them at http://localhost:8025.
+  mail:
+    image: axllent/mailpit:v1.35
+    ports:
+      - '127.0.0.1:${INKFRAME_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${INKFRAME_MAIL_UI_PORT:-8025}:8025'
+
+volumes:
+  postgres-data:
+  valkey-data:
+  storage-data:

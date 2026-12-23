@@ -1,0 +1,52 @@
+{
+  "name": "inkframe",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "ng": "ng",
+    "dev": "pnpm services:up && concurrently -n web,server,worker -c blue,green,magenta \"ng serve web\" \"pnpm --filter @inkframe/server dev:web\" \"pnpm --filter @inkframe/server dev:worker\"",
+    "services:up": "docker compose -f infra/compose.yaml up -d --wait",
+    "services:down": "docker compose -f infra/compose.yaml down",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck && tsc -p apps/web/tsconfig.app.json --noEmit && tsc -p packages/editor/tsconfig.lib.json --noEmit",
+    "test": "pnpm -r test && ng test web --watch=false && ng test editor --watch=false",
+    "test:e2e": "pnpm --filter @inkframe/e2e e2e",
+    "db:generate": "pnpm --filter @inkframe/server db:generate",
+    "db:migrate": "pnpm --filter @inkframe/server db:migrate",
+    "build": "ng build editor && ng build web && pnpm --filter @inkframe/server build"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.2",
+    "@inkframe-ui/editor": "workspace:*",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@inkframe/eslint-config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

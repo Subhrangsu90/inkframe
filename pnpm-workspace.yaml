@@ -1,0 +1,12 @@
+packages:
+  - '.'
+  - 'apps/server'
+  - 'apps/e2e'
+  - 'packages/*'
+  - 'tooling/*'
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

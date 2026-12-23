@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist/
+coverage/
+.angular/
+out-tsc/
+playwright-report/
+test-results/
+# Plans and the generated design system keep their own formatting.
+docs/
