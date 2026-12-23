@@ -171,9 +171,8 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('storing edits in Postgres', () 
       expect(error?.cause?.code).toBe('42501');
     };
 
-    it('lets inkframe_system add and read edits, but not change or delete them', async () => {
+    it('lets inkframe_system add, read and remove edits, but not change them', async () => {
       await denied(system.update(documentUpdates).set({ userId: 'x' }));
-      await denied(system.delete(documentUpdates));
       await denied(system.execute(sql`truncate document_updates`));
     });
 

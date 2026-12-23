@@ -24,6 +24,11 @@ const testDatabase = (name: string): string => {
   url.pathname = '/inkframe_test';
   return url.href;
 };
+const valkey = new URL(
+  process.env['VALKEY_URL'] ?? fileEnv['VALKEY_URL'] ?? 'redis://localhost:6390',
+);
+valkey.pathname = '/1';
+const valkeyUrl = valkey.href;
 export const ownerUrl = testDatabase('DATABASE_OWNER_URL');
 
 export const webCommand = `pnpm ng serve web --port ${WEB_PORT}`;
@@ -36,4 +41,6 @@ export const serverEnv = {
   DATABASE_URL: testDatabase('DATABASE_URL'),
   DATABASE_SYSTEM_URL: testDatabase('DATABASE_SYSTEM_URL'),
   DATABASE_OWNER_URL: ownerUrl,
+  // Apart from the jobs of `pnpm dev`, whose worker uses the other database.
+  VALKEY_URL: valkeyUrl,
 };

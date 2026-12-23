@@ -475,7 +475,7 @@ Each module has routes, a controller, a service, a repository and DTOs. A DTO is
 | Better Auth tables | `user`, `session`, `account`, `verification` | Managed by Better Auth |
 | `documents` | `id`, `owner_id`, `folder_id`, `parent_id`, `title`, `schema_version`, `meta`, `updated_at`, `deleted_at` | `parent_id` is for sub-pages, `folder_id` for folders |
 | `document_updates` | `document_id`, `seq`, `update`, `user_id`, `created_at` | Append-only; merged into the state, then trimmed |
-| `document_states` | `document_id`, `state`, `merged_at` | Merged Yjs state. Loading applies every row still in `document_updates` on top (4.4). |
+| `document_states` | `document_id`, `state`, `merged_at`, `held_at` | Merged Yjs state. `held_at` is set while the waiting edits fail validation. Loading applies every row still in `document_updates` on top (4.4). |
 | `document_content` | `document_id`, `json`, `plain_text`, `search_vector` | Derived; can be rebuilt at any time |
 | `document_versions` | `id`, `document_id`, `name`, `state`, `created_by`, `created_at` | Automatic and named |
 | `folders` | `id`, `owner_id`, `parent_id`, `name` | |

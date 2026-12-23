@@ -1,3 +1,4 @@
+import type { ValidationErrorCode } from '@inkframe-ui/model';
 /**
  * Logs never hold document content, emails, tokens or other things people typed
  * (product plan, section 9.3). So a line is a fixed text plus the fields below,
@@ -18,6 +19,8 @@ interface LogFields {
   job?: string;
   jobId?: string;
   attempt?: number;
+  /** Why a document is not valid. */
+  reason?: ValidationErrorCode;
   signal?: string;
   port?: number;
   error?: unknown;

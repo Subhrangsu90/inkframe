@@ -24,7 +24,9 @@ const SERVICE_RESTART = 1012;
 interface LiveOptions {
   appOrigin: string;
   service: Pick<CollabService, 'connect'>;
-  repository: CollabRepository;
+  repository: Pick<CollabRepository, 'append' | 'load'>;
+  /** Called after edits of the document are in the database. */
+  onStored?: (documentId: string) => void;
   /** One message, such as a large paste. */
   maxMessageBytes?: number;
   /** The whole document, with its editing history. */
@@ -64,6 +66,7 @@ const createCollabLive = ({
   appOrigin,
   service,
   repository,
+  onStored,
   maxMessageBytes = 5_000_000,
   maxDocumentBytes = 20_000_000,
   maxWaitingBytes,
@@ -78,7 +81,10 @@ const createCollabLive = ({
   let closing = false;
 
   const queue = createWriteQueue({
-    store: repository.append,
+    store: async (documentId, updates) => {
+      await repository.append(documentId, updates);
+      onStored?.(documentId);
+    },
     maxWaitingBytes,
     onFullChange: (documentId, full) => {
       if (full) {

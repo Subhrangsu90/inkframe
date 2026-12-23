@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 5: the background job that merges updates. Of step 4, only Google sign-in is open; it needs keys.
+**Now:** Phase 0, step 6: version guards. Of step 4, only Google sign-in is open; it needs keys.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -66,7 +66,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] The editor page edits the live document, with a development-only page (`/dev`) for signing in until step 8
 - [x] Save confirmations, sent only after the database write; the app shows "Saved" only after one
 - [x] Connection-loss rules: "Offline" and its banner after 5 seconds, typing goes on, a warning before leaving with unsaved edits. The 10-minute reminder, "Download a copy" and the expired-session window are in Phase 2
-- [ ] Background job that merges updates and refreshes the JSON copy
+- [x] Background job that merges updates and refreshes the JSON copy; an invalid document is held back with its edits kept, and the worker looks for missed ones every minute
 
 **6. Version guards**
 
@@ -88,10 +88,10 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] After one loses its connection for 30 seconds while both keep typing, they converge
 - [ ] Killing the server right after "Saved" appears loses nothing (passed by hand; needs an automated test)
 - [ ] With the database paused, the status shows "Not saved", and the edits are stored when it returns (passed by hand; needs an automated test)
-- [ ] With the worker or Valkey stopped, editing and saving still work, and merges catch up
+- [ ] With the worker or Valkey stopped, editing and saving still work, and merges catch up (passed by hand; needs an automated test)
 - [ ] After 10 minutes offline with edits on both sides, everything merges
 - [ ] An older client is refused
-- [ ] A merge that runs while an edit with a lower `seq` commits late loses nothing
+- [x] A merge that runs while an edit with a lower `seq` commits late loses nothing
 - [ ] A second user can't read or write the document
 - [ ] Neither running database role can bypass row-level security
 - [ ] After closing the tab, the browser holds no document data

@@ -4,7 +4,9 @@ import { createSendMail } from './common/config/email';
 import { loadConfig } from './common/config/env';
 import { createValkey } from './common/config/queue';
 import { captureConsole, log, logCrashes } from './common/utils/logger';
+import { createJobQueue } from './common/utils/jobs';
 import { createAuth } from './modules/auth/auth.service';
+import { createMergeJob, createMergeRequests } from './modules/collab/collab.jobs';
 import { createCollabLive } from './modules/collab/collab.live';
 import { createCollabRepository } from './modules/collab/collab.repository';
 import { createCollabService } from './modules/collab/collab.service';
@@ -24,10 +26,14 @@ const valkey = createValkey(config.VALKEY_URL, { failFast: true });
 const auth = createAuth({ config, db, sendMail: createSendMail(config) });
 const documents = createDocumentsService(db, (documentId) => live.accessChanged(documentId));
 const collab = createCollabService({ documents, tokens: createCollabTokens(valkey) });
+const repository = createCollabRepository(system.db);
+const mergeQueue = createJobQueue(createMergeJob(repository), valkey);
+const merges = createMergeRequests(mergeQueue);
 const live = createCollabLive({
   appOrigin: config.APP_ORIGIN,
   service: collab,
-  repository: createCollabRepository(system.db),
+  repository,
+  onStored: merges.request,
 });
 
 const app = createApp({ appOrigin: config.APP_ORIGIN, auth, documents, collab });
@@ -44,6 +50,8 @@ const shutDown = async (signal: NodeJS.Signals): Promise<void> => {
   const answered = new Promise((resolve) => server.close(resolve));
   await live.close();
   await answered;
+  // What was not asked for yet is found by the worker.
+  merges.close();
   valkey.disconnect();
   await Promise.all([pool.end(), system.pool.end()]);
   process.exit(0);
