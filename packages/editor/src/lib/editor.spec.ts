@@ -1,21 +1,26 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Editor } from './editor';
 
 describe('Editor', () => {
-  let component: Editor;
-  let fixture: ComponentFixture<Editor>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Editor],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Editor);
-    component = fixture.componentInstance;
+  async function render() {
+    const fixture = TestBed.createComponent(Editor);
+    fixture.componentRef.setInput('label', 'Letter');
     await fixture.whenStable();
+    return { fixture, host: fixture.nativeElement as HTMLElement };
+  }
+
+  it('shows an editable text area with one empty paragraph', async () => {
+    const { host } = await render();
+    const area = host.querySelector('[role="textbox"]');
+    expect(area?.getAttribute('contenteditable')).toBe('true');
+    expect(area?.getAttribute('aria-multiline')).toBe('true');
+    expect(area?.getAttribute('aria-label')).toBe('Letter');
+    expect(area?.querySelectorAll('p').length).toBe(1);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('removes the ProseMirror view when it is destroyed', async () => {
+    const { fixture, host } = await render();
+    fixture.destroy();
+    expect(host.querySelector('.ProseMirror')).toBeNull();
   });
 });

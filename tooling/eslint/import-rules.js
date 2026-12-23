@@ -25,7 +25,11 @@ const packages = [
   '@inkframe-ui/editor',
 ];
 
-/** @type {Record<string, { files: string[], allowed: string[], isPackage: boolean }>} */
+/**
+ * `banned` lists other imports an area may not use. A later area replaces the
+ * rules of an earlier one for the files they share.
+ * @type {Record<string, { files: string[], allowed: string[], isPackage: boolean, banned?: string[] }>}
+ */
 const areas = {
   model: { files: ['packages/model/**'], allowed: [], isPackage: true },
   contracts: { files: ['packages/contracts/**'], allowed: [], isPackage: true },
@@ -35,6 +39,13 @@ const areas = {
     files: ['packages/editor/**'],
     allowed: ['@inkframe-ui/model', '@inkframe-ui/convert'],
     isPackage: true,
+  },
+  // Everything outside /collab stays free of Yjs (product plan, section 8).
+  'editor without /collab': {
+    files: ['packages/editor/src/**'],
+    allowed: ['@inkframe-ui/model', '@inkframe-ui/convert'],
+    isPackage: true,
+    banned: ['yjs', 'y-prosemirror', 'y-protocols', '@inkframe-ui/model/ydoc'],
   },
   web: {
     files: ['apps/web/**'],
@@ -66,6 +77,12 @@ export const importRules = Object.entries(areas).map(([name, area]) => {
     group: [pkg, `${pkg}/*`],
     message: `${name} may not import ${pkg} (product plan, section 4.2).`,
   }));
+  for (const banned of area.banned ?? []) {
+    patterns.push({
+      group: [banned, `${banned}/*`],
+      message: 'Only @inkframe-ui/editor/collab may use Yjs (product plan, section 8).',
+    });
+  }
   if (area.isPackage) {
     patterns.push({
       group: ['@inkframe/server', '@inkframe/e2e'],

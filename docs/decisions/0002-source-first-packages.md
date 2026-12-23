@@ -21,4 +21,5 @@ Every tsconfig uses `"moduleResolution": "bundler"`, so imports inside packages 
 
 - No package build step during development, and no stale `dist` folders.
 - Node.js can't run the server's source directly; it needs `tsx` or the bundle.
+- The Angular dev server runs with `prebundle: false` (`angular.json`). Pre-bundling treats these packages as compiled npm packages and fails on their source. Excluding only them isn't enough: pnpm keeps their own dependencies, such as ProseMirror, out of reach of the repository root.
 - Before publishing `@inkframe-ui/editor`, `model` and `convert` (Phase 7), each needs a build that writes JavaScript and type declarations, with `publishConfig.exports` pointing at them.

@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 3: a basic ProseMirror editor bound to a Yjs document in memory.
+**Now:** Phase 0, step 4: server with sign-in, the `documents` table and access rules.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -46,7 +46,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **3. Basic editor**
 
-- [ ] ProseMirror editor bound to a Yjs document in memory
+- [x] ProseMirror editor bound to a Yjs document in memory, at `/doc/:id`; browser tests pass in Chromium
 
 **4. Server**
 

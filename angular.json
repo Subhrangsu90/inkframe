@@ -58,6 +58,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "prebundle": false
+          },
           "configurations": {
             "production": {
               "buildTarget": "web:build:production"
@@ -82,7 +85,14 @@
         "build": {
           "builder": "@angular/build:library",
           "options": {
-            "tsConfig": "packages/editor/tsconfig.lib.json"
+            "tsConfig": "packages/editor/tsconfig.lib.json",
+            "allowedNonPeerDependencies": [
+              "^@inkframe-ui/model$",
+              "^prosemirror-",
+              "^y-prosemirror$",
+              "^y-protocols$",
+              "^yjs$"
+            ]
           },
           "configurations": {
             "production": {},
