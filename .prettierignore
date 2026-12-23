@@ -5,5 +5,7 @@ coverage/
 out-tsc/
 playwright-report/
 test-results/
+# Written by drizzle-kit.
+apps/server/drizzle/
 # Plans and the generated design system keep their own formatting.
 docs/

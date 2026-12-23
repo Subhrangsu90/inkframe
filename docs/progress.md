@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 4: server with sign-in, the `documents` table and access rules.
+**Now:** Phase 0, step 4: sign-in, then the access function and `documents` routes.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -51,9 +51,11 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 **4. Server**
 
 - [ ] Sign-in
-- [ ] `documents` table, first migrations and row-level security
+- [x] `documents` table, first migration and row-level security
+- [ ] `documents` REST routes
 - [ ] Access function
-- [ ] Errors, and logs without content
+- [x] One error format for every response
+- [ ] Logs without content
 - [ ] Job queue (only the Valkey connection exists)
 
 **5. Collaboration and saving**
