@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { Db } from '../../common/config/db';
 import type { Mail, SendMail } from '../../common/config/email';
 import type { Config } from '../../common/config/env';
+import { log } from '../../common/utils/logger';
 import { existingAccountEmail, resetPasswordEmail, verificationEmail } from './auth.emails';
 import * as tables from './auth.tables';
 
@@ -18,11 +19,9 @@ interface AuthOptions {
 const createAuth = ({ config, db, sendMail }: AuthOptions) => {
   // Not awaited: waiting for the mail server would make an address that has an
   // account answer more slowly than one that hasn't. A lost email can be asked
-  // for again. Only the error code is logged, as the message can hold the address.
+  // for again.
   const sendLater = (mail: Mail) => {
-    sendMail(mail).catch((error: { code?: string }) => {
-      console.error(`auth: an email could not be sent (${error.code ?? 'unknown error'})`);
-    });
+    sendMail(mail).catch((error: unknown) => log.error('email could not be sent', { error }));
   };
 
   return betterAuth({

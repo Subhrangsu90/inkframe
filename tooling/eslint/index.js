@@ -63,6 +63,12 @@ export default defineConfig(
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
   },
+  // The log leaves out document content and personal data; the console doesn't.
+  {
+    files: ['apps/server/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: { 'no-console': 'error' },
+  },
   ...importRules,
   noRelativePackages,
 );

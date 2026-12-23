@@ -2,6 +2,7 @@ import express, { type Express, type RequestHandler } from 'express';
 import type { Db } from './common/config/db';
 import { errorHandler, notFound } from './common/middleware/error.middleware';
 import { requireOrigin } from './common/middleware/origin.middleware';
+import { requestLog } from './common/middleware/request-log.middleware';
 import { createAuthenticate } from './modules/auth/auth.middleware';
 import createAuthRoutes from './modules/auth/auth.routes';
 import type { Auth } from './modules/auth/auth.service';
@@ -26,10 +27,13 @@ const createApp = ({ appOrigin, auth, db }: AppOptions): Express => {
   app.disable('x-powered-by');
 
   app.use(['/v1', '/api'], noStore);
+  // Asked every few seconds by the host, so it stays out of the log.
+  app.use('/v1/health', healthRoutes);
+
+  app.use(requestLog);
   app.use(createAuthRoutes(auth));
 
   app.use('/v1', requireOrigin(appOrigin), express.json({ limit: '100kb' }));
-  app.use('/v1/health', healthRoutes);
   app.use('/v1/documents', createDocumentsRoutes(db, createAuthenticate(auth)));
 
   app.use(notFound);

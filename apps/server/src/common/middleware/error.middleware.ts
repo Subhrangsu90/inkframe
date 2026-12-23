@@ -1,6 +1,7 @@
 import type { ErrorBody } from '@inkframe/contracts';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import ApiError from '../utils/api-error';
+import { log } from '../utils/logger';
 
 /** Runs when no route matched. */
 const notFound: RequestHandler = () => {
@@ -14,10 +15,14 @@ const requestErrorStatus = (error: unknown): number | undefined => {
 };
 
 /** Turns every error into the standard error body. Express knows it by its four parameters. */
-const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
-  // Too late for an error body: Express closes the connection instead.
+const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
+  const requestId: string | undefined = res.locals['requestId'];
+
+  // Too late for an error body, so the connection is cut and the client sees
+  // that the answer is incomplete.
   if (res.headersSent) {
-    next(error);
+    log.error('request failed while answering', { requestId, error });
+    req.socket.destroy();
     return;
   }
 
@@ -36,7 +41,7 @@ const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
     return;
   }
 
-  console.error(error);
+  log.error('request failed', { requestId, error });
   const body: ErrorBody = { code: 'internal', message: 'Something went wrong on the server.' };
   res.status(500).json(body);
 };

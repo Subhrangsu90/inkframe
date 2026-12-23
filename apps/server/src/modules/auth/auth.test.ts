@@ -9,6 +9,7 @@ import { createApp } from '../../app';
 import { createDb, type Db } from '../../common/config/db';
 import type { Mail } from '../../common/config/email';
 import { errorHandler } from '../../common/middleware/error.middleware';
+import { output } from '../../common/utils/logger';
 import { serviceUrl } from '../../test/services';
 import { createAuthenticate } from './auth.middleware';
 import { createAuth } from './auth.service';
@@ -274,14 +275,16 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
   });
 
   it('signs up even when the mail server is down, and logs no address', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const log = vi.spyOn(output, 'write').mockImplementation(() => undefined);
     const email = newEmail();
     sendMail = async () => {
       throw Object.assign(new Error(`could not reach ${email}`), { code: 'ECONNREFUSED' });
     };
     expect((await signUp(email)).status).toBe(200);
-    expect(log).toHaveBeenCalledWith('auth: an email could not be sent (ECONNREFUSED)');
-    expect(JSON.stringify(log.mock.calls)).not.toContain(email);
+    const text = log.mock.calls.join('');
+    expect(text).toContain('email could not be sent');
+    expect(text).toContain('ECONNREFUSED');
+    expect(text).not.toContain(email);
     log.mockRestore();
   });
 

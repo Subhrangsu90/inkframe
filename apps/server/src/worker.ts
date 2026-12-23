@@ -1,19 +1,34 @@
 import { sql } from 'drizzle-orm';
-import { loadConfig } from './common/config/env';
 import { createDb } from './common/config/db';
+import { loadConfig } from './common/config/env';
 import { createValkey } from './common/config/queue';
+import { runJobs, type JobDefinition } from './common/utils/jobs';
+import { captureConsole, log, logCrashes } from './common/utils/logger';
 
-// The worker runs background jobs from the BullMQ queue on Valkey. The first
-// job, merging document updates, arrives in step 5 of the plan's order for the
-// first weeks. Until then it checks its configuration and connections, then exits.
+// Before the log takes over: a wrong setting is named on the console.
 const config = loadConfig();
+captureConsole();
+logCrashes();
+
+/** Every kind of background job. Merging document updates is the first, in step 5. */
+const jobs: JobDefinition[] = [];
+
 const valkey = createValkey(config.VALKEY_URL);
 const { db, pool } = createDb(config.DATABASE_SYSTEM_URL, { max: 5 });
 
-try {
-  await valkey.ping();
-  await db.execute(sql`select 1`);
-  console.log('worker: connected to Postgres and Valkey; no jobs are registered yet');
-} finally {
-  await Promise.all([valkey.quit(), pool.end()]);
-}
+// Stops here if the database can't be reached. Valkey may come later.
+await db.execute(sql`select 1`);
+const running = runJobs(jobs, valkey);
+log.info('worker started');
+
+// Takes no new jobs and finishes the ones in progress. A job that is cut off
+// anyway goes back to the queue and runs again.
+const shutDown = async (signal: NodeJS.Signals): Promise<void> => {
+  log.info('worker shutting down', { signal });
+  await running.close();
+  valkey.disconnect();
+  await pool.end();
+  process.exit(0);
+};
+process.once('SIGTERM', shutDown);
+process.once('SIGINT', shutDown);

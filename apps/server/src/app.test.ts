@@ -1,9 +1,10 @@
 import { ErrorBody, HealthResponse } from '@inkframe/contracts';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { createDb } from './common/config/db';
+import { output } from './common/utils/logger';
 import { createAuth } from './modules/auth/auth.service';
 
 let server: Server;
@@ -77,5 +78,49 @@ describe('changes under /v1', () => {
     expect(await broken.text()).not.toContain('SECRET');
     const large = JSON.stringify({ title: 'a'.repeat(200_000) });
     expect(await read(await post(app, large))).toEqual([413, 'bad_request']);
+  });
+});
+
+describe('the request log', () => {
+  /** Runs one request and returns its log line. The line is written once the connection is done. */
+  const logOf = async (path: string, init?: RequestInit) => {
+    const write = vi.spyOn(output, 'write').mockImplementation(() => undefined);
+    try {
+      const res = await fetch(`${base}${path}`, init);
+      await res.text();
+      await vi.waitFor(() => expect(write).toHaveBeenCalled());
+      const text = write.mock.calls.map(([line]) => line).join('');
+      return { res, text, line: JSON.parse(write.mock.calls.at(-1)![0]) };
+    } finally {
+      write.mockRestore();
+    }
+  };
+
+  it('ties a line to its answer, and leaves the address out', async () => {
+    const { res, text, line } = await logOf('/v1/documents/SECRET-ID?q=SECRET');
+    expect(line).toMatchObject({
+      event: 'request',
+      method: 'GET',
+      status: 401,
+      requestId: res.headers.get('x-request-id'),
+    });
+    expect(text).not.toContain('SECRET');
+  });
+
+  it('leaves out reset tokens and unknown addresses', async () => {
+    const reset = await logOf('/api/auth/reset-password/SECRET?callbackURL=/SECRET');
+    expect(reset.line.route).toBe('/api/auth/*path');
+    expect(reset.text).not.toContain('SECRET');
+    const unknown = await logOf('/v1/SECRET');
+    expect(unknown.line).toMatchObject({ status: 404 });
+    expect(unknown.text).not.toContain('SECRET');
+  });
+
+  it('does not list health checks', async () => {
+    const write = vi.spyOn(output, 'write').mockImplementation(() => undefined);
+    await (await fetch(`${base}/v1/health`)).text();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(write).not.toHaveBeenCalled();
+    write.mockRestore();
   });
 });

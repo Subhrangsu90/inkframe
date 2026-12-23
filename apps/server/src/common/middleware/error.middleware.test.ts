@@ -4,6 +4,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import ApiError from '../utils/api-error';
+import { output } from '../utils/logger';
 import { errorHandler, notFound } from './error.middleware';
 
 let server: Server;
@@ -55,7 +56,7 @@ describe('errorHandler', () => {
   });
 
   it('hides the message of any other error, and logs it', async () => {
-    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const log = vi.spyOn(output, 'write').mockImplementation(() => undefined);
     const { status, body } = await get('/crash');
     expect(status).toBe(500);
     expect(body).toEqual({ code: 'internal', message: 'Something went wrong on the server.' });
