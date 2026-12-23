@@ -1,0 +1,222 @@
+# Progress
+
+What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
+
+**Now:** Phase 0, step 2: `packages/model` with paragraph and text only.
+**Last updated:** 2026-12-23
+
+| Phase | Status |
+| --- | --- |
+| 0. Foundation | In progress |
+| 1. Editor | Not started |
+| 2. Documents | Not started |
+| 3. Sharing → Alpha | Not started |
+| 4. Pages | Not started |
+| 5. Word files → Closed beta | Not started |
+| 6. Review → Open beta | Not started |
+| 7. Launch → Public launch | Not started |
+| 8. Growth | Not started |
+
+## Rules
+
+- Tick an item only when it is built and its tests pass, in the same commit as the work. Features also meet the plan's definition of done (section 9.4).
+- If an item is partly done, leave it open and split it or add a note.
+- A phase is complete when every gate item is ticked. The next phase starts only then.
+- When the plan changes, update this file in the same commit.
+
+## Phase 0: Foundation
+
+Steps follow the plan's "Order for the first weeks" (section 6.1).
+
+**1. Repository, CI and Docker services**
+
+- [x] Workspaces, import rules, and format, lint, type, test and build commands
+- [x] Docker services: Postgres, Valkey, RustFS and Mailpit
+- [x] Database roles that can't bypass row-level security
+- [x] Server and worker start, with checked settings and a health endpoint
+- [x] Third-party request check, passing in Chromium
+- [ ] Third-party request check passing in Firefox and WebKit
+- [ ] CI passing on GitHub (needs a remote)
+
+**2. Document model**
+
+- [ ] Schema with paragraph and text
+- [ ] Migrations, with fixture tests
+- [ ] Validation
+
+**3. Basic editor**
+
+- [ ] ProseMirror editor bound to a Yjs document in memory
+
+**4. Server**
+
+- [ ] Sign-in
+- [ ] `documents` table, first migrations and row-level security
+- [ ] Access function
+- [ ] Errors, and logs without content
+- [ ] Job queue (only the Valkey connection exists)
+
+**5. Collaboration and saving**
+
+- [ ] Collaboration endpoint
+- [ ] Write queue
+- [ ] Save confirmations, sent only after the database write
+- [ ] Connection-loss rules
+- [ ] Background job that merges updates and refreshes the JSON copy
+
+**6. Version guards**
+
+- [ ] Schema version guards
+
+**7. Staging**
+
+- [ ] Staging environment deployed
+
+**8. Design**
+
+- [ ] Design tokens in the app
+- [ ] Six key screens in both themes
+
+**Gate**
+
+- [ ] Two browsers edit one plain document live
+- [ ] After one loses its connection for 30 seconds while both keep typing, they converge
+- [ ] Killing the server right after "Saved" appears loses nothing
+- [ ] With the database paused, the status shows "Not saved", and the edits are stored when it returns
+- [ ] With the worker or Valkey stopped, editing and saving still work, and merges catch up
+- [ ] After 10 minutes offline with edits on both sides, everything merges
+- [ ] An older client is refused
+- [ ] A merge that runs while an edit with a lower `seq` commits late loses nothing
+- [ ] A second user can't read or write the document
+- [ ] Neither running database role can bypass row-level security
+- [ ] After closing the tab, the browser holds no document data
+
+## Phase 1: Editor
+
+- [ ] Extension system
+- [ ] Toolbar, floating menu, slash menu
+- [ ] Text and paragraph formatting
+- [ ] Lists, code, callouts
+- [ ] Tables
+- [ ] Images with upload to storage
+- [ ] Find and replace, paste cleanup, status bar
+
+**Gate**
+
+- [ ] Every feature passes its tests alone and with two people editing at once
+- [ ] Typing stays under 16 ms per key on a 5,000-word document
+- [ ] Paste tests use real clipboard captures
+
+After the gate:
+
+- [ ] Launch date set from measured speed
+
+## Phase 2: Documents
+
+- [ ] Library, folders, templates, trash
+- [ ] Accounts, settings, deletion, export
+- [ ] Save status, recovery, sessions
+- [ ] Offline editing in an open tab
+- [ ] Version history on Yjs states
+- [ ] Image quotas and cleanup
+- [ ] Backup, restore, storage errors
+- [ ] Markdown, HTML and JSON
+- [ ] Installable app and offline page
+- [ ] Release Plan and Data Safety Plan written
+
+**Gate**
+
+- [ ] A document made on one computer opens on another with its images and can be restored to an older version
+- [ ] Account deletion leaves no rows or files
+- [ ] A full quota, a refused save and a lost connection each show the right message and a way to keep the text
+- [ ] IndexedDB, localStorage and caches hold no user content
+- [ ] Before any tester stores documents: outside security review of accounts, access rules, database roles and storage, with serious findings fixed
+
+## Phase 3: Sharing → Alpha
+
+- [ ] Roles, invitations, link access, share dialog
+- [ ] Live cursors, presence and following
+- [ ] Public links
+- [ ] Search and library views
+- [ ] Convergence test suite
+
+**Gate**
+
+- [ ] All clients always converge to a valid document
+- [ ] Every role is tested against every action over REST and collaboration
+- [ ] A removed person is disconnected within a few seconds
+- [ ] Before alpha users are invited: security review covers roles, invitations and public links, with serious findings fixed
+
+## Phase 4: Pages
+
+- [ ] Page setup and both layouts
+- [ ] Ruler, page color, page break, zoom
+- [ ] Pagination and page view
+- [ ] Printing, headers, footers, page numbers
+- [ ] Outline panel
+
+**Gate**
+
+- [ ] A 12-page test document has the same pages on screen and in print, in Chrome, Firefox and Safari
+- [ ] Two people using the same browser on different screens see the same page breaks
+- [ ] Across the three browsers, page breaks differ by at most one line per page
+- [ ] Page view adds no typing delay
+
+## Phase 5: Word files → Closed beta
+
+- [ ] Test set of at least 100 real documents, with permission to use them
+- [ ] Named styles and paragraph spacing
+- [ ] Merged cells, footnotes, contents, bookmarks, image wrapping, formatted headers
+- [ ] DOCX import, report, original file
+- [ ] DOCX export
+- [ ] PDF download
+- [ ] Limits and fuzz tests for bad files
+
+**Gate**
+
+- [ ] Every file in the test set imports without an error or lost text
+- [ ] Exported files open in Word without a repair message
+- [ ] Level A content is unchanged after import → export → import, checked automatically
+- [ ] At least 90% of the test set is rated "good enough to keep working on" by a person comparing it with Word
+
+## Phase 6: Review → Open beta
+
+- [ ] Suggestion spike
+- [ ] Comments and mentions
+- [ ] Suggestions
+- [ ] Notifications and email
+- [ ] Compare versions
+- [ ] Comments and tracked changes in DOCX
+
+**Gate**
+
+- [ ] Comments stay on the right text through concurrent edits
+- [ ] Accepting or rejecting suggestions is correct in lists and tables
+- [ ] Comments and suggestions round-trip through Word
+
+## Phase 7: Launch → Public launch
+
+- [ ] Accessibility audit and fixes, including a screen reader pass
+- [ ] Real iOS and Android devices
+- [ ] Second live instance, health checks and alerts
+- [ ] Security review, restore drill, load test, response compression and caching
+- [ ] Landing page, help, supported Word features page, social cards, sitemap
+- [ ] Privacy policy, terms, data processing agreements, DPDP Act and GDPR review
+- [ ] `@inkframe-ui/editor` 1.0 and READMEs
+
+**Gate**
+
+- [ ] No critical or serious accessibility or security issue is open
+- [ ] A backup was restored successfully in the last 30 days
+- [ ] Every public claim has a passing test or check behind it
+
+## Phase 8: Growth
+
+Independent tracks, ordered by user demand after launch. There is no gate.
+
+- [ ] Plans
+- [ ] Block mode
+- [ ] AI
+- [ ] Teams
+- [ ] Technical writing and focus
+- [ ] Languages

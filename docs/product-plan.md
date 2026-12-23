@@ -7,7 +7,7 @@
 | **Stack** | Angular 22, ProseMirror, Yjs · Node.js 24, Express 5, Hocuspocus 4, Better Auth, Zod, Drizzle ORM, BullMQ · Postgres 18, Valkey 9, Amazon S3 |
 | **Plan version** | 1.6: text colour swatches; Word-style indents and alignment shortcuts; version thinning; page breaks across browsers. 1.5: review fixes (fonts, merge safety, database roles, security review timing, access errors, Word comments and tracked changes, view-only public links, Yjs entry point) |
 | **Last updated** | 2026-12-23 |
-| **Status** | Not started. New product, new repository, new design. |
+| **Status** | Phase 0 in progress. See [progress.md](progress.md). |
 | **Team** | One developer |
 | **Companion plans to write** | Release Plan and Data Safety Plan, during Phase 2, before any tester stores documents |
 
