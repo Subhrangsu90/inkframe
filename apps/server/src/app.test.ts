@@ -17,7 +17,7 @@ beforeAll(async () => {
     db,
     sendMail: async () => undefined,
   });
-  const app = createApp({ auth });
+  const app = createApp({ appOrigin: 'http://localhost:4200', auth, db });
   server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
@@ -45,5 +45,37 @@ describe('unknown routes', () => {
     const res = await fetch(`${base}/v1/nothing-here`);
     expect(res.status).toBe(404);
     expect(ErrorBody.parse(await res.json()).code).toBe('not_found');
+  });
+});
+
+describe('changes under /v1', () => {
+  const post = (headers: Record<string, string>, body = '{}') =>
+    fetch(`${base}/v1/documents`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body,
+    });
+  const app = { origin: 'http://localhost:4200' };
+  const read = async (res: Response) => [res.status, ErrorBody.parse(await res.json()).code];
+
+  it('are refused from another website, or without an origin', async () => {
+    expect(await read(await post({ origin: 'https://evil.test' }))).toEqual([
+      403,
+      'invalid_origin',
+    ]);
+    expect(await read(await post({ origin: 'null' }))).toEqual([403, 'invalid_origin']);
+    expect(await read(await post({}))).toEqual([403, 'invalid_origin']);
+  });
+
+  it('need a session', async () => {
+    expect(await read(await post(app))).toEqual([401, 'unauthorized']);
+  });
+
+  it('answer 400 to broken JSON and 413 to a body that is too large', async () => {
+    const broken = await post(app, '{"title": SECRET');
+    expect(broken.status).toBe(400);
+    expect(await broken.text()).not.toContain('SECRET');
+    const large = JSON.stringify({ title: 'a'.repeat(200_000) });
+    expect(await read(await post(app, large))).toEqual([413, 'bad_request']);
   });
 });

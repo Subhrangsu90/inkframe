@@ -1,4 +1,4 @@
-import { eq, like, sql } from 'drizzle-orm';
+import { eq, inArray, like, sql } from 'drizzle-orm';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
@@ -39,9 +39,10 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
   const mailTo = (email: string) => outbox.filter((mail) => mail.to === email);
   const linkIn = (mail?: Mail) => new URL(/https?:\S+/.exec(mail?.text ?? '')![0]);
 
+  const appDb = connect(appUrl ?? '');
   const auth = createAuth({
     config: { APP_ORIGIN: ORIGIN, AUTH_SECRET: 'a-secret-used-only-by-these-tests' },
-    db: connect(appUrl ?? ''),
+    db: appDb,
     sendMail: (mail) => sendMail(mail),
   });
 
@@ -50,7 +51,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
   beforeAll(async () => {
     const app = express();
     app.get('/me', createAuthenticate(auth), (req, res) => void res.json(req.user));
-    app.use(createApp({ auth }));
+    app.use(createApp({ appOrigin: ORIGIN, auth, db: appDb }));
     app.use(errorHandler);
     server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));
@@ -59,6 +60,12 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
   });
   afterAll(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+    const mine = tableOwner
+      .select({ id: user.id })
+      .from(user)
+      .where(like(user.email, `%@${domain}`));
+    // Reset requests hold the user's id as their value, without a foreign key.
+    await tableOwner.delete(verification).where(inArray(verification.value, mine));
     await tableOwner.delete(user).where(like(user.email, `%@${domain}`));
     await Promise.all(pools.map((pool) => pool.end()));
   });

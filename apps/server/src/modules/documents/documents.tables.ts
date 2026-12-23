@@ -7,10 +7,14 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { appRole, currentUserId } from '../../common/config/rls';
 import { user } from '../auth/auth.tables';
+
+/** Milliseconds, like a JavaScript date, so a list cursor points at exactly one row. */
+const time = () => timestamp({ withTimezone: true, precision: 3 });
 
 const isOwner = sql`owner_id = ${currentUserId}`;
 
@@ -31,13 +35,21 @@ const documents = pgTable(
     title: text().notNull().default(''),
     /** Clients with an older schema than this are refused (section 4.3). */
     schemaVersion: integer().notNull(),
-    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    /** Sent by the client, so a repeated create request makes one document. */
+    idempotencyKey: text(),
+    createdAt: time().notNull().defaultNow(),
+    updatedAt: time().notNull().defaultNow(),
     /** Set while the document is in the trash. */
-    deletedAt: timestamp({ withTimezone: true }),
+    deletedAt: time(),
   },
   (table) => [
-    index('documents_owner_updated_idx').on(table.ownerId, table.updatedAt.desc()),
+    // Nulls first, as in a plain `order by ... desc`, or the list can't use it.
+    index('documents_owner_updated_idx').on(
+      table.ownerId,
+      table.updatedAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
+    ),
+    uniqueIndex('documents_owner_idempotency_idx').on(table.ownerId, table.idempotencyKey),
     check('documents_schema_version_check', sql`schema_version >= 1`),
     pgPolicy('documents_select_own', { for: 'select', to: appRole, using: isOwner }),
     pgPolicy('documents_insert_own', { for: 'insert', to: appRole, withCheck: isOwner }),

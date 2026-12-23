@@ -1,5 +1,5 @@
 import { fromNodeHeaders } from 'better-auth/node';
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import ApiError from '../../common/utils/api-error';
 import type { Auth } from './auth.service';
 
@@ -31,5 +31,11 @@ const createAuthenticate = (auth: Auth): RequestHandler => {
   };
 };
 
-export { createAuthenticate };
+/** The signed-in person. Only for routes behind `authenticate`. */
+const currentUser = (req: Request): RequestUser => {
+  if (!req.user) throw new Error('currentUser needs a route behind authenticate');
+  return req.user;
+};
+
+export { createAuthenticate, currentUser };
 export type { RequestUser };

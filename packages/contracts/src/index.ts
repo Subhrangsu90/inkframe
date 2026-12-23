@@ -14,3 +14,5 @@ export const HealthResponse = z.object({
   schemaVersion: z.number().int().positive(),
 });
 export type HealthResponse = z.infer<typeof HealthResponse>;
+
+export * from './documents';

@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 4: the access function and `documents` routes.
+**Now:** Phase 0, step 4: logs without content and the job queue, then step 5.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -53,8 +53,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Email and password: sign-up, verification, sign-in, reset, sign-out (server only; the screens come with step 8)
 - [ ] Google sign-in (needs keys)
 - [x] `documents` table, first migration and row-level security
-- [ ] `documents` REST routes
-- [ ] Access function
+- [x] `documents` REST routes: create, list, open, rename, trash, restore
+- [x] Access function, with all four roles; only the owner can hold one until sharing (Phase 3)
 - [x] One error format for every response
 - [ ] Logs without content
 - [ ] Job queue (only the Valkey connection exists)
