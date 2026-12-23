@@ -14,6 +14,7 @@ interface LogFields {
   ms?: number;
   /** The client left before the answer was complete. */
   aborted?: boolean;
+  documentId?: string;
   job?: string;
   jobId?: string;
   attempt?: number;

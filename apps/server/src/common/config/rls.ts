@@ -6,6 +6,9 @@ import { pgRole } from 'drizzle-orm/pg-core';
 /** The web process, for requests from one person. Created in infra/postgres/init.sql. */
 const appRole = pgRole('inkframe_app').existing();
 
+/** The collaboration write queue and the worker, which act for no single person. */
+const systemRole = pgRole('inkframe_system').existing();
+
 /**
  * The person set by `withUser`, or null. Null equals nothing, so a query that
  * runs without a person finds no rows. The subselect makes Postgres read the
@@ -13,4 +16,4 @@ const appRole = pgRole('inkframe_app').existing();
  */
 const currentUserId = sql.raw(`(select nullif(current_setting('app.user_id', true), ''))`);
 
-export { appRole, currentUserId };
+export { appRole, currentUserId, systemRole };
