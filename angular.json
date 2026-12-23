@@ -59,7 +59,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "prebundle": false
+            "prebundle": false,
+            "proxyConfig": "apps/web/proxy.conf.json"
           },
           "configurations": {
             "production": {

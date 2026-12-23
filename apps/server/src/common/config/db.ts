@@ -8,6 +8,9 @@ type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 /** A Drizzle database over a connection pool. One for each role (product plan, 4.6). */
 const createDb = (url: string, options: { max?: number } = {}): { db: Db; pool: Pool } => {
   const pool = new Pool({ connectionString: url, max: options.max ?? 10 });
+  // Without a listener, an idle connection that drops (a database restart) would
+  // stop the whole process. The pool replaces the connection by itself.
+  pool.on('error', (error) => console.error(`database: idle connection lost (${error.message})`));
   const db = drizzle({ client: pool, casing: 'snake_case' });
   return { db, pool };
 };

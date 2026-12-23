@@ -30,7 +30,7 @@ While `pnpm dev` runs:
 | File storage (S3 API) | <http://localhost:9000>, console at <http://localhost:9001>, key `inkframe` / `inkframe-dev-secret`                                                      |
 | Mail catcher          | <http://localhost:8025>                                                                                                                                  |
 
-Ports can be changed with the `INKFRAME_*_PORT` variables in `infra/compose.yaml`. Server settings go in `apps/server/.env`; copy `apps/server/.env.example` to `apps/server/.env` before the first `pnpm dev`.
+Ports can be changed with the `INKFRAME_*_PORT` variables in `infra/compose.yaml`. While `pnpm dev` runs, the app passes `/v1` and `/api` on to the server, as it will in production, so the browser only talks to port 4200. Server settings go in `apps/server/.env`; copy `apps/server/.env.example` to `apps/server/.env` before the first `pnpm dev`.
 
 ## Layout
 

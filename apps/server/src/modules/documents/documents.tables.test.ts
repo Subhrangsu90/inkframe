@@ -1,9 +1,10 @@
 import { eq, inArray, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, withUser, type Db } from '../../common/config/db';
 import { serviceUrl } from '../../test/services';
+import { user } from '../auth/auth.tables';
 import { documents } from './documents.tables';
 
 const appUrl = serviceUrl('DATABASE_URL');
@@ -46,8 +47,14 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('documents table access', () => 
   const stored = async (id: string) =>
     (await tableOwner.select().from(documents).where(eq(documents.id, id)))[0];
 
+  beforeAll(async () => {
+    await tableOwner
+      .insert(user)
+      .values([alice, bob].map((id) => ({ id, name: 'Test', email: `${id}@example.test` })));
+  });
   afterAll(async () => {
     await tableOwner.delete(documents).where(inArray(documents.ownerId, [alice, bob]));
+    await tableOwner.delete(user).where(inArray(user.id, [alice, bob]));
     await Promise.all(pools.map((pool) => pool.end()));
   });
 

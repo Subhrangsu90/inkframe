@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './env';
 
@@ -5,6 +6,9 @@ const required = {
   DATABASE_URL: 'postgres://inkframe_app:pw@localhost:5432/inkframe',
   DATABASE_SYSTEM_URL: 'postgres://inkframe_system:pw@localhost:5432/inkframe',
   VALKEY_URL: 'redis://localhost:6379',
+  AUTH_SECRET: 'a-secret-that-is-long-enough-to-pass',
+  SMTP_URL: 'smtp://localhost:1025',
+  MAIL_FROM: 'Inkframe <hello@inkframe.test>',
 };
 
 describe('loadConfig', () => {
@@ -28,6 +32,25 @@ describe('loadConfig', () => {
 
   it('requires the database and Valkey addresses', () => {
     expect(() => loadConfig({})).toThrow(/DATABASE_URL[\s\S]*DATABASE_SYSTEM_URL[\s\S]*VALKEY_URL/);
+  });
+
+  it('refuses a short secret', () => {
+    expect(() => loadConfig({ ...required, AUTH_SECRET: 'short' })).toThrow(/AUTH_SECRET/);
+  });
+
+  it('refuses the development secret and plain http in production', () => {
+    const production = {
+      ...required,
+      NODE_ENV: 'production',
+      APP_ORIGIN: 'https://inkframe.test',
+    };
+    expect(loadConfig(production).NODE_ENV).toBe('production');
+    const devSecret = /^AUTH_SECRET=(.*)$/m.exec(readFileSync('.env.example', 'utf8'))?.[1];
+    expect(loadConfig({ ...required, AUTH_SECRET: devSecret }).AUTH_SECRET).toBe(devSecret);
+    expect(() => loadConfig({ ...production, AUTH_SECRET: devSecret })).toThrow(/AUTH_SECRET/);
+    expect(() => loadConfig({ ...production, APP_ORIGIN: 'http://inkframe.test' })).toThrow(
+      /APP_ORIGIN/,
+    );
   });
 
   it('refuses a database address that is not Postgres', () => {

@@ -3,20 +3,21 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app';
-import { loadConfig } from './common/config/env';
+import { createDb } from './common/config/db';
+import { createAuth } from './modules/auth/auth.service';
 
 let server: Server;
 let base: string;
 
 beforeAll(async () => {
-  const app = createApp(
-    loadConfig({
-      NODE_ENV: 'test',
-      DATABASE_URL: 'postgres://unused@localhost/inkframe',
-      DATABASE_SYSTEM_URL: 'postgres://unused@localhost/inkframe',
-      VALKEY_URL: 'redis://localhost:6379',
-    }),
-  );
+  // Nothing here reaches the database, so it never connects.
+  const { db } = createDb('postgres://unused@localhost/inkframe');
+  const auth = createAuth({
+    config: { APP_ORIGIN: 'http://localhost:4200', AUTH_SECRET: 'x'.repeat(32) },
+    db,
+    sendMail: async () => undefined,
+  });
+  const app = createApp({ auth });
   server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

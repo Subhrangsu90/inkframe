@@ -10,6 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { appRole, currentUserId } from '../../common/config/rls';
+import { user } from '../auth/auth.tables';
 
 const isOwner = sql`owner_id = ${currentUserId}`;
 
@@ -23,8 +24,10 @@ const documents = pgTable(
   'documents',
   {
     id: uuid().primaryKey().defaultRandom(),
-    /** A Better Auth user id. The foreign key is added with the `user` table. */
-    ownerId: text().notNull(),
+    /** No cascade: a user can't be deleted while their documents still exist. */
+    ownerId: text()
+      .notNull()
+      .references(() => user.id),
     title: text().notNull().default(''),
     /** Clients with an older schema than this are refused (section 4.3). */
     schemaVersion: integer().notNull(),

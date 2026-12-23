@@ -1,17 +1,34 @@
 import { z } from 'zod';
 
-const Env = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  /** The web app's origin, allowed by CORS and origin checks. */
-  APP_ORIGIN: z.url().default('http://localhost:4200'),
-  /** Postgres as `inkframe_app`: requests from one person (product plan, 4.6). */
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  /** Postgres as `inkframe_system`: the collaboration write queue and the worker. */
-  DATABASE_SYSTEM_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  /** Valkey, which holds the background job queue. */
-  VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
-});
+/** In .env.example, so everyone knows it. Refused in production. */
+const DEV_AUTH_SECRET = 'inkframe-development-secret-not-for-production';
+
+const Env = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    /** The web app's origin. The browser reaches the server through it too. */
+    APP_ORIGIN: z.url().default('http://localhost:4200'),
+    /** Postgres as `inkframe_app`: requests from one person (product plan, 4.6). */
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Postgres as `inkframe_system`: the collaboration write queue and the worker. */
+    DATABASE_SYSTEM_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Valkey, which holds the background job queue. */
+    VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
+    /** Signs session cookies and email links. Changing it signs everyone out. */
+    AUTH_SECRET: z.string().min(32),
+    /** The mail server. */
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+    MAIL_FROM: z.string().min(1),
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.AUTH_SECRET !== DEV_AUTH_SECRET, {
+    path: ['AUTH_SECRET'],
+    error: 'The development secret may not be used in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.APP_ORIGIN.startsWith('https://'), {
+    path: ['APP_ORIGIN'],
+    error: 'Must be https in production, so that cookies are Secure',
+  });
 
 type Config = z.infer<typeof Env>;
 

@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 4: sign-in, then the access function and `documents` routes.
+**Now:** Phase 0, step 4: the access function and `documents` routes.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -50,7 +50,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **4. Server**
 
-- [ ] Sign-in
+- [x] Email and password: sign-up, verification, sign-in, reset, sign-out (server only; the screens come with step 8)
+- [ ] Google sign-in (needs keys)
 - [x] `documents` table, first migration and row-level security
 - [ ] `documents` REST routes
 - [ ] Access function
@@ -73,6 +74,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 **7. Staging**
 
 - [ ] Staging environment deployed
+- [ ] Rate limits see each person's real address behind Vercel and Render
 
 **8. Design**
 
