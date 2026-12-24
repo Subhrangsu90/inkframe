@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned';
 import { randomUUID } from 'node:crypto';
+import { CLIENT_ADDRESS_HEADER } from '../../common/middleware/client-address.middleware';
 import type { Db } from '../../common/config/db';
 import type { Mail, SendMail } from '../../common/config/email';
 import type { Config } from '../../common/config/env';
@@ -37,6 +38,8 @@ const createAuth = ({ config, db, sendMail }: AuthOptions) => {
       database: { generateId: () => randomUUID() },
       // Better Auth turns this check off when NODE_ENV is `test`. Always keep it on.
       disableOriginCheck: false,
+      // For the limits on signing in. No other header can be trusted.
+      ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
     },
     telemetry: { enabled: false },
 

@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 6: the Phase 0 gate tests that are still open. Of step 4, only Google sign-in is open; it needs keys.
+**Now:** Phase 0, step 7: staging. Its setup is ready ([staging.md](staging.md)); the accounts are still to be made. Of step 4, only Google sign-in is open; it needs keys.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -74,8 +74,9 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **7. Staging**
 
-- [ ] Staging environment deployed
-- [ ] Rate limits see each person's real address behind Vercel and Render
+- [x] Setup for Vercel, Render and Neon, rehearsed locally in production mode
+- [ ] Staging environment deployed, and every check in [staging.md](staging.md) passes
+- [ ] Rate limits see each person's real address behind Vercel and Render (built and tested; to be confirmed on the real hosts)
 
 **8. Design**
 
@@ -89,7 +90,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Killing the server right after "Saved" appears loses nothing
 - [x] With the database paused, the status shows "Not saved", and the edits are stored when it returns
 - [x] With the worker or Valkey stopped, editing and saving still work, and merges catch up
-- [ ] After 10 minutes offline with edits on both sides, everything merges
+- [x] After 10 minutes offline with edits on both sides, everything merges
 - [x] An older client is refused
 - [x] A merge that runs while an edit with a lower `seq` commits late loses nothing
 - [x] A second user can't read or write the document

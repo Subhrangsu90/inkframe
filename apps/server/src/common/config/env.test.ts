@@ -38,11 +38,12 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...required, AUTH_SECRET: 'short' })).toThrow(/AUTH_SECRET/);
   });
 
-  it('refuses the development secret and plain http in production', () => {
+  it('refuses the development secret, plain http and a missing origin secret in production', () => {
     const production = {
       ...required,
       NODE_ENV: 'production',
       APP_ORIGIN: 'https://inkframe.test',
+      ORIGIN_SECRET: 'o'.repeat(32),
     };
     expect(loadConfig(production).NODE_ENV).toBe('production');
     const devSecret = /^AUTH_SECRET=(.*)$/m.exec(readFileSync('.env.example', 'utf8'))?.[1];
@@ -51,6 +52,7 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...production, APP_ORIGIN: 'http://inkframe.test' })).toThrow(
       /APP_ORIGIN/,
     );
+    expect(() => loadConfig({ ...production, ORIGIN_SECRET: undefined })).toThrow(/ORIGIN_SECRET/);
   });
 
   it('refuses a database address that is not Postgres', () => {

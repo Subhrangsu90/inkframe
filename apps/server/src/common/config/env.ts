@@ -17,6 +17,11 @@ const Env = z
     VALKEY_URL: z.url({ protocol: /^rediss?$/ }),
     /** Signs session cookies and email links. Changing it signs everyone out. */
     AUTH_SECRET: z.string().min(32),
+    /**
+     * Shared with the app's host, which adds it to every request it passes on.
+     * Without it, anyone could pretend to be at another address.
+     */
+    ORIGIN_SECRET: z.string().min(32).optional(),
     /** The mail server. */
     SMTP_URL: z.url({ protocol: /^smtps?$/ }),
     MAIL_FROM: z.string().min(1),
@@ -24,6 +29,10 @@ const Env = z
   .refine((env) => env.NODE_ENV !== 'production' || env.AUTH_SECRET !== DEV_AUTH_SECRET, {
     path: ['AUTH_SECRET'],
     error: 'The development secret may not be used in production',
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.ORIGIN_SECRET !== undefined, {
+    path: ['ORIGIN_SECRET'],
+    error: 'Required in production, so that limits see the real address of each person',
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.APP_ORIGIN.startsWith('https://'), {
     path: ['APP_ORIGIN'],

@@ -1,4 +1,5 @@
 import express, { type Express, type RequestHandler } from 'express';
+import { clientAddress } from './common/middleware/client-address.middleware';
 import { errorHandler, notFound } from './common/middleware/error.middleware';
 import { requireOrigin } from './common/middleware/origin.middleware';
 import { requestLog } from './common/middleware/request-log.middleware';
@@ -19,12 +20,14 @@ const noStore: RequestHandler = (_req, res, next) => {
 
 interface AppOptions {
   appOrigin: string;
+  /** Sent by the app's host with every request it passes on. */
+  originSecret?: string;
   auth: Auth;
   documents: DocumentsService;
   collab: CollabService;
 }
 
-const createApp = ({ appOrigin, auth, documents, collab }: AppOptions): Express => {
+const createApp = ({ appOrigin, originSecret, auth, documents, collab }: AppOptions): Express => {
   const app = express();
   app.disable('x-powered-by');
 
@@ -33,6 +36,7 @@ const createApp = ({ appOrigin, auth, documents, collab }: AppOptions): Express 
   app.use('/v1/health', healthRoutes);
 
   app.use(requestLog);
+  app.use(clientAddress(originSecret));
   app.use(createAuthRoutes(auth));
 
   app.use('/v1', requireOrigin(appOrigin), express.json({ limit: '100kb' }));

@@ -1,11 +1,11 @@
-import { afterNextRender, Component, inject, signal } from '@angular/core';
+import { afterNextRender, Component, inject, isDevMode, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Document, DocumentList } from '@inkframe/contracts';
 import { ApiError, callApi } from '../../core/api';
 
 /**
  * Stands in for the sign-in and library screens until they are designed (Phase 0,
- * step 8). Only in development builds: see app.routes.ts. It uses the real
+ * step 8). Only in development and staging builds: see app.routes.ts. It uses the real
  * sign-in, so it opens nothing that the server would otherwise refuse.
  */
 @Component({
@@ -51,11 +51,14 @@ import { ApiError, callApi } from '../../core/api';
           Create account
         </button>
       </form>
-      <p>Emails arrive at <a href="http://localhost:8025" target="_blank">localhost:8025</a>.</p>
+      @if (hasLocalMail) {
+        <p>Emails arrive at <a href="http://localhost:8025" target="_blank">localhost:8025</a>.</p>
+      }
     }
   `,
 })
 export class DevPage {
+  protected readonly hasLocalMail = isDevMode();
   private readonly router = inject(Router);
   protected readonly email = signal<string | null>(null);
   protected readonly documents = signal<Document[]>([]);

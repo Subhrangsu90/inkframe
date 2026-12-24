@@ -12,6 +12,7 @@
     "start:worker": "node --env-file-if-exists=.env dist/worker.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:create": "node --env-file=.env.staging --import tsx scripts/create-database.ts",
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

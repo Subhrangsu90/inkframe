@@ -156,6 +156,44 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
     expect(authCookies.sessionToken.attributes.secure).toBe(true);
   });
 
+  // The limits on signing in use the same address.
+  it("records the visitor's own address behind the app's host", async () => {
+    const { email } = await register();
+    const originSecret = 'o'.repeat(32);
+    const documents = createDocumentsService(appDb);
+    const collab = createUnusedCollab(documents);
+    const app = createApp({ appOrigin: ORIGIN, originSecret, auth, documents, collab });
+    const hosted = await new Promise<Server>((resolve) => {
+      const s = app.listen(0, () => resolve(s));
+    });
+    const { port } = hosted.address() as AddressInfo;
+    const signInFrom = (address: string, secret: string) =>
+      fetch(`http://127.0.0.1:${port}/api/auth/sign-in/email`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          origin: ORIGIN,
+          'x-origin-secret': secret,
+          'x-forwarded-for': `${address}, 198.51.100.1`,
+        },
+        body: JSON.stringify({ email, password: PASSWORD }),
+      });
+    try {
+      expect((await signInFrom('203.0.113.7', originSecret)).status).toBe(200);
+      expect((await signInFrom('203.0.113.8', 'made up')).status).toBe(403);
+      const sessions = await tableOwner
+        .select({ address: session.ipAddress })
+        .from(session)
+        .innerJoin(user, eq(user.id, session.userId))
+        .where(eq(user.email, email));
+      const addresses = sessions.map((row) => row.address);
+      expect(addresses).toContain('203.0.113.7');
+      expect(addresses).not.toContain('203.0.113.8');
+    } finally {
+      hosted.close();
+    }
+  });
+
   it('signing out ends the session on the server', async () => {
     const { cookie } = await register();
     expect((await me(cookie)).status).toBe(200);

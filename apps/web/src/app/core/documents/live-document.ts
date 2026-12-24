@@ -16,6 +16,12 @@ import {
 import { ApiError, callApi } from '../api';
 import { SaveTracker, type SaveStatus } from './save-tracker';
 
+/**
+ * Where the live connection goes, such as wss://server.example. Set by the build
+ * (vercel.ts). Empty in development, where the app's own address passes it on.
+ */
+declare const LIVE_SERVER: string;
+
 /** Why the document can't be opened, or why its edits can't be saved. */
 export type DocumentProblem =
   | 'signed_out'
@@ -91,7 +97,7 @@ export class LiveDocument {
 
   constructor(private readonly id: string) {
     this.socket = new HocuspocusProviderWebsocket({
-      url: new URL('/collab', location.href.replace(/^http/, 'ws')).href,
+      url: new URL('/collab', LIVE_SERVER || location.href.replace(/^http/, 'ws')).href,
       maxDelay: MAX_RETRY_MS,
     });
     this.provider = new HocuspocusProvider({

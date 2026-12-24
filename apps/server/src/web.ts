@@ -36,7 +36,13 @@ const live = createCollabLive({
   onStored: merges.request,
 });
 
-const app = createApp({ appOrigin: config.APP_ORIGIN, auth, documents, collab });
+const app = createApp({
+  appOrigin: config.APP_ORIGIN,
+  originSecret: config.ORIGIN_SECRET,
+  auth,
+  documents,
+  collab,
+});
 const server = app.listen(config.PORT, (error) => {
   if (error) throw error;
   log.info('web started', { port: config.PORT });

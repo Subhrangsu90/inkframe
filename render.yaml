@@ -1,0 +1,52 @@
+# Staging on Render (docs/staging.md). Free, so it differs from production: the
+# worker runs beside the web process, because Render has no free workers, and
+# both sleep after 15 minutes without visitors.
+services:
+  - type: web
+    name: inkframe-staging
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: pnpm install --frozen-lockfile --prod=false --filter @inkframe/server... && pnpm --filter @inkframe/server build
+    # Migrations run here, as free services have no separate step for them. The
+    # running processes don't get the owner's address. A worker that is stopped
+    # halfway loses nothing: its jobs run again.
+    startCommand: cd apps/server && pnpm db:migrate && unset DATABASE_OWNER_URL && (node dist/worker.mjs & exec node dist/web.mjs)
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VALKEY_URL
+        fromService:
+          type: keyvalue
+          name: inkframe-staging-queue
+          property: connectionString
+      # Asked for once, when the services are created.
+      - key: APP_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SYSTEM_URL
+        sync: false
+      - key: DATABASE_OWNER_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: ORIGIN_SECRET
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  # Loses its jobs in a restart. The worker finds unmerged edits again by itself.
+  - type: keyvalue
+    name: inkframe-staging-queue
+    region: singapore
+    plan: free
+    maxmemoryPolicy: noeviction
+    persistenceMode: 'off'
+    # Only reachable from the service above.
+    ipAllowList: []

@@ -1,13 +1,21 @@
-import { defineConfig } from '@playwright/test';
+import type { PlaywrightTestConfig } from '@playwright/test';
 import base from './playwright.config';
 
-/** The tests that need real minutes. Chromium only, as they are about the server. */
-export default defineConfig(base, {
+const needed = ['account', 'clean-up', 'chromium'];
+
+/**
+ * The tests that need real minutes. Chromium only, as they are about the server.
+ * Not made with `defineConfig(base, …)`, which would keep the other browsers.
+ */
+const config: PlaywrightTestConfig = {
+  ...base,
   testIgnore: [],
   retries: 0,
-  projects: base
-    .projects!.map((project) =>
+  projects: base.projects
+    ?.filter(({ name = '' }) => needed.includes(name))
+    .map((project) =>
       project.name === 'chromium' ? { ...project, testMatch: 'long.spec.ts' } : project,
-    )
-    .filter((project) => ['account', 'clean-up', 'chromium'].includes(project.name!)),
-});
+    ),
+};
+
+export default config;
