@@ -308,6 +308,29 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('merging in Postgres', () => {
     expect(doc.getXmlFragment('body').toString()).toContain('a\0b');
   });
 
+  it('writes the JSON copy in the newest version, and waits with a document newer than itself', async () => {
+    const id = await newDocument();
+    const writer = createWriter();
+    writer.paragraph('Text');
+    await append(id, writer.updates);
+    const migrate = vi.fn(() => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Upgraded' }] }],
+    }));
+    const migrations = [{ version: 2, migrate, migrateYDoc: null }];
+    const newer = createCollabRepository(system, { version: 2, migrations });
+
+    await tableOwner.update(documents).set({ schemaVersion: 2 }).where(eq(documents.id, id));
+    const newerThanCode = { status: 'held', reason: 'newer_version' };
+    expect(await repository.merge(id)).toMatchObject(newerThanCode);
+    expect(await waiting(id)).toBe(1);
+
+    await tableOwner.update(documents).set({ schemaVersion: 1 }).where(eq(documents.id, id));
+    expect(await newer.merge(id)).toEqual({ status: 'merged' });
+    expect((await content(id))?.plainText).toBe('Upgraded');
+    expect(await loaded(id)).toBe('Text');
+  });
+
   it('has nothing to do for a document that is gone', async () => {
     expect(await repository.merge(randomUUID())).toEqual({ status: 'nothing_waits' });
   });

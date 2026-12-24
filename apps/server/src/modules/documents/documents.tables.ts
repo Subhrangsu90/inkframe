@@ -10,7 +10,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { appRole, currentUserId } from '../../common/config/rls';
+import { appRole, currentUserId, systemRole } from '../../common/config/rls';
 import { user } from '../auth/auth.tables';
 
 /** Milliseconds, like a JavaScript date, so a list cursor points at exactly one row. */
@@ -21,8 +21,8 @@ const isOwner = sql`owner_id = ${currentUserId}`;
 /**
  * One row for each document. The text itself is stored apart from it (product
  * plan, section 4.6). Privileges are granted in the migration: `inkframe_app`
- * can't delete rows or change an owner, and `inkframe_system` has no access
- * until the first job needs it.
+ * can't delete rows or change an owner, and `inkframe_system` can only read and
+ * raise the schema version.
  */
 const documents = pgTable(
   'documents',
@@ -58,6 +58,13 @@ const documents = pgTable(
       to: appRole,
       using: isOwner,
       withCheck: isOwner,
+    }),
+    pgPolicy('documents_select_system', { for: 'select', to: systemRole, using: sql`true` }),
+    pgPolicy('documents_update_system', {
+      for: 'update',
+      to: systemRole,
+      using: sql`true`,
+      withCheck: sql`true`,
     }),
   ],
 );

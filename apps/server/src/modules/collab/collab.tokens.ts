@@ -2,8 +2,12 @@ import type { Redis } from 'ioredis';
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
-const Grant = z.object({ userId: z.string(), documentId: z.uuid() });
-/** Who may connect to which document. */
+const Grant = z.object({
+  userId: z.string(),
+  documentId: z.uuid(),
+  schemaVersion: z.number(),
+});
+/** Who may connect to which document, and the document schema their tab knows. */
 type Grant = z.infer<typeof Grant>;
 
 const LIFETIME_SECONDS = 60;

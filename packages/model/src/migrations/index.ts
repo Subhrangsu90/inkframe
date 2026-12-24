@@ -1,3 +1,4 @@
+import type { Doc } from 'yjs';
 import { SCHEMA_VERSION } from '../version';
 
 /** Upgrades a document's JSON by one version. */
@@ -6,6 +7,11 @@ export interface Migration {
   readonly version: number;
   /** Returns the upgraded document. It must not change its input. */
   readonly migrate: (doc: unknown) => unknown;
+  /**
+   * Makes the same change to a live document, in place. Null when a document of
+   * the version before is already valid, as when a new kind of block is added.
+   */
+  readonly migrateYDoc: ((ydoc: Doc) => void) | null;
 }
 
 /**
@@ -28,16 +34,14 @@ export class MigrationError extends Error {
 }
 
 /**
- * Upgrades a document's JSON from `from` to `to`, one version at a time. The
- * result still has to pass `validateDocument`. A document newer than this code
- * is refused, because opening it could delete content this code doesn't know.
+ * The migrations that lead from `from` to `to`, oldest first. Refuses a document
+ * newer than `to`, because opening it could delete content this code doesn't know.
  */
-export function migrateDocument(
-  doc: unknown,
+export function migrationsBetween(
   from: number,
+  to: number,
   steps: readonly Migration[] = migrations,
-  to: number = SCHEMA_VERSION,
-): unknown {
+): Migration[] {
   if (!Number.isInteger(from) || from < 1) {
     throw new MigrationError(
       'invalid_version',
@@ -50,9 +54,8 @@ export function migrateDocument(
       `The document has schema version ${from}; this code supports up to ${to}.`,
     );
   }
-
-  let current = doc;
-  for (let version = from + 1; version <= to; version++) {
+  return Array.from({ length: to - from }, (_, index) => {
+    const version = from + 1 + index;
     const step = steps.find((migration) => migration.version === version);
     if (!step) {
       throw new MigrationError(
@@ -60,7 +63,19 @@ export function migrateDocument(
         `There is no migration to schema version ${version}.`,
       );
     }
-    current = step.migrate(current);
-  }
-  return current;
+    return step;
+  });
+}
+
+/**
+ * Upgrades a document's JSON from `from` to `to`, one version at a time. The
+ * result still has to pass `validateDocument`.
+ */
+export function migrateDocument(
+  doc: unknown,
+  from: number,
+  steps: readonly Migration[] = migrations,
+  to: number = SCHEMA_VERSION,
+): unknown {
+  return migrationsBetween(from, to, steps).reduce((current, step) => step.migrate(current), doc);
 }

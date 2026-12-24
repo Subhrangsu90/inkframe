@@ -1,4 +1,5 @@
-import type { CollabRefusal, CollabToken } from '@inkframe/contracts';
+import { SCHEMA_VERSION } from '@inkframe-ui/model';
+import type { CollabRefusal, CollabToken, CreateCollabTokenBody } from '@inkframe/contracts';
 import ApiError from '../../common/utils/api-error';
 import { log } from '../../common/utils/logger';
 import type { DocumentsService } from '../documents/documents.service';
@@ -20,33 +21,67 @@ class RefusedError extends Error {
 interface CollabServiceOptions {
   documents: Pick<DocumentsService, 'access'>;
   tokens: CollabTokens;
+  /** The newest document schema this server knows. */
+  supported?: number;
 }
 
-const createCollabService = ({ documents, tokens }: CollabServiceOptions) => ({
-  issueToken: async (userId: string, id: string): Promise<CollabToken> => {
-    const { documentId, canEdit } = await documents.access(userId, id);
-    const token = await tokens.issue({ userId, documentId });
-    return { token, documentId, readOnly: !canEdit };
-  },
+interface Admission {
+  userId: string;
+  canEdit: boolean;
+  /** The tab is newer than the document, which must be upgraded to this version first. */
+  upgradeTo?: number;
+}
 
-  /** Access is checked again, as it may have changed since the token was issued. */
-  connect: async (
-    token: string,
-    documentId: string,
-  ): Promise<{ userId: string; canEdit: boolean }> => {
+const createCollabService = ({
+  documents,
+  tokens,
+  supported = SCHEMA_VERSION,
+}: CollabServiceOptions) => {
+  /**
+   * An older tab would delete blocks it doesn't know (product plan, section 4.3).
+   * One newer than this server is told to wait until the server is updated too.
+   */
+  const checkVersion = (tab: number, document: number): void => {
+    if (tab < document) {
+      throw ApiError.conflict('Reload the page to open this document.', 'client_outdated');
+    }
+    if (tab > supported) throw ApiError.unavailable();
+  };
+
+  const issueToken = async (
+    userId: string,
+    id: string,
+    { schemaVersion }: CreateCollabTokenBody,
+  ): Promise<CollabToken> => {
+    const access = await documents.access(userId, id);
+    checkVersion(schemaVersion, access.schemaVersion);
+    const { documentId, canEdit } = access;
+    const token = await tokens.issue({ userId, documentId, schemaVersion });
+    return { token, documentId, readOnly: !canEdit };
+  };
+
+  /** Everything is checked again, as it may have changed since the token was issued. */
+  const connect = async (token: string, documentId: string): Promise<Admission> => {
     try {
       const grant = await tokens.redeem(token);
       if (grant?.documentId !== documentId) throw new RefusedError('invalid_token');
-      const { canEdit } = await documents.access(grant.userId, documentId);
-      return { userId: grant.userId, canEdit };
+      const { userId, schemaVersion: tab } = grant;
+      const { canEdit, schemaVersion } = await documents.access(userId, documentId);
+      checkVersion(tab, schemaVersion);
+      return { userId, canEdit, ...(tab > schemaVersion && { upgradeTo: tab }) };
     } catch (error) {
       if (error instanceof RefusedError) throw error;
-      if (error instanceof ApiError) throw new RefusedError('no_access');
+      if (error instanceof ApiError) {
+        if (error.code === 'client_outdated') throw new RefusedError('client_outdated');
+        if (error.statusCode < 500) throw new RefusedError('no_access');
+      }
       log.error('live connection could not be checked', { error });
       throw new RefusedError('unavailable');
     }
-  },
-});
+  };
+
+  return { issueToken, connect };
+};
 
 type CollabService = ReturnType<typeof createCollabService>;
 

@@ -8,6 +8,7 @@ import {
 import { CollabClientMessage, type CollabServerMessage } from '@inkframe/contracts';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
+import { setTimeout } from 'node:timers/promises';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { messageYjsSyncStep1 } from 'y-protocols/sync';
 import { applyUpdate, encodeStateAsUpdate, snapshot, snapshotContainsUpdate } from 'yjs';
@@ -24,7 +25,7 @@ const SERVICE_RESTART = 1012;
 interface LiveOptions {
   appOrigin: string;
   service: Pick<CollabService, 'connect'>;
-  repository: Pick<CollabRepository, 'append' | 'load'>;
+  repository: Pick<CollabRepository, 'append' | 'load' | 'upgrade'>;
   /** Called after edits of the document are in the database. */
   onStored?: (documentId: string) => void;
   /** One message, such as a large paste. */
@@ -33,12 +34,15 @@ interface LiveOptions {
   maxDocumentBytes?: number;
   /** For the write queue. */
   maxWaitingBytes?: number;
+  /** How long older tabs get to send their last edits before an upgrade. */
+  upgradeGraceMs?: number;
 }
 
 /** What is known about a live connection once it is accepted. */
 interface Context {
   userId: string;
   accessVersion: number;
+  upgradeVersion: number;
 }
 
 /** Closed while the database is behind. Edits wait in front of it. */
@@ -46,6 +50,10 @@ interface Gate {
   opened: Promise<void>;
   open: () => void;
 }
+
+/** Marks the changes of an upgrade in memory. They are stored already. */
+const UPGRADE = Symbol('upgrade');
+const UPGRADE_TIMEOUT_MS = 5_000;
 
 const send = (connection: Connection, message: CollabServerMessage): void =>
   connection.sendStateless(JSON.stringify(message));
@@ -70,6 +78,7 @@ const createCollabLive = ({
   maxMessageBytes = 5_000_000,
   maxDocumentBytes = 20_000_000,
   maxWaitingBytes,
+  upgradeGraceMs = 1_000,
 }: LiveOptions) => {
   const allowedOrigin = new URL(appOrigin).origin;
   const gates = new Map<string, Gate>();
@@ -77,7 +86,13 @@ const createCollabLive = ({
   const sizes = new WeakMap<Document, number>();
   /** Documents with an edit that was refused, so nothing in them counts as saved. */
   const incomplete = new WeakSet<Document>();
+  /** Documents being upgraded. Nobody new is let in until it is done. */
+  const upgrades = new Map<string, { to: number; done: Promise<boolean> }>();
+  /** Connections that are fully set up. From then on they are closed one by one. */
+  const admitted = new WeakSet<Connection>();
+  // Raised by every change, so a connection that was checked before it is noticed.
   let accessVersion = 0;
+  let upgradeVersion = 0;
   let closing = false;
 
   const queue = createWriteQueue({
@@ -111,6 +126,7 @@ const createCollabLive = ({
   };
 
   const storeEdit = (document: Document, update: Uint8Array, origin: unknown): void => {
+    if (origin === UPGRADE) return;
     if (!isTransactionOrigin(origin) || origin.source !== 'connection') {
       throw new Error('collab: an edit without a person');
     }
@@ -123,6 +139,69 @@ const createCollabLive = ({
     });
   };
 
+  /** It was checked before someone's access or a document's version changed. */
+  const isStale = (context: Context): boolean =>
+    context.accessVersion !== accessVersion || context.upgradeVersion !== upgradeVersion;
+
+  /** Closes the document's connections, also those that are still being set up. */
+  const disconnectOlder = (documentId: string): void => {
+    upgradeVersion++;
+    hocuspocus.closeConnections(documentId);
+  };
+
+  const setPaused = (documentId: string, paused: boolean): void => {
+    for (const connection of hocuspocus.documents.get(documentId)?.getConnections() ?? []) {
+      send(connection, { type: 'paused', paused });
+    }
+  };
+
+  /** Lets open tabs stop typing and finish saving. False if the database is behind. */
+  const settleEdits = async (documentId: string): Promise<boolean> => {
+    if (hocuspocus.documents.get(documentId)?.getConnections().length) {
+      setPaused(documentId, true);
+      await setTimeout(upgradeGraceMs);
+    }
+    const stored = queue.whenStored(documentId).then(
+      () => true,
+      () => false,
+    );
+    return Promise.race([stored, setTimeout(UPGRADE_TIMEOUT_MS, false, { ref: false })]);
+  };
+
+  /**
+   * Upgrades a document for a tab that is newer than it (product plan, section
+   * 4.3). The tabs that have it open are older, so they are disconnected first,
+   * and refused when they come back.
+   */
+  const upgradeDocument = async (documentId: string, to: number): Promise<void> => {
+    if (!(await settleEdits(documentId))) {
+      setPaused(documentId, gates.has(documentId));
+      throw new Error('the last edits before an upgrade are not stored');
+    }
+    disconnectOlder(documentId);
+    const update = await repository.upgrade(documentId, to);
+    // Whoever came in before the new version was stored.
+    disconnectOlder(documentId);
+    // A copy in memory was loaded without the changes. Applying them twice is harmless.
+    const loading = hocuspocus.loadingDocuments.get(documentId)?.catch(() => undefined);
+    const document = (await loading) ?? hocuspocus.documents.get(documentId);
+    if (document) applyUpdate(document, update, UPGRADE);
+    log.info('document upgraded', { documentId });
+  };
+
+  /** False if it failed. The document is then as it was. */
+  const upgradeOnce = (documentId: string, to: number): Promise<boolean> => {
+    const done = upgradeDocument(documentId, to)
+      .then(() => true)
+      .catch((error: unknown) => {
+        log.error('document could not be upgraded', { documentId, error });
+        return false;
+      })
+      .finally(() => upgrades.delete(documentId));
+    upgrades.set(documentId, { to, done });
+    return done;
+  };
+
   const hocuspocus = new Hocuspocus<Context>({
     quiet: true,
     authenticationTimeout: 10_000,
@@ -131,10 +210,20 @@ const createCollabLive = ({
 
     onAuthenticate: async ({ token, documentName, connectionConfig }): Promise<Context> => {
       if (closing) throw new RefusedError('unavailable');
-      const version = accessVersion;
-      const { userId, canEdit } = await service.connect(token, documentName);
+      await upgrades.get(documentName)?.done;
+      const context = { accessVersion, upgradeVersion };
+      const { userId, canEdit, upgradeTo } = await service.connect(token, documentName);
+      if (upgradeTo !== undefined) {
+        // Another newer tab may have started it in the meantime.
+        const running = upgrades.get(documentName);
+        const upgraded = await (running?.done ?? upgradeOnce(documentName, upgradeTo));
+        if (!upgraded || (running && running.to !== upgradeTo))
+          throw new RefusedError('unavailable');
+        // Not `accessVersion`: access may have changed while this waited.
+        context.upgradeVersion = upgradeVersion;
+      }
       connectionConfig.readOnly = !canEdit;
-      return { userId, accessVersion: version };
+      return { userId, ...context };
     },
 
     onLoadDocument: async ({ document, documentName }) => {
@@ -159,9 +248,18 @@ const createCollabLive = ({
     },
 
     connected: async ({ connection, context, documentName }) => {
-      // Access changed while this connection was being set up.
-      if (context.accessVersion !== accessVersion) connection.close();
-      else if (gates.has(documentName)) send(connection, { type: 'paused', paused: true });
+      if (isStale(context)) {
+        connection.close();
+        return;
+      }
+      admitted.add(connection);
+      if (gates.has(documentName)) send(connection, { type: 'paused', paused: true });
+    },
+
+    // The first messages are answered before `connected`, so it is checked here too.
+    // Otherwise a tab that was just refused would still receive the document.
+    beforeHandleMessage: async ({ context, connection }) => {
+      if (!admitted.has(connection) && isStale(context)) throw new RefusedError('unavailable');
     },
 
     beforeSync: async ({ type, payload, connection, document, documentName }) => {

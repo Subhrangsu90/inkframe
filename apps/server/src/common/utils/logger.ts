@@ -1,4 +1,4 @@
-import type { ValidationErrorCode } from '@inkframe-ui/model';
+import type { MigrationErrorCode, ValidationErrorCode } from '@inkframe-ui/model';
 /**
  * Logs never hold document content, emails, tokens or other things people typed
  * (product plan, section 9.3). So a line is a fixed text plus the fields below,
@@ -20,7 +20,7 @@ interface LogFields {
   jobId?: string;
   attempt?: number;
   /** Why a document is not valid. */
-  reason?: ValidationErrorCode;
+  reason?: ValidationErrorCode | MigrationErrorCode;
   signal?: string;
   port?: number;
   error?: unknown;

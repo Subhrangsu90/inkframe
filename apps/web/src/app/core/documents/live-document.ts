@@ -4,24 +4,33 @@ import {
   HocuspocusProviderWebsocket,
   WebSocketStatus,
 } from '@hocuspocus/provider';
+import { SCHEMA_VERSION } from '@inkframe-ui/model';
 import { createYDoc } from '@inkframe-ui/model/ydoc';
 import {
   CollabServerMessage,
   CollabToken,
   type CollabClientMessage,
   type CollabRefusal,
+  type CreateCollabTokenBody,
 } from '@inkframe/contracts';
 import { ApiError, callApi } from '../api';
 import { SaveTracker, type SaveStatus } from './save-tracker';
 
 /** Why the document can't be opened, or why its edits can't be saved. */
-export type DocumentProblem = 'signed_out' | 'no_access' | 'not_found' | 'too_large';
+export type DocumentProblem =
+  | 'signed_out'
+  | 'no_access'
+  | 'not_found'
+  | 'too_large'
+  /** The document is newer than this tab. */
+  | 'outdated';
 
 const MIN_RETRY_MS = 1_000;
 const MAX_RETRY_MS = 10_000;
 
 const problemOf = (error: unknown): DocumentProblem | null => {
   if (!(error instanceof ApiError)) return null;
+  if (error.code === 'client_outdated') return 'outdated';
   if (error.status === 401) return 'signed_out';
   if (error.status === 403) return 'no_access';
   return error.status === 404 ? 'not_found' : null;
@@ -53,11 +62,13 @@ export class LiveDocument {
     const problem = this.problem();
     return this.viewOnly() || this.isPaused() || (problem !== null && problem !== 'signed_out');
   });
-  readonly status = computed<SaveStatus>(() =>
-    this.hasUnsaved() && (this.problem() !== null || this.isPaused())
-      ? 'not_saved'
-      : this.trackerStatus(),
-  );
+  readonly status = computed<SaveStatus>(() => {
+    const problem = this.problem();
+    if (this.hasUnsaved() && (problem !== null || this.isPaused())) return 'not_saved';
+    // It stays disconnected on purpose, which is not the same as being offline.
+    if (problem !== null && problem !== 'signed_out') return 'saved';
+    return this.trackerStatus();
+  });
 
   private readonly tracker = new SaveTracker({
     ask: (id) => {
@@ -126,7 +137,8 @@ export class LiveDocument {
   private async fetchToken(): Promise<string> {
     try {
       const path = `/v1/documents/${encodeURIComponent(this.id)}/collab-token`;
-      return CollabToken.parse(await callApi('POST', path)).token;
+      const body: CreateCollabTokenBody = { schemaVersion: SCHEMA_VERSION };
+      return CollabToken.parse(await callApi('POST', path, body)).token;
     } catch (error) {
       this.currentProblem.set(problemOf(error));
       throw error;
@@ -142,6 +154,7 @@ export class LiveDocument {
   /** The token was not accepted, or there was none to send. */
   private refused(reason: CollabRefusal): void {
     if (reason === 'no_access') this.currentProblem.set('no_access');
+    if (reason === 'client_outdated') this.currentProblem.set('outdated');
     this.retry();
   }
 

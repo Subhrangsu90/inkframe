@@ -1,6 +1,7 @@
 // Its own entry point, @inkframe-ui/model/ydoc, so that only code that imports
 // it pulls in Yjs (product plan, sections 4.2 and 8).
 import { Doc, type XmlFragment } from 'yjs';
+import { migrationsBetween, type Migration } from '../migrations';
 
 export type YDoc = Doc;
 
@@ -20,4 +21,21 @@ export function createYDoc(): YDoc {
 
 export function getBody(ydoc: YDoc): XmlFragment {
   return ydoc.getXmlFragment(YDOC_PARTS.body);
+}
+
+/**
+ * Upgrades a live document in place, in one transaction. Do it on the server
+ * only, once for each document: two copies upgraded apart would both keep their
+ * changes when they merge.
+ */
+export function migrateYDoc(
+  ydoc: YDoc,
+  from: number,
+  to: number,
+  steps?: readonly Migration[],
+): void {
+  const needed = migrationsBetween(from, to, steps);
+  ydoc.transact(() => {
+    for (const step of needed) step.migrateYDoc?.(ydoc);
+  });
 }

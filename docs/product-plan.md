@@ -327,7 +327,7 @@ Each document is one Yjs document with these parts:
 **Schema versions**
 
 - `model` holds one `SCHEMA_VERSION`, starting at 1.
-- Every schema change bumps the version and adds a migration with a fixture test.
+- Every schema change bumps the version and adds a migration with a fixture test. How a live document is upgraded is in `docs/decisions/0006-upgrading-live-documents.md`.
 - **Mixed versions are the main data-loss danger.** An old app that joins a newer document can delete blocks it doesn't know. Three guards prevent this:
   1. The client sends its schema version when connecting. The server refuses a client older than the document and asks it to reload.
   2. When a document is upgraded, the server disconnects older clients first.

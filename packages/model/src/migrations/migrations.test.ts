@@ -42,6 +42,7 @@ describe('migrateDocument', () => {
   const addStep = (version: number): Migration => ({
     version,
     migrate: (doc) => [...(doc as number[]), version],
+    migrateYDoc: null,
   });
   const steps = [addStep(2), addStep(3), addStep(4)];
 

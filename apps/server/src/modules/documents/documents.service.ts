@@ -132,10 +132,10 @@ const createDocumentsService = (
     access: async (
       userId: string,
       id: string,
-    ): Promise<{ documentId: string; canEdit: boolean }> => {
+    ): Promise<{ documentId: string; canEdit: boolean; schemaVersion: number }> => {
       const row = await findToOpen(userId, id);
       const canEdit = can({ id: userId }, 'edit', row) && row.deletedAt === null;
-      return { documentId: row.id, canEdit };
+      return { documentId: row.id, canEdit, schemaVersion: row.schemaVersion };
     },
 
     rename: (userId: string, id: string, { title }: UpdateDocumentBody) =>

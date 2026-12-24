@@ -1,6 +1,16 @@
 import { z } from 'zod';
 
-/** `POST /v1/documents/:id/collab-token`. Works once, for about a minute. */
+/** `POST /v1/documents/:id/collab-token` */
+export const CreateCollabTokenBody = z.object({
+  /**
+   * The document schema this browser tab knows. One older than the document's is
+   * refused with 409 `client_outdated`, because it could delete newer content.
+   */
+  schemaVersion: z.number().int().positive(),
+});
+export type CreateCollabTokenBody = z.infer<typeof CreateCollabTokenBody>;
+
+/** The answer to it. Works once, for about a minute. */
 export const CollabToken = z.object({
   token: z.string(),
   /** The document's id as the server writes it. Connect with this one. */
@@ -37,6 +47,8 @@ export const CollabRefusal = z.enum([
   /** Used, expired or for another document. Ask for a new one. */
   'invalid_token',
   'no_access',
+  /** The document is newer than this tab. It has to be reloaded. */
+  'client_outdated',
   /** Something failed on the server. Try again later. */
   'unavailable',
   /** The edit would make the document too large. */

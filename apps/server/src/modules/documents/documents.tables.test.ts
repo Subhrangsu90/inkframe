@@ -121,9 +121,15 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('documents table access', () => 
     expect(await errorCode(query)).toBe(NO_PRIVILEGE_OR_POLICY);
   });
 
-  it('gives inkframe_system no access yet', async () => {
-    const query = withUser(system, alice, (tx) => tx.select().from(documents));
-    expect(await errorCode(query)).toBe(NO_PRIVILEGE_OR_POLICY);
+  it('gives inkframe_system the schema version, and nothing a person wrote or owns', async () => {
+    await system.select({ version: documents.schemaVersion }).from(documents).limit(1);
+    const queries = [
+      system.select({ title: documents.title }).from(documents),
+      system.select({ owner: documents.ownerId }).from(documents),
+      system.update(documents).set({ title: 'x' }),
+      system.delete(documents),
+    ];
+    for (const query of queries) expect(await errorCode(query)).toBe(NO_PRIVILEGE_OR_POLICY);
   });
 
   it('refuses a schema version below 1', async () => {

@@ -43,6 +43,13 @@
       "when": 1798069326919,
       "tag": "0005_document_merge",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798070080624,
+      "tag": "0006_schema_version_guard",
+      "breakpoints": true
     }
   ]
 }

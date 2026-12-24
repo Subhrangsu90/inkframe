@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 6: version guards. Of step 4, only Google sign-in is open; it needs keys.
+**Now:** Phase 0, step 6: the Phase 0 gate tests that are still open. Of step 4, only Google sign-in is open; it needs keys.
 **Last updated:** 2026-12-24
 
 | Phase | Status |
@@ -70,7 +70,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **6. Version guards**
 
-- [ ] Schema version guards
+- [x] Schema version guards: a tab older than the document is refused and asked to reload; a newer one upgrades the document after older tabs have saved and left ([decision 0006](decisions/0006-upgrading-live-documents.md)). The third guard, unknown blocks shown as read-only, comes with the extension system in Phase 1
 
 **7. Staging**
 
@@ -90,7 +90,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [ ] With the database paused, the status shows "Not saved", and the edits are stored when it returns (passed by hand; needs an automated test)
 - [ ] With the worker or Valkey stopped, editing and saving still work, and merges catch up (passed by hand; needs an automated test)
 - [ ] After 10 minutes offline with edits on both sides, everything merges
-- [ ] An older client is refused
+- [x] An older client is refused
 - [x] A merge that runs while an edit with a lower `seq` commits late loses nothing
 - [ ] A second user can't read or write the document
 - [ ] Neither running database role can bypass row-level security

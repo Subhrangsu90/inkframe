@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { controlConnection, newDocument, openDocument, trash } from './documents';
+import { controlConnection, makeNewer, newDocument, openDocument, trash } from './documents';
 
 test('typing, a new paragraph, undo and redo', async ({ page }) => {
   const { editor } = await openDocument(page, await newDocument(page));
@@ -144,6 +144,29 @@ test('a document moved to the trash becomes view only', async ({ page }) => {
   await expect(status).toHaveText('View only');
   await expect(editor).toHaveAttribute('contenteditable', 'false');
   await expect(editor).toHaveText('Old');
+});
+
+test('an older app is asked to reload, and may copy what is not saved first', async ({ page }) => {
+  const id = await newDocument(page);
+  const connection = await controlConnection(page);
+  const { editor, status, banner } = await openDocument(page, id);
+  await editor.click();
+  await page.keyboard.type('Saved.');
+  await expect(status).toHaveText('Saved');
+  connection.cut();
+  await page.keyboard.type(' Only here.');
+  await makeNewer(id);
+  connection.restore();
+
+  await expect(banner).toContainText("your latest changes aren't saved", { timeout: 15_000 });
+  await expect(status).toHaveText('Not saved');
+  await expect(editor).toHaveText('Saved. Only here.');
+  await expect(editor).toHaveAttribute('contenteditable', 'false');
+
+  page.on('dialog', (dialog) => void dialog.accept());
+  await banner.getByRole('button', { name: 'Reload' }).click();
+  await expect(banner).toContainText('Inkframe has been updated. Reload to keep editing.');
+  await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
 test('says why a document cannot be opened', async ({ page, context }) => {

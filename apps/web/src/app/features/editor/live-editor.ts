@@ -22,6 +22,7 @@ const problems: Record<DocumentProblem, string> = {
   signed_out: 'You are signed out. Sign in again in another tab, and keep this one open.',
   no_access: "You don't have access to this document.",
   not_found: "This document doesn't exist.",
+  outdated: 'Inkframe has been updated. Reload to keep editing.',
   too_large: 'This document is too large. Your latest changes are not saved.',
 };
 
@@ -31,7 +32,12 @@ const problems: Record<DocumentProblem, string> = {
   imports: [Editor],
   template: `
     @if (banner(); as text) {
-      <p class="banner">{{ text }}</p>
+      <p class="banner">
+        {{ text }}
+        @if (doc.problem() === 'outdated') {
+          <button type="button" (click)="reload()">Reload</button>
+        }
+      </p>
     }
     @if (doc.opened()) {
       <p class="save-status">{{ label() }}</p>
@@ -66,6 +72,9 @@ export class LiveEditor implements OnInit, OnDestroy {
   /** One at a time, the most serious first. */
   protected readonly banner = computed(() => {
     const problem = this.doc.problem();
+    if (problem === 'outdated' && this.doc.hasUnsaved()) {
+      return "Inkframe has been updated, and your latest changes aren't saved. Copy them before you reload.";
+    }
     if (problem) return problems[problem];
     if (this.doc.status() === 'offline') {
       return this.doc.opened()
@@ -99,6 +108,10 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   hasUnsaved(): boolean {
     return this.doc.hasUnsaved();
+  }
+
+  protected reload(): void {
+    location.reload();
   }
 
   /** The edits exist only in this tab, so closing it would lose them. */

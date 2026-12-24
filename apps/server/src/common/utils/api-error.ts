@@ -32,8 +32,13 @@ class ApiError extends Error {
     return new ApiError(404, 'not_found', message);
   }
 
-  static conflict(message = 'This conflicts with the current state.') {
-    return new ApiError(409, 'conflict', message);
+  /** `code` can say more, such as `client_outdated`. */
+  static conflict(message = 'This conflicts with the current state.', code = 'conflict') {
+    return new ApiError(409, code, message);
+  }
+
+  static unavailable(message = 'This is not available right now. Try again later.') {
+    return new ApiError(503, 'unavailable', message);
   }
 }
 

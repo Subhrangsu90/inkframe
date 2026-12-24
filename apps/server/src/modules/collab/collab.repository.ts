@@ -1,6 +1,10 @@
+import { SCHEMA_VERSION } from '@inkframe-ui/model';
+import { createYDoc, migrateYDoc } from '@inkframe-ui/model/ydoc';
 import { eq, sql } from 'drizzle-orm';
-import type { Db } from '../../common/config/db';
-import { mergeUpdates, type InvalidDocument } from './collab.merge';
+import { applyUpdate, encodeStateAsUpdate, encodeStateVector } from 'yjs';
+import type { Db, Tx } from '../../common/config/db';
+import { documents } from '../documents/documents.tables';
+import { mergeUpdates, type InvalidDocument, type Schema } from './collab.merge';
 import { documentContent, documentStates, documentUpdates } from './collab.tables';
 
 interface NewUpdate {
@@ -25,8 +29,37 @@ const isDocumentGone = (error: unknown): boolean =>
 /** A Yjs update with nothing in it. */
 const EMPTY_STATE = Uint8Array.of(0, 0);
 
+/** In the user column of the edit that upgrades a document. Never a real id. */
+const UPGRADE_USER = 'system:upgrade';
+
+/** One merge or upgrade at a time for each document, until the transaction ends. */
+const lockDocument = (tx: Tx, documentId: string) =>
+  tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${documentId}, 0))`);
+
+const findSchemaVersion = async (tx: Tx, documentId: string): Promise<number | undefined> => {
+  const [row] = await tx
+    .select({ schemaVersion: documents.schemaVersion })
+    .from(documents)
+    .where(eq(documents.id, documentId));
+  return row?.schemaVersion;
+};
+
+/**
+ * The merged state, then every edit that still waits. One statement, so both are
+ * from the same moment: with two, a merge that finishes in between would hide the
+ * edits it moved.
+ */
+const loadUpdates = async (db: Db | Tx, documentId: string): Promise<Uint8Array[]> => {
+  const { rows } = await db.execute<{ update: Buffer }>(sql`
+    select state as "update" from document_states where document_id = ${documentId}
+    union all
+    (select "update" from document_updates where document_id = ${documentId} order by seq)
+  `);
+  return rows.map(({ update }) => update);
+};
+
 /** `db` is connected as `inkframe_system`. */
-const createCollabRepository = (db: Db) => ({
+const createCollabRepository = (db: Db, schema: Schema = { version: SCHEMA_VERSION }) => ({
   /**
    * Stores the updates in the order given. One statement, so either all of them
    * are stored or none.
@@ -42,41 +75,62 @@ const createCollabRepository = (db: Db) => ({
     }
   },
 
+  /** Everything that is stored of the document. */
+  load: (documentId: string): Promise<Uint8Array[]> => loadUpdates(db, documentId),
+
   /**
-   * The merged state, then every edit that still waits. One statement, so both
-   * are from the same moment: with two, a merge that finishes in between would
-   * hide the edits it moved.
+   * Upgrades a document to a newer schema version. Returns the Yjs update with the
+   * changes, for a copy that is open in memory. Disconnect older tabs first.
    */
-  load: async (documentId: string): Promise<Uint8Array[]> => {
-    const { rows } = await db.execute<{ update: Buffer }>(sql`
-      select state as "update" from document_states where document_id = ${documentId}
-      union all
-      (select "update" from document_updates where document_id = ${documentId} order by seq)
-    `);
-    return rows.map(({ update }) => update);
-  },
+  upgrade: (documentId: string, to: number): Promise<Uint8Array> =>
+    db.transaction(async (tx) => {
+      await lockDocument(tx, documentId);
+      const from = await findSchemaVersion(tx, documentId);
+      if (from === undefined) throw new DocumentGoneError();
+      // Someone else was faster.
+      if (from >= to) return EMPTY_STATE;
+
+      const ydoc = createYDoc();
+      try {
+        for (const update of await loadUpdates(tx, documentId)) applyUpdate(ydoc, update);
+        const before = encodeStateVector(ydoc);
+        let changed = false;
+        ydoc.on('update', () => void (changed = true));
+        migrateYDoc(ydoc, from, to, schema.migrations);
+        const update = changed ? encodeStateAsUpdate(ydoc, before) : EMPTY_STATE;
+        if (changed) {
+          await tx.insert(documentUpdates).values({ documentId, userId: UPGRADE_USER, update });
+        }
+        await tx.update(documents).set({ schemaVersion: to }).where(eq(documents.id, documentId));
+        return update;
+      } finally {
+        ydoc.destroy();
+      }
+    }),
 
   /** Moves the waiting edits into the merged state and refreshes the copies for reading. */
   merge: async (documentId: string): Promise<MergeResult> => {
     try {
       return await db.transaction(async (tx): Promise<MergeResult> => {
-        // One merge at a time for each document, until this transaction ends.
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${documentId}, 0))`);
+        await lockDocument(tx, documentId);
         const waiting = await tx
           .select({ seq: documentUpdates.seq, update: documentUpdates.update })
           .from(documentUpdates)
           .where(eq(documentUpdates.documentId, documentId))
           .orderBy(documentUpdates.seq);
         if (waiting.length === 0) return { status: 'nothing_waits' };
+        const version = await findSchemaVersion(tx, documentId);
+        if (version === undefined) return { status: 'gone' };
 
         const [current] = await tx
           .select({ state: documentStates.state, heldAt: documentStates.heldAt })
           .from(documentStates)
           .where(eq(documentStates.documentId, documentId));
-        const merged = mergeUpdates([
-          ...(current ? [current.state] : []),
-          ...waiting.map(({ update }) => update),
-        ]);
+        const merged = mergeUpdates(
+          [...(current ? [current.state] : []), ...waiting.map(({ update }) => update)],
+          version,
+          schema,
+        );
 
         if (!merged.ok) {
           await tx

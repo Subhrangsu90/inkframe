@@ -6,7 +6,7 @@ import type { CollabService } from './collab.service';
 
 const createCollabController = (service: CollabService) => ({
   issueToken: async (req: Request<{ id: string }>, res: Response) => {
-    const token = await service.issueToken(currentUser(req).id, req.params.id);
+    const token = await service.issueToken(currentUser(req).id, req.params.id, req.body);
     ApiResponse.created<CollabToken>(res, token);
   },
 });
