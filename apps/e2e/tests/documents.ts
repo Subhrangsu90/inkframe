@@ -1,5 +1,5 @@
 import { Document } from '@inkframe/contracts';
-import { expect, type Page, type WebSocketRoute } from '@playwright/test';
+import { expect, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
 import { Client } from 'pg';
 import { ownerUrl, webUrl } from '../settings';
 
@@ -14,19 +14,49 @@ export const newDocument = async (page: Page): Promise<string> =>
 
 export const trash = (page: Page, id: string) => post(page, `/v1/documents/${id}/trash`);
 
-/** As if a newer version of the app had upgraded the document. */
-export const makeNewer = async (id: string) => {
+const query = async <Row>(text: string, id: string): Promise<Row[]> => {
   const client = new Client({ connectionString: ownerUrl });
   await client.connect();
-  await client.query('update documents set schema_version = schema_version + 1 where id = $1', [
-    id,
-  ]);
-  await client.end();
+  try {
+    return (await client.query(text, [id])).rows as Row[];
+  } finally {
+    await client.end();
+  }
 };
 
-/** Opens the document and waits until it can be typed in. */
-export const openDocument = async (page: Page, id: string) => {
-  await page.goto(`/doc/${id}`);
+/** As if a newer version of the app had upgraded the document. */
+export const makeNewer = (id: string) =>
+  query('update documents set schema_version = schema_version + 1 where id = $1', id);
+
+/** As if the edits that wait for a merge had been stored some minutes ago. */
+export const ageEdits = (id: string) =>
+  query(
+    "update document_updates set created_at = created_at - interval '5 minutes' where document_id = $1",
+    id,
+  );
+
+/** How many stored edits wait for a merge, and the text of the last merge. */
+export const mergeState = async (id: string) => {
+  const [row] = await query<{ waiting: number; text: string | null }>(
+    `select (select count(*)::int from document_updates where document_id = $1) as waiting,
+            (select plain_text from document_content where document_id = $1) as text`,
+    id,
+  );
+  return row!;
+};
+
+/** Another person's or computer's browser, signed in to the same account. */
+export const otherBrowser = async (page: Page, browser: Browser): Promise<Page> => {
+  const context = await browser.newContext({ storageState: await page.context().storageState() });
+  return context.newPage();
+};
+
+/**
+ * Opens the document and waits until it can be typed in. `appUrl` is only
+ * needed for a server other than the shared one.
+ */
+export const openDocument = async (page: Page, id: string, appUrl = webUrl) => {
+  await page.goto(`${appUrl}/doc/${id}`);
   const editor = page.getByRole('textbox', { name: 'Document' });
   await expect(editor).toBeVisible();
   return { editor, status: page.locator('.save-status'), banner: page.locator('.banner') };

@@ -28,6 +28,13 @@ for (const [role, url] of Object.entries(roles)) {
       expect(rows[0]).toEqual({ bypass: false, superuser: false });
     });
 
+    it('belongs to no other role, so it cannot switch to a stronger one', async () => {
+      const { rows } = await db.execute(
+        sql`select roleid::regrole from pg_auth_members where member = current_user::regrole`,
+      );
+      expect(rows).toEqual([]);
+    });
+
     it('cannot create tables, so it can never own one', async () => {
       const error = await db.execute(sql`create table not_allowed (id int)`).catch((e) => e);
       // Drizzle wraps the Postgres error; 42501 is insufficient_privilege.

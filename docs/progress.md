@@ -86,15 +86,15 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 - [x] Two browsers edit one plain document live
 - [x] After one loses its connection for 30 seconds while both keep typing, they converge
-- [ ] Killing the server right after "Saved" appears loses nothing (passed by hand; needs an automated test)
-- [ ] With the database paused, the status shows "Not saved", and the edits are stored when it returns (passed by hand; needs an automated test)
-- [ ] With the worker or Valkey stopped, editing and saving still work, and merges catch up (passed by hand; needs an automated test)
+- [x] Killing the server right after "Saved" appears loses nothing
+- [x] With the database paused, the status shows "Not saved", and the edits are stored when it returns
+- [x] With the worker or Valkey stopped, editing and saving still work, and merges catch up
 - [ ] After 10 minutes offline with edits on both sides, everything merges
 - [x] An older client is refused
 - [x] A merge that runs while an edit with a lower `seq` commits late loses nothing
-- [ ] A second user can't read or write the document
-- [ ] Neither running database role can bypass row-level security
-- [ ] After closing the tab, the browser holds no document data
+- [x] A second user can't read or write the document
+- [x] Neither running database role can bypass row-level security
+- [ ] After closing the tab, the browser holds no document data (passing in Chromium; still to run in Firefox and WebKit)
 
 ## Phase 1: Editor
 

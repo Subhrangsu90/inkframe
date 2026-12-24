@@ -84,6 +84,9 @@ jobs:
       - run: cp apps/server/.env.example apps/server/.env
       - run: pnpm --filter @inkframe/e2e exec playwright install --with-deps
       - run: pnpm test:e2e
+      # Eleven minutes, so only for what reaches main.
+      - if: github.event_name == 'push'
+        run: pnpm test:e2e:long
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:

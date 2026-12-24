@@ -4,8 +4,14 @@ import { SERVER_PORT, serverEnv, sessionFile, webCommand, webEnv, webUrl } from 
 const ci = !!process.env['CI'];
 const signedIn = { storageState: sessionFile };
 
+// About the server, so one browser is enough. A project's own list replaces the
+// general one, so it names both.
+const serverTests = ['long.spec.ts', 'gate.spec.ts'];
+
 export default defineConfig({
   testDir: './tests',
+  // Ten minutes long: `pnpm test:e2e:long`.
+  testIgnore: 'long.spec.ts',
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 2 : 0,
@@ -25,11 +31,13 @@ export default defineConfig({
     },
     {
       name: 'firefox',
+      testIgnore: serverTests,
       use: { ...devices['Desktop Firefox'], ...signedIn },
       dependencies: ['account'],
     },
     {
       name: 'webkit',
+      testIgnore: serverTests,
       use: { ...devices['Desktop Safari'], ...signedIn },
       dependencies: ['account'],
     },

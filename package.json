@@ -19,6 +19,7 @@
     "typecheck": "pnpm -r typecheck && tsc -p apps/web/tsconfig.app.json --noEmit && tsc -p packages/editor/tsconfig.lib.json --noEmit",
     "test": "pnpm -r test && ng test web --watch=false && ng test editor --watch=false",
     "test:e2e": "pnpm --filter @inkframe/e2e e2e",
+    "test:e2e:long": "pnpm --filter @inkframe/e2e e2e:long",
     "db:generate": "pnpm --filter @inkframe/server db:generate",
     "db:migrate": "pnpm --filter @inkframe/server db:migrate",
     "build": "ng build editor && ng build web && pnpm --filter @inkframe/server build"

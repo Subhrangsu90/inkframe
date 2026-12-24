@@ -16,6 +16,7 @@ A document editor for the browser that opens and saves Word files, supports live
 | `pnpm dev`           | Starts the Docker services, then the app, the server and the worker                                             |
 | `pnpm check`         | Format, lint, types and unit tests; the same as CI                                                              |
 | `pnpm test:e2e`      | Playwright tests in Chrome, Firefox and WebKit. First run `pnpm --filter @inkframe/e2e exec playwright install` |
+| `pnpm test:e2e:long` | The test that stays offline for 10 real minutes, in Chrome. CI runs it on `main`                                |
 | `pnpm build`         | Builds the editor library, the app and the server                                                               |
 | `pnpm services:down` | Stops the Docker services                                                                                       |
 
@@ -34,7 +35,7 @@ Ports can be changed with the `INKFRAME_*_PORT` variables in `infra/compose.yaml
 
 Until the sign-in and library screens exist, use <http://localhost:4200/dev> to create an account, sign in and open documents. The page is only in development builds.
 
-The end-to-end tests start a server and an app of their own on ports 3300 and 4300 and use the `inkframe_test` database, so they can run next to `pnpm dev`. They need the Docker services.
+The end-to-end tests start a server and an app of their own on ports 3300 and 4300 and use the `inkframe_test` database, so they can run next to `pnpm dev`, but not next to `pnpm test`, which uses the same database. They need the Docker services.
 
 ## Layout
 

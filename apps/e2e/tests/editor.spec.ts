@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
-import { controlConnection, makeNewer, newDocument, openDocument, trash } from './documents';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  controlConnection,
+  makeNewer,
+  newDocument,
+  openDocument,
+  otherBrowser,
+  trash,
+} from './documents';
 
 test('typing, a new paragraph, undo and redo', async ({ page }) => {
   const { editor } = await openDocument(page, await newDocument(page));
@@ -33,29 +40,30 @@ test('the text is not stored in the browser', async ({ page, context }) => {
   await page.keyboard.type('Private');
   await expect(status).toHaveText('Saved');
 
-  const stored = () =>
-    page.evaluate(async () => ({
+  const storedIn = (tab: Page) =>
+    tab.evaluate(async () => ({
       local: localStorage.length,
       session: sessionStorage.length,
       databases: (await indexedDB.databases()).length,
       caches: (await caches.keys()).length,
     }));
-  expect(await stored()).toEqual({ local: 0, session: 0, databases: 0, caches: 0 });
+  const nothing = { local: 0, session: 0, databases: 0, caches: 0 };
+  expect(await storedIn(page)).toEqual(nothing);
   const cookies = await context.cookies();
   expect(cookies.map((cookie) => [cookie.name, cookie.httpOnly])).toEqual([
     ['better-auth.session_token', true],
   ]);
 
   // The same after the tab with the document is closed.
-  await page.goto('/');
-  expect(await stored()).toEqual({ local: 0, session: 0, databases: 0, caches: 0 });
+  await page.close();
+  const next = await context.newPage();
+  await next.goto('/');
+  expect(await storedIn(next)).toEqual(nothing);
 });
 
 test('two browsers edit one document live', async ({ page, browser }) => {
   const id = await newDocument(page);
-  const other = await (
-    await browser.newContext({ storageState: await page.context().storageState() })
-  ).newPage();
+  const other = await otherBrowser(page, browser);
   const here = await openDocument(page, id);
   const there = await openDocument(other, id);
 
@@ -78,9 +86,7 @@ test('both sides keep typing through 30 seconds offline, then end up the same', 
   test.setTimeout(90_000);
   const id = await newDocument(page);
   const connection = await controlConnection(page);
-  const other = await (
-    await browser.newContext({ storageState: await page.context().storageState() })
-  ).newPage();
+  const other = await otherBrowser(page, browser);
   const here = await openDocument(page, id);
   const there = await openDocument(other, id);
   await here.editor.click();
