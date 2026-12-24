@@ -120,9 +120,11 @@ After the gate:
 ## Phase 2: Documents
 
 - [ ] Library, folders, templates, trash
+- [ ] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
 - [ ] Accounts, settings, deletion, export
 - [ ] Save status, recovery, sessions
 - [ ] Offline editing in an open tab
+- [ ] Safety net for unsaved edits (COL-04, [decision 0008](decisions/0008-unsaved-edits-in-the-browser.md))
 - [ ] Version history on Yjs states
 - [ ] Image quotas and cleanup
 - [ ] Backup, restore, storage errors
@@ -135,7 +137,8 @@ After the gate:
 - [ ] A document made on one computer opens on another with its images and can be restored to an older version
 - [ ] Account deletion leaves no rows or files
 - [ ] A full quota, a refused save and a lost connection each show the right message and a way to keep the text
-- [ ] IndexedDB, localStorage and caches hold no user content
+- [ ] localStorage and caches never hold user content; IndexedDB holds only unsaved edits, and is empty after "Saved" and after signing out
+- [ ] Unsaved edits come back after the browser is killed, and never for another account
 - [ ] Before any tester stores documents: outside security review of accounts, access rules, database roles and storage, with serious findings fixed
 
 ## Phase 3: Sharing → Alpha

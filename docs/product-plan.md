@@ -5,8 +5,8 @@
 | **Product** | Inkframe: a document editor to use in place of Google Docs and Word for the web. Opens and saves `.docx`, supports live collaboration, and stores everything on its own server. |
 | **Deliverables** | The web app, the backend server, and the embeddable Angular library `@inkframe-ui/editor` |
 | **Stack** | Angular 22, ProseMirror, Yjs · Node.js 24, Express 5, Hocuspocus 4, Better Auth, Zod, Drizzle ORM, BullMQ · Postgres 18, Valkey 9, Amazon S3 |
-| **Plan version** | 1.6: text colour swatches; Word-style indents and alignment shortcuts; version thinning; page breaks across browsers. 1.5: review fixes (fonts, merge safety, database roles, security review timing, access errors, Word comments and tracked changes, view-only public links, Yjs entry point) |
-| **Last updated** | 2026-12-23 |
+| **Plan version** | 1.7: edits that are not saved yet may be kept in the browser (D13, COL-04). 1.6: text colour swatches; Word-style indents and alignment shortcuts; version thinning; page breaks across browsers. 1.5: review fixes (fonts, merge safety, database roles, security review timing, access errors, Word comments and tracked changes, view-only public links, Yjs entry point) |
+| **Last updated** | 2026-12-24 |
 | **Status** | Phase 0 in progress. See [progress.md](progress.md). |
 | **Team** | One developer |
 | **Companion plans to write** | Release Plan and Data Safety Plan, during Phase 2, before any tester stores documents |
@@ -48,7 +48,7 @@ Inkframe is a document editor for the browser that people can use in place of Go
 
 **The three decisions that matter most**
 
-1. **The server is the only place data is stored.** The browser holds an open document in memory while someone edits it, and nothing after that.
+1. **The server is the only place data is stored.** The browser holds an open document in memory while someone edits it. The only thing it keeps on disk is edits that are not saved yet, and only until they are.
 2. **Yjs is the document format on the server.** Saving and live collaboration use the same engine, and the document model is one package shared by the editor, the server and the DOCX converter.
 3. **DOCX has a stated fidelity level per feature.** Users are told what was simplified, and the original file is always kept.
 
@@ -114,7 +114,7 @@ Check any claim about a named competitor against its current product pages befor
 | --- | --- |
 | "100% Word compatible", "perfect formatting" | "Opens and saves Word files", with a public list of what is supported |
 | "End-to-end encrypted", "we can't read your documents" | "Encrypted in transit and at rest. Only you and people you share with can open your documents in the app." |
-| "Works offline" (without a condition), "stays on your device", "no account needed" | "Keep typing if your connection drops, as long as the tab stays open." |
+| "Works offline" (without a condition), "stays on your device", "no account needed" | "Keep typing if your connection drops." Once COL-04 ships, also: "If the tab closes before your changes are saved, Inkframe tries to bring them back the next time you open the document in the same browser." Never promise that they can't be lost. |
 | "Zero network requests" | "No tracking and no third-party requests." |
 | "Notion mode" | "Block mode" |
 | "Any font" | "Nine fonts for your text, including the common Word fonts" |
@@ -131,8 +131,8 @@ Check any claim about a named competitor against its current product pages befor
 
 ## 3. Principles
 
-1. **The server is the single source of truth.** Documents, images, versions, comments and settings are stored there and nowhere else.
-2. **The browser stores no user data.** No IndexedDB, and no document text, titles or images in localStorage or the service worker cache. Open documents live in memory only.
+1. **The server is the single source of truth.** Documents, images, versions, comments and settings are stored there.
+2. **The browser stores only what isn't saved yet.** Edits the server hasn't confirmed are kept in IndexedDB and deleted once they are saved (4.4). Never a whole document, a title or an image, and nothing in localStorage or the service worker cache.
 3. **"Saved" means stored.** The app says "Saved" only after the server confirms the edit is in the database.
 4. **One document engine.** Saving, live editing and undo all go through the same Yjs document.
 5. **The server decides access.** The client only hides buttons. Rules are enforced in the server and again in the database.
@@ -156,7 +156,7 @@ flowchart LR
     subgraph Lib["@inkframe-ui/editor"]
       direction TB
       PM["ProseMirror view + UI"]
-      Y["Yjs document<br/>memory only"]
+      Y["Yjs document<br/>in memory"]
       PM <-->|binding| Y
     end
   end
@@ -340,8 +340,10 @@ Each document is one Yjs document with these parts:
 | Data | Stored in |
 | --- | --- |
 | Documents, versions, comments, folders, sharing, settings, accounts | Postgres |
+| The document lists already shown in this tab | Browser memory as well, until the tab closes or the person signs out (DOC-01) |
 | Images and original Word files | Private S3 bucket |
 | The document being edited | Browser memory, until the tab closes |
+| Edits that are not saved yet | IndexedDB as well, until the server confirms them (COL-04) |
 | Sign-in | An HTTP-only session cookie |
 | Theme | A small cookie, so the page doesn't flash the wrong colors; the real setting is in Postgres |
 | App code, fonts and icons | Browser cache. No user data. |
@@ -404,7 +406,7 @@ The collaboration server's default behavior is to store after a delay. Step 5 th
 
 **When the connection drops**
 
-Yjs lets people keep typing without a connection and merges everything when it returns. Inkframe uses this, but keeps the edits in memory only.
+Yjs lets people keep typing without a connection and merges everything when it returns. Inkframe uses this, and keeps the edits in memory. From Phase 2, unsaved edits are also kept in the browser's storage, as a safety net (COL-04, below).
 
 | Situation | What happens |
 | --- | --- |
@@ -412,10 +414,20 @@ Yjs lets people keep typing without a connection and merges everything when it r
 | Longer | Banner: "You're offline. Keep this tab open. Your changes will be saved when you're back online." Typing, undo and formatting all work. |
 | Connection returns | Both sides exchange only what the other is missing, then merge. Status returns to "Saved". |
 | After 10 minutes offline with unsaved edits | A stronger reminder with "Download a copy" |
-| Closing or reloading the tab with unsaved edits | A warning. If the person continues, those edits are lost. |
+| Closing or reloading the tab with unsaved edits | A warning. If the person continues, the safety net brings the edits back the next time they open the document in this browser. |
 | Session expired while offline | Sign in again in a small window; the open document and its edits stay |
 
-**What offline can't do without browser storage:** survive closing or reloading the tab, a browser crash, or a phone closing the page in the background. New images wait in memory until the connection returns. Opening another document, comments, sharing and Word import need a connection.
+**The safety net for unsaved edits (COL-04)** covers a closed or reloaded tab, a browser crash, and a phone closing the page in the background:
+
+- **What is kept:** only the Yjs changes the server hasn't confirmed, with the document's id, the account's id and the schema version. Never the whole document, its title or images. `y-indexeddb` isn't used, because it keeps whole documents.
+- **When it is deleted:** as soon as the server confirms those edits. A normal day of work leaves nothing behind.
+- **Coming back:** the next time the same account opens the document in this browser with a connection, the edits are merged, saved and then deleted, and the app says so. Another account never sees or sends them.
+- **If they can't be merged:** when the document has a newer schema, or the person may no longer edit it, they are not sent. The app offers "Save my version as a new document" or a download, then deletes them.
+- **Signing out** with unsaved edits warns first, then deletes them. So does deleting the account in this browser. When a session only expires, they stay for the same account.
+- **Limits:** edits not recovered within 30 days are deleted the next time the app opens. If storage is full or blocked, typing goes on as before and the warning on leaving says the edits would be lost.
+- **What it doesn't promise:** browsers may clear this storage, and private windows drop it. After a crash on a shared computer, unsaved edits stay on its disk until the person returns or they expire. The Data Safety Plan covers this.
+
+**What offline still can't do:** open a document without a connection, not even one with unsaved edits. New images wait in memory only, until the connection returns. Comments, sharing and Word import need a connection.
 
 **Yjs features and how Inkframe uses them**
 
@@ -436,7 +448,7 @@ Yjs lets people keep typing without a connection and merges everything when it r
 
 | Feature | Reason |
 | --- | --- |
-| IndexedDB storage (`y-indexeddb`) | Decision D13: no user data stored in the browser |
+| Whole documents in IndexedDB (`y-indexeddb`) | Decision D13: only unsaved edits may stay in the browser. Old copies would also outlive removed access and schema upgrades |
 | Peer-to-peer connections (`y-webrtc`) | They bypass the server, so roles and saving couldn't be enforced |
 | Subdocuments | Sub-pages are separate documents with their own access |
 | Comments inside the Yjs document | Commenters can't edit the document (4.8) |
@@ -688,7 +700,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 
 | ID | Feature | Specification | Phase |
 | --- | --- | --- | --- |
-| DOC-01 | Library | Search, templates, grid and list views | 2 |
+| DOC-01 | Library | Search, templates, grid and list views. Lists already loaded stay in the tab's memory: going back to one shows it at once, then refreshes it quietly. The person's own changes show there right away. | 2 |
 | DOC-02 | Autosave | Status as defined in 4.4; pending edits sent when switching documents; warning when leaving with unsaved edits | 2 |
 | DOC-03 | Rename, duplicate, delete | | 2 |
 | DOC-04 | Version history | Automatic every 10 minutes of editing, after 2,000 changed characters, and before large deletions and restores; named versions; preview; restore as a new edit. Automatic versions: all of them for a day, then one a day for 30 days, then one a week for as long as the document exists. Named versions stay until deleted. The versions panel explains this. | 2 |
@@ -755,6 +767,7 @@ Phones show both layouts reflowed to the screen; printing still uses the documen
 | COL-01 | Live collaboration | Cursors, selections, names and avatars; your undo affects only your edits | 3 |
 | COL-02 | Presence tools | See who is here or idle; click an avatar to jump to or follow that person | 3 |
 | COL-03 | Offline editing in an open tab | Keep typing without a connection; merges on return; rules in 4.4 | 2 |
+| COL-04 | Safety net for unsaved edits | Edits that aren't saved survive a closed tab or a crash in the same browser; deleted once saved; rules in 4.4 | 2 |
 | REV-01 | Comments | Threads, replies, resolve, reopen; round-trip DOCX | 6 |
 | REV-02 | Suggestions | Insert, delete, format; accept or reject one or all; round-trip DOCX as tracked changes | 6 |
 | REV-03 | Mentions | `@name` in comments notifies the person | 6 |
@@ -900,21 +913,22 @@ TXT-01 to TXT-09, PAR-01 to PAR-03, BLK-01 to BLK-06, EDT-01 to EDT-07, EDT-10, 
 
 ### Phase 2: Documents
 
-DOC-01 to DOC-09, IO-01 to IO-04, ACC-01 to ACC-03, SYN-01 to SYN-04, COL-03, PLT-03.
+DOC-01 to DOC-09, IO-01 to IO-04, ACC-01 to ACC-03, SYN-01 to SYN-04, COL-03, COL-04, PLT-03.
 
 | Work | Size |
 | --- | --- |
-| Library, folders, templates, trash | L |
+| Library with lists kept in memory, folders, templates, trash | L |
 | Accounts, settings, deletion, export | L |
 | Save status, recovery, sessions | M |
 | Offline editing in an open tab: banner, reminders, waiting images, expired session | M |
+| Safety net for unsaved edits: keep, bring back, refuse, sign-out | M |
 | Version history on Yjs states | L |
 | Image quotas and cleanup | S |
 | Backup, restore, storage errors | M |
 | Markdown, HTML and JSON | M |
 | Installable app and offline page | S |
 
-**Gate:** a document made on one computer opens on another with its images and can be restored to an older version. Account deletion leaves no rows or files. A full quota, a refused save and a lost connection each show the right message and a way to keep the text. A check confirms that IndexedDB, localStorage and caches hold no user content. Before any tester stores documents, an outside security review of accounts, access rules, database roles and storage is done and its serious findings are fixed.
+**Gate:** a document made on one computer opens on another with its images and can be restored to an older version. Account deletion leaves no rows or files. A full quota, a refused save and a lost connection each show the right message and a way to keep the text. A check confirms that localStorage and caches never hold user content, and that IndexedDB holds only unsaved edits and is empty after "Saved" and after signing out. Unsaved edits come back after the browser is killed, and never for another account. Before any tester stores documents, an outside security review of accounts, access rules, database roles and storage is done and its serious findings are fixed.
 
 ### Phase 3: Sharing → Alpha
 
@@ -1148,7 +1162,7 @@ WCAG 2.1 AA in both themes. Icon buttons have labels; toggles expose their state
 | Collaboration | Random concurrent edits, dropped connections, save confirmations, version guards | Vitest, seeded so failures repeat |
 | Server | Every route, role and limit, against a real Postgres | Vitest |
 | Components | Editor, toolbar, dialogs | Angular test runner |
-| End to end | Typing, paste, IME, tables, sharing, two users, lost connection, no user data left in the browser | Playwright in Chrome, Firefox and Safari's engine |
+| End to end | Typing, paste, IME, tables, sharing, two users, lost connection, a killed browser, nothing left in the browser after saving | Playwright in Chrome, Firefox and Safari's engine |
 | Print | Page starts on screen against print | Playwright and PDF text comparison |
 | Accessibility | Automated checks on every page, plus keyboard passes | Playwright with axe |
 
@@ -1174,7 +1188,7 @@ WCAG 2.1 AA in both themes. Icon buttons have labels; toggles expose their state
 | Collaboration | Short-lived tokens, role checked per connection and again on change, message and document size limits. A merged document that fails validation is held back and the last good state is kept. |
 | Content | Pasted and imported HTML through DOMPurify and the schema; styles and links through sanitizers |
 | Files | Private bucket, presigned URLs, type and size checks, DOCX limits from 4.9 |
-| Data | TLS and encryption at rest; standard encryption, not end-to-end; no user data stored in the browser; database backups with point-in-time restore, tested; S3 versioning so deleted files can be recovered for 30 days; queue jobs in Valkey hold ids and storage keys only, never document content. After an account is deleted, its data also leaves backups within 30 days. |
+| Data | TLS and encryption at rest; standard encryption, not end-to-end; nothing stored in the browser except unsaved edits, until they are saved (4.4); database backups with point-in-time restore, tested; S3 versioning so deleted files can be recovered for 30 days; queue jobs in Valkey hold ids and storage keys only, never document content. After an account is deleted, its data also leaves backups within 30 days. |
 | Operations | Separate keys per environment, no secrets in the repository or browser, logs without document content, dependency scanning |
 | AI | Keys on the server; provider set not to train on or keep content; no prompts stored |
 
@@ -1185,7 +1199,7 @@ Get an outside security review before the first testers store documents (end of 
 - [ ] Works in light and dark, on desktop and mobile, and with the keyboard only.
 - [ ] All states in 7.3 are handled.
 - [ ] Works with two people editing and after a dropped connection.
-- [ ] Stores nothing about the user in the browser.
+- [ ] Stores nothing about the user in the browser, except unsaved edits through the safety net (4.4).
 - [ ] Undo is one step.
 - [ ] Markdown, HTML and DOCX behavior is tested, or the limit is documented.
 - [ ] Server access is tested with a user who should be refused.
@@ -1228,7 +1242,7 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | D10 | Yjs updates go through a short in-memory write queue and are appended to Postgres before "Saved" is shown. Merging, JSON and search run as background jobs, queued in Valkey after the commit. |
 | D11 | The server refuses clients with an older schema than the document |
 | D12 | Edits merge; a refused edit can be saved as a new document |
-| D13 | All documents and user data are stored on the backend. No IndexedDB. Offline editing works in memory while the tab stays open. An account is required to create or edit. |
+| D13 | All documents and user data are stored on the backend. The browser keeps only edits that aren't saved yet, in IndexedDB, and deletes them once they are (changed 2026-12-24, [decision 0008](decisions/0008-unsaved-edits-in-the-browser.md)). Documents open only with a connection. An account is required to create or edit. |
 | D14 | Own DOCX converter, running only in the worker; originals kept, imports show a report |
 | D15 | Comments live in Postgres; suggestions are marks in the document |
 | D16 | Background jobs use BullMQ on Valkey from the start. The same Valkey carries the Hocuspocus Redis extension when the second live instance is added, before public launch. Tables and migrations use Drizzle ORM. |
@@ -1271,7 +1285,7 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | Data loss while saving | High | Append before confirming, connection-loss rules, versions, restore drills |
 | Collaboration breaks tables, lists or suggestions | High | Convergence tests from Phase 0; every block tested with two people |
 | Server data breach | High | Two layers of access checks, least-privilege roles, security reviews |
-| Offline edits lost when a tab closes, crashes or is closed by the phone | High | Clear banner, warning on leaving, reminder after 10 minutes, download. Browser storage would remove this risk but conflicts with D13. |
+| Offline edits lost when a tab closes, crashes or is closed by the phone | High | Safety net for unsaved edits (COL-04), clear banner, warning on leaving, reminder after 10 minutes, download. Browsers may still clear the storage. |
 | Screen and print pages differ | Medium | One set of rules, same fonts, checks in three browsers |
 | Pagination slows typing | Medium | Measure after pauses, only near changes; budget checked in CI |
 | Server outage stops everyone from working | High | Health checks and alerts, automatic restart, deploys that hand over live documents, and a second instance sharing Valkey before public launch |
