@@ -3,6 +3,7 @@ import type { EditorService } from '@nib0-ui/editor/core';
 import { AllSelection, TextSelection, type EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { Toolbar } from './toolbar';
+import { visibleArea } from './visible-area';
 
 const SETTLE_MS = 150;
 /** Between the menu and the text, and between the menu and the edges. */
@@ -193,17 +194,3 @@ const textRange = ({ doc, selection }: EditorState) =>
   selection instanceof AllSelection
     ? TextSelection.between(doc.resolve(0), doc.resolve(doc.content.size))
     : selection;
-
-/** The part of the window in which the text scrolls. */
-function visibleArea(element: HTMLElement) {
-  const area = { top: 0, left: 0, right: innerWidth, bottom: innerHeight };
-  for (let box = element.parentElement; box; box = box.parentElement) {
-    if (!/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
-    const rect = box.getBoundingClientRect();
-    area.top = Math.max(area.top, rect.top);
-    area.left = Math.max(area.left, rect.left);
-    area.right = Math.min(area.right, rect.right);
-    area.bottom = Math.min(area.bottom, rect.bottom);
-  }
-  return area;
-}

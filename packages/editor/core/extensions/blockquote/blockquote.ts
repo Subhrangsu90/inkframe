@@ -47,6 +47,8 @@ export const toggleBlockquote: Command = (state, dispatch) => {
   return true;
 };
 
+const icon = 'M17 5H3M21 12H8M21 19H8M3 12v7';
+
 export const blockquote = createExtension({
   name: 'blockquote',
   inputRules: ({ nodes }) => [wrappingInputRule(/^>\s$/, nodes['blockquote'])],
@@ -54,10 +56,20 @@ export const blockquote = createExtension({
     {
       name: 'blockquote',
       label: 'Quote',
-      icon: 'M17 5H3M21 12H8M21 19H8M3 12v7',
+      icon,
       group: 'paragraph',
       command: toggleBlockquote,
       isActive: (state) => quotedBlocks(state) !== null,
+    },
+  ],
+  slashItems: [
+    {
+      name: 'blockquote',
+      label: 'Quote',
+      hint: 'Someone’s words',
+      icon,
+      keywords: ['blockquote', 'citation'],
+      command: (state, dispatch) => !quotedBlocks(state) && toggleBlockquote(state, dispatch),
     },
   ],
 });

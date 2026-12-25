@@ -26,12 +26,12 @@ export class Letter {
 }
 ```
 
-| Entry point                | Holds                                                                  |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `@nib0-ui/editor`          | `<nib-editor>`                                                         |
-| `@nib0-ui/editor/core`     | Extensions and `EditorService`                                         |
-| `@nib0-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                           |
-| `@nib0-ui/editor/toolbar`  | `<nib-toolbar [service]="editor.service" />` and `<nib-floating-menu>` |
-| `@nib0-ui/editor/styles/*` | Design tokens, fonts and text styles                                   |
+| Entry point                | Holds                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `@nib0-ui/editor`          | `<nib-editor>`                                                                             |
+| `@nib0-ui/editor/core`     | Extensions and `EditorService`                                                             |
+| `@nib0-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                                               |
+| `@nib0-ui/editor/toolbar`  | `<nib-toolbar [service]="editor.service" />`, `<nib-floating-menu>` and `<nib-slash-menu>` |
+| `@nib0-ui/editor/styles/*` | Design tokens, fonts and text styles                                                       |
 
 How extensions work, and why: [decision 0010](../../docs/decisions/0010-editor-extensions.md).

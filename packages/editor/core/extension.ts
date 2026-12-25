@@ -2,6 +2,7 @@ import type { MarkSpec, NodeSpec, Schema } from 'prosemirror-model';
 import type { InputRule } from 'prosemirror-inputrules';
 import type { Command, Plugin } from 'prosemirror-state';
 import type { NodeViewConstructor } from 'prosemirror-view';
+import type { SlashItem } from './slash-item';
 import type { ToolbarItem } from './toolbar-button';
 
 /**
@@ -41,6 +42,9 @@ export interface EditorExtension {
 
   /** Buttons and lists of choices for `<nib-toolbar>`. */
   readonly toolbar?: readonly ToolbarItem[];
+
+  /** Blocks for `<nib-slash-menu>`. */
+  readonly slashItems?: readonly SlashItem[];
 }
 
 /** Checks an extension's type where it is written. */

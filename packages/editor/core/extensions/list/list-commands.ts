@@ -9,10 +9,12 @@ import {
   type ResolvedPos,
 } from 'prosemirror-model';
 import { liftListItem, sinkListItem, splitListItemKeepMarks } from 'prosemirror-schema-list';
-import { EditorState, TextSelection, type Command, type Transaction } from 'prosemirror-state';
+import { TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state';
 import { canJoin, ReplaceAroundStep } from 'prosemirror-transform';
+import { runOn } from '../../compose';
 
 const isList = (node: Node | null | undefined): node is Node => node?.type.name === 'list';
+const isListOf = (kind: ListKind, node: Node) => isList(node) && node.attrs['kind'] === kind;
 const isItem = (node: Node) => node.type.name === 'list_item';
 
 /** The selected items of the innermost list that holds the whole selection. */
@@ -41,9 +43,7 @@ export const isInList =
     const items = selectedItems(state);
     if (items) return items.parent.attrs['kind'] === kind;
     const { blocks } = selectedBlocks(state);
-    return (
-      blocks.length > 0 && blocks.every(({ node }) => isList(node) && node.attrs['kind'] === kind)
-    );
+    return blocks.length > 0 && blocks.every(({ node }) => isListOf(kind, node));
   };
 
 /**
@@ -53,12 +53,12 @@ export const isInList =
 export const toggleList =
   (kind: ListKind): Command =>
   (state, dispatch) => {
-    const { tr } = state;
     const items = selectedItems(state);
     if (items) {
+      const { tr } = state;
       if (items.parent.attrs['kind'] === kind) {
         // An item of an inner list goes through the outer ones.
-        while (run(tr, liftListItem(state.schema.nodes['list_item'])));
+        while (runOn(tr, liftListItem(state.schema.nodes['list_item'])));
       } else {
         // An attribute, so Yjs keeps the list and what someone else types in it.
         tr.setNodeAttribute(items.start - before(items), 'kind', kind);
@@ -66,14 +66,21 @@ export const toggleList =
       dispatch?.(tr.scrollIntoView());
       return true;
     }
+    return toggleBlocks(kind)(state, dispatch);
+  };
 
+/** Makes each selected block an item, or takes them out when all are lists of this kind. */
+const toggleBlocks =
+  (kind: ListKind): Command =>
+  (state, dispatch) => {
     const { range, blocks } = selectedBlocks(state);
     const { list } = state.schema.nodes;
     if (!range || !blocks.length) return false;
     if (!range.parent.canReplaceWith(range.startIndex, range.endIndex, list)) return false;
     if (!dispatch) return true;
 
-    const remove = isInList(kind)(state);
+    const { tr } = state;
+    const remove = blocks.every(({ node }) => isListOf(kind, node));
     // From the last to the first, so that the positions of those still to come stay right.
     for (const { node, pos } of blocks.reverse()) {
       if (remove) unwrapList(tr, pos, node);
@@ -83,6 +90,18 @@ export const toggleList =
     if (!remove) joinLists(tr, range.start, tr.mapping.map(range.end));
     dispatch(tr.scrollIntoView());
     return true;
+  };
+
+/**
+ * For the slash menu: makes the empty paragraph with the cursor a list. At the start of
+ * an item it changes the kind of the list, and further down it starts an inner one.
+ */
+export const insertList =
+  (kind: ListKind): Command =>
+  (state, dispatch) => {
+    const $cursor = cursorInItem(state);
+    if (!$cursor || $cursor.index(-1) > 0) return toggleBlocks(kind)(state, dispatch);
+    return !isListOf(kind, $cursor.node(-2)) && toggleList(kind)(state, dispatch);
   };
 
 /** The distance from the first selected item back to the start of its list. */
@@ -136,15 +155,6 @@ function joinLists(tr: Transaction, from: number, to: number): void {
   for (const pos of joints.reverse()) if (canJoin(tr.doc, pos)) tr.join(pos);
 }
 
-/** Runs a command on what a transaction has made so far, and adds the result to it. */
-function run(tr: Transaction, command: Command): boolean {
-  const state = EditorState.create({ doc: tr.doc, selection: tr.selection });
-  return command(state, (more) => {
-    for (const step of more.steps) tr.step(step);
-    tr.setSelection(more.selection.getBookmark().resolve(tr.doc));
-  });
-}
-
 /** The cursor, when it is in a block directly inside an item. */
 const cursorInItem = ({ selection }: EditorState): ResolvedPos | null => {
   const $cursor = selection instanceof TextSelection ? selection.$cursor : null;
@@ -160,7 +170,7 @@ export const splitItem: Command = (state, dispatch) => {
   if (!$from.sameParent($to)) {
     if (!(state.selection instanceof TextSelection)) return false;
     const tr = state.tr.deleteSelection();
-    run(tr, splitItem);
+    runOn(tr, splitItem);
     dispatch?.(tr.scrollIntoView());
     return true;
   }

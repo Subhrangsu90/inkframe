@@ -121,6 +121,19 @@
   border-radius: var(--nib-radius-control);
   background: var(--nib-accent-soft);
 }
+/* It takes no room, so the cursor stands in front of it. */
+.nib-document [data-placeholder]::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--nib-muted);
+  pointer-events: none;
+}
+@media print {
+  .nib-document [data-placeholder]::before {
+    content: none;
+  }
+}
 .nib-document strong {
   font-weight: 600;
 }

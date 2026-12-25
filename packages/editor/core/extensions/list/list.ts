@@ -8,6 +8,7 @@ import {
   backspaceInList,
   deleteInList,
   indentItem,
+  insertList,
   isInList,
   outdentItem,
   splitItem,
@@ -19,20 +20,29 @@ import {
 
 export { indentItem, outdentItem, toggleList, toggleTask } from './list-commands';
 
-const KINDS: Record<ListKind, { label: string; shortcut: string; icon: string }> = {
+const KINDS: Record<
+  ListKind,
+  { label: string; shortcut: string; icon: string; hint: string; keywords: string[] }
+> = {
   bullet: {
     label: 'Bullet list',
     shortcut: 'Mod-Shift-8',
+    hint: 'Points in any order',
+    keywords: ['unordered', 'ul'],
     icon: 'M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13',
   },
   ordered: {
     label: 'Numbered list',
     shortcut: 'Mod-Shift-7',
+    hint: 'Steps in order',
+    keywords: ['ordered', 'ol'],
     icon: 'M11 5h10M11 12h10M11 19h10M4 4h1v5M4 9h2M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02',
   },
   task: {
     label: 'Task list',
     shortcut: 'Mod-Shift-6',
+    hint: 'Check things off',
+    keywords: ['todo', 'to-do', 'checklist', 'checkbox'],
     icon: 'M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4',
   },
 };
@@ -119,6 +129,11 @@ export const list = createExtension({
     group: 'lists',
     command: toggleList(kind),
     isActive: isInList(kind),
+    ...KINDS[kind],
+  })),
+  slashItems: LIST_KINDS.map((kind) => ({
+    name: `${kind}-list`,
+    command: insertList(kind),
     ...KINDS[kind],
   })),
 });

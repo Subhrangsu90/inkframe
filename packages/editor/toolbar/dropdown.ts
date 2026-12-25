@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { EditorService, ToolbarOption, ToolbarSelect } from '@nib0-ui/editor/core';
+import { MENU_STYLES } from './menu-styles';
 import { shortcutText } from './shortcut';
 
 /** Between the list and the edges of the window. */
@@ -73,101 +74,77 @@ let lists = 0;
       </div>
     }
   `,
-  styles: `
-    :host {
-      display: flex;
-      flex: none;
-    }
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--nib-space-1);
-      width: 108px;
-      height: var(--nib-size-control);
-      padding: 0 var(--nib-space-2);
-      border: 0;
-      border-radius: var(--nib-radius-control);
-      background: transparent;
-      color: var(--nib-text);
-      font: var(--text-ui-body);
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    button:hover {
-      background: var(--nib-hover);
-    }
-    button[aria-expanded='true'] {
-      background: var(--nib-accent-soft);
-      color: var(--nib-accent-text);
-    }
-    button[aria-disabled] {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    /* Inside the button, because a scrolling row cuts off what is outside. */
-    button:focus-visible {
-      outline: 2px solid var(--nib-accent-text);
-      outline-offset: -2px;
-    }
-    svg {
-      flex: none;
-      width: 14px;
-      height: 14px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    /* Fixed, because the toolbar cuts off what is outside it. */
-    .list {
-      position: fixed;
-      z-index: var(--nib-layer-menu);
-      box-sizing: border-box;
-      width: 240px;
-      padding: var(--nib-space-1);
-      overflow-y: auto;
-      border: 1px solid var(--nib-line);
-      border-radius: var(--nib-radius-surface);
-      background: var(--nib-page);
-      box-shadow: var(--nib-shadow-menu);
-      color: var(--nib-text);
-      font: var(--text-ui-body);
-    }
-    [role='option'] {
-      display: flex;
-      box-sizing: border-box;
-      align-items: center;
-      min-height: 32px;
-      padding: 6px var(--nib-space-2);
-      border-radius: var(--nib-radius-control);
-      cursor: pointer;
-    }
-    .at {
-      background: var(--nib-hover);
-    }
-    [aria-selected='true'] {
-      color: var(--nib-accent-text);
-      font-weight: 600;
-    }
-    kbd {
-      margin-left: auto;
-      color: var(--nib-muted);
-      font: var(--text-ui-small);
-    }
-    @media (pointer: coarse), (width < 768px) {
-      button {
-        height: var(--nib-size-touch);
+  styles: [
+    MENU_STYLES,
+    `
+      :host {
+        display: flex;
+        flex: none;
       }
-      [role='option'] {
-        min-height: var(--nib-size-touch);
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--nib-space-1);
+        width: 108px;
+        height: var(--nib-size-control);
+        padding: 0 var(--nib-space-2);
+        border: 0;
+        border-radius: var(--nib-radius-control);
+        background: transparent;
+        color: var(--nib-text);
+        font: var(--text-ui-body);
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--nib-hover);
+      }
+      button[aria-expanded='true'] {
+        background: var(--nib-accent-soft);
+        color: var(--nib-accent-text);
+      }
+      button[aria-disabled] {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      /* Inside the button, because a scrolling row cuts off what is outside. */
+      button:focus-visible {
+        outline: 2px solid var(--nib-accent-text);
+        outline-offset: -2px;
+      }
+      svg {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .list {
+        width: 240px;
+      }
+      [aria-selected='true'] {
+        color: var(--nib-accent-text);
+        font-weight: 600;
       }
       kbd {
-        display: none;
+        margin-left: auto;
+        color: var(--nib-muted);
+        font: var(--text-ui-small);
       }
-    }
-  `,
+      @media (pointer: coarse), (width < 768px) {
+        button {
+          height: var(--nib-size-touch);
+        }
+        kbd {
+          display: none;
+        }
+      }
+    `,
+  ],
 })
 export class ToolbarDropdown {
   readonly select = input.required<ToolbarSelect>();

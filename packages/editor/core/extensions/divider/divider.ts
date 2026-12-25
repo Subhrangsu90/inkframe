@@ -19,6 +19,8 @@ export const insertDivider: Command = (state, dispatch) => {
   return true;
 };
 
+const icon = 'M8 8l4-4 4 4M16 16l-4 4-4-4M3 12h18';
+
 export const divider = createExtension({
   name: 'divider',
   inputRules: ({ nodes }) => [
@@ -32,8 +34,18 @@ export const divider = createExtension({
     {
       name: 'divider',
       label: 'Divider',
-      icon: 'M8 8l4-4 4 4M16 16l-4 4-4-4M3 12h18',
+      icon,
       group: 'insert',
+      command: insertDivider,
+    },
+  ],
+  slashItems: [
+    {
+      name: 'divider',
+      label: 'Divider',
+      hint: 'A line between sections',
+      icon,
+      keywords: ['line', 'horizontal', 'separator', 'hr'],
       command: insertDivider,
     },
   ],

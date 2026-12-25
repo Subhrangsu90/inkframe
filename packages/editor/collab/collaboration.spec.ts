@@ -5,9 +5,11 @@ import {
   indentItem,
   insertDivider,
   insertHardBreak,
+  insertSlashItem,
   outdentItem,
   setHeading,
   setParagraph,
+  slashQuery,
   toggleBlockquote,
   DEFAULT_EXTENSIONS,
   history,
@@ -261,7 +263,9 @@ describe('collaboration', () => {
     const at = (view: EditorView, from: number, to = from) =>
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
     const html = (view: EditorView) =>
-      view.dom.innerHTML.replaceAll('<br class="ProseMirror-trailingBreak">', '');
+      view.dom.innerHTML
+        .replaceAll('<br class="ProseMirror-trailingBreak">', '')
+        .replace(/ data-placeholder="[^"]*"/, '');
     const pressing =
       (key: string): Command =>
       (_state, _dispatch, view) =>
@@ -385,6 +389,26 @@ describe('collaboration', () => {
       ]);
       expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
       expect(b.view.dom.querySelector('input')?.checked).toBe(true);
+    });
+
+    it('the slash menu stays open, and at its place, while someone else types', () => {
+      const { a, b } = both('one');
+      a.view.dispatch(a.view.state.tr.split(4));
+      at(a.view, 6);
+      const insert = () => a.view.state.tr.insertText('/');
+      a.view.someProp('handleTextInput', (h) => h(a.view, 6, 6, '/', insert));
+      a.view.dispatch(a.view.state.tr.insertText('q'));
+      sync(a.ydoc, b.ydoc);
+      typeAtStart(b.view, 'more than ');
+      sync(a.ydoc, b.ydoc);
+      expect(slashQuery(a.view.state)).toEqual({ from: 16, to: 18, text: 'q' });
+      const quote = DEFAULT_EXTENSIONS.flatMap(({ slashItems = [] }) => slashItems).find(
+        ({ name }) => name === 'blockquote',
+      )!;
+      insertSlashItem(quote)(a.view.state, a.view.dispatch);
+      sync(a.ydoc, b.ydoc);
+      expect(html(b.view)).toBe('<p>more than one</p><blockquote><p></p></blockquote>');
+      expect(html(a.view)).toBe(html(b.view));
     });
 
     it('random edits by two people always end the same, and valid', () => {

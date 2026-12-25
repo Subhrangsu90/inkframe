@@ -31,6 +31,16 @@ const headings = HEADING_LEVELS.map((level) => ({
   isActive: hasOnlyBlocks('heading', { level }),
 }));
 
+const SLASH_HEADINGS = [
+  { level: 1, hint: 'Large section heading', icon: 'M17 12l3-2v8' },
+  { level: 2, hint: 'Medium section heading', icon: 'M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1' },
+  {
+    level: 3,
+    hint: 'Small section heading',
+    icon: 'M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2',
+  },
+] as const;
+
 export const heading = createExtension({
   name: 'heading',
   shortcuts: {
@@ -60,4 +70,12 @@ export const heading = createExtension({
       ],
     },
   ],
+  slashItems: SLASH_HEADINGS.map(({ level, hint, icon }) => ({
+    name: `heading-${level}`,
+    label: `Heading ${level}`,
+    hint,
+    icon: `M4 12h8M4 18V6M12 18V6${icon}`,
+    keywords: [`h${level}`, 'title'],
+    command: setHeading(level),
+  })),
 });
