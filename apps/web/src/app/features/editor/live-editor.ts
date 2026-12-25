@@ -15,7 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@inkframe-ui/editor';
 import { collaboration } from '@inkframe-ui/editor/collab';
 import { DEFAULT_EXTENSIONS, type EditorExtension } from '@inkframe-ui/editor/core';
-import { Toolbar } from '@inkframe-ui/editor/toolbar';
+import { FloatingMenu, Toolbar } from '@inkframe-ui/editor/toolbar';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
 import { Banner } from '../../shared/ui/banner';
@@ -35,7 +35,17 @@ const problems: Record<DocumentProblem, string> = {
 /** One document in the editor: the title bar, and the page on the desk. */
 @Component({
   selector: 'if-live-editor',
-  imports: [Banner, Button, DocumentTitle, Editor, Icon, RouterLink, SaveStatus, Toolbar],
+  imports: [
+    Banner,
+    Button,
+    DocumentTitle,
+    Editor,
+    FloatingMenu,
+    Icon,
+    RouterLink,
+    SaveStatus,
+    Toolbar,
+  ],
   template: `
     <header
       class="flex h-(--if-size-titlebar) shrink-0 items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:gap-1 max-md:px-1"
@@ -97,6 +107,7 @@ const problems: Record<DocumentProblem, string> = {
         </div>
       }
     </main>
+    <ink-floating-menu [service]="editor()?.service" />
     <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
   host: {

@@ -26,12 +26,12 @@ export class Letter {
 }
 ```
 
-| Entry point                    | Holds                                        |
-| ------------------------------ | -------------------------------------------- |
-| `@inkframe-ui/editor`          | `<ink-editor>`                               |
-| `@inkframe-ui/editor/core`     | Extensions and `EditorService`               |
-| `@inkframe-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs |
-| `@inkframe-ui/editor/toolbar`  | `<ink-toolbar [service]="editor.service" />` |
-| `@inkframe-ui/editor/styles/*` | Design tokens, fonts and text styles         |
+| Entry point                    | Holds                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `@inkframe-ui/editor`          | `<ink-editor>`                                                         |
+| `@inkframe-ui/editor/core`     | Extensions and `EditorService`                                         |
+| `@inkframe-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                           |
+| `@inkframe-ui/editor/toolbar`  | `<ink-toolbar [service]="editor.service" />` and `<ink-floating-menu>` |
+| `@inkframe-ui/editor/styles/*` | Design tokens, fonts and text styles                                   |
 
 How extensions work, and why: [decision 0010](../../docs/decisions/0010-editor-extensions.md).

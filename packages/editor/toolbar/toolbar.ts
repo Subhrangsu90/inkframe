@@ -1,5 +1,10 @@
 import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
-import { TOOLBAR_GROUPS, type EditorService, type ToolbarButton } from '@inkframe-ui/editor/core';
+import {
+  TOOLBAR_GROUPS,
+  type EditorService,
+  type ToolbarButton,
+  type ToolbarGroup,
+} from '@inkframe-ui/editor/core';
 import { ariaShortcut, shortcutText } from './shortcut';
 
 /**
@@ -9,7 +14,7 @@ import { ariaShortcut, shortcutText } from './shortcut';
 @Component({
   selector: 'ink-toolbar',
   template: `
-    @for (group of groups(); track group[0].name; let first = $first) {
+    @for (group of sections(); track group[0].name; let first = $first) {
       @if (!first) {
         <span class="line" role="separator" aria-orientation="vertical"></span>
       }
@@ -103,7 +108,7 @@ import { ariaShortcut, shortcutText } from './shortcut';
   `,
   host: {
     role: 'toolbar',
-    'aria-label': 'Formatting',
+    '[attr.aria-label]': 'label()',
     '(keydown)': 'move($event)',
   },
 })
@@ -111,9 +116,15 @@ export class Toolbar {
   /** The `service` of the `<ink-editor>` this bar belongs to. */
   readonly service = input<EditorService | null | undefined>();
 
+  /** The name screen readers announce. */
+  readonly label = input('Formatting');
+
+  /** Which groups of buttons it shows, from left to right. */
+  readonly groups = input<readonly ToolbarGroup[]>(TOOLBAR_GROUPS);
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly groups = computed(() => {
+  protected readonly sections = computed(() => {
     const buttons = (this.service()?.extensions() ?? [])
       .flatMap((extension) => extension.toolbar ?? [])
       .map((button) => ({
@@ -123,15 +134,15 @@ export class Toolbar {
           : button.label,
         keys: button.shortcut ? ariaShortcut(button.shortcut) : null,
       }));
-    return TOOLBAR_GROUPS.map((group) => buttons.filter((button) => button.group === group)).filter(
-      (group) => group.length,
-    );
+    return this.groups()
+      .map((group) => buttons.filter((button) => button.group === group))
+      .filter((group) => group.length);
   });
 
   /** Tab stops once in the bar: at the button that had the focus last. */
   protected readonly focused = signal('');
   protected readonly tabStop = computed(() => {
-    const names = this.groups().flatMap((group) => group.map((button) => button.name));
+    const names = this.sections().flatMap((group) => group.map((button) => button.name));
     return names.includes(this.focused()) ? this.focused() : names[0];
   });
 

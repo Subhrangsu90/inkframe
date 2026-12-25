@@ -1,4 +1,4 @@
-import { Injectable, signal, type Signal } from '@angular/core';
+import { computed, Injectable, signal, type Signal } from '@angular/core';
 import type { Command, EditorState } from 'prosemirror-state';
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
@@ -14,7 +14,6 @@ export class EditorService {
     null,
   );
   private readonly current = signal<EditorState | null>(null);
-
   private readonly used = signal<readonly EditorExtension[]>([]);
 
   /** The extensions at work, without those that another one replaces. */
@@ -22,6 +21,12 @@ export class EditorService {
 
   /** What ProseMirror holds now, or null while there is no editor, as on the server. */
   readonly state = this.current.asReadonly();
+
+  /** For measuring, and for events on the text. Change the document with `run`. */
+  readonly view = computed(() => this.connection()?.view ?? null);
+
+  /** Also true while there is no editor. */
+  readonly readOnly = computed(() => this.connection()?.readOnly() ?? true);
 
   /** Runs a command. Returns false when it doesn't apply here or the editor is read-only. */
   run(command: Command): boolean {

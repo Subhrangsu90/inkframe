@@ -31,6 +31,11 @@ test('shortcuts format what is typed next, and the selected text', async ({ page
   await expect(editor.locator('p > strong')).toHaveText('strong em u s code plain');
   await page.keyboard.press('ControlOrMeta+b');
   await expect(editor.locator('strong')).toHaveCount(0);
+
+  await page.keyboard.press('ControlOrMeta+b');
+  await page.keyboard.type('All new');
+  await expect(editor.locator('strong')).toHaveText('All new');
+  await expect(editor).toHaveText('All new');
 });
 
 test('Markdown characters format text, and Backspace takes it back', async ({ page }) => {
