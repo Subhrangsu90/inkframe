@@ -82,5 +82,5 @@ Under 1280px the outline starts closed. Under 1024px the side panel covers the p
 ## Using it in Angular
 
 - Every token is a CSS variable with the same name: `nib-accent` is `--nib-accent`. Set `data-theme="light"` or `data-theme="dark"` on `<html>`.
-- `components/bundle.css` holds the component styles. Wrap the interface in an element with the class `if`.
+- `components/bundle.css` holds the component styles. Wrap the interface in an element with the class `if`. The Angular app and the editor library don't use this file.
 - The previews are plain HTML with these classes. Copy the markup into the matching Angular component and add the behavior its guidelines describe.
