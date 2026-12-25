@@ -48,7 +48,7 @@ Don't create the roles in Neon's console: roles made there can bypass row-level 
 | `APP_ORIGIN` | The Vercel address, such as `https://inkframe.vercel.app`, without a slash at the end |
 | `DATABASE_URL`, `DATABASE_SYSTEM_URL`, `DATABASE_OWNER_URL` | From `.env.staging` |
 | `AUTH_SECRET`, `ORIGIN_SECRET` | From `.env.staging` |
-| `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:465` |
+| `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:2465`. Not port 465: free Render services can't reach it |
 | `MAIL_FROM` | `Inkframe <onboarding@resend.dev>` |
 
 **6. Vercel, second half.** Set `SERVER_URL` to the address Render shows, and deploy again.

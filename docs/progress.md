@@ -2,8 +2,8 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 7: staging. Its setup is ready ([staging.md](staging.md)); the accounts are still to be made. Of step 4, only Google sign-in is open; it needs keys.
-**Last updated:** 2026-12-24
+**Now:** Phase 0, step 8: design. Staging is online ([staging.md](staging.md)). Of step 4, only Google sign-in is open; it needs keys.
+**Last updated:** 2026-12-25
 
 | Phase | Status |
 | --- | --- |
@@ -35,8 +35,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Database roles that can't bypass row-level security
 - [x] Server and worker start, with checked settings and a health endpoint
 - [x] Third-party request check, passing in Chromium
-- [ ] Third-party request check passing in Firefox and WebKit
-- [ ] CI passing on GitHub (needs a remote)
+- [x] Third-party request check passing in Firefox and WebKit
+- [x] CI passing on GitHub
 
 **2. Document model**
 
@@ -75,8 +75,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 **7. Staging**
 
 - [x] Setup for Vercel, Render and Neon, rehearsed locally in production mode
-- [ ] Staging environment deployed, and every check in [staging.md](staging.md) passes
-- [ ] Rate limits see each person's real address behind Vercel and Render (built and tested; to be confirmed on the real hosts)
+- [x] Staging environment deployed, and every check in [staging.md](staging.md) passes
+- [x] Rate limits see each person's real address behind Vercel and Render
 
 **8. Design**
 
@@ -95,7 +95,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] A merge that runs while an edit with a lower `seq` commits late loses nothing
 - [x] A second user can't read or write the document
 - [x] Neither running database role can bypass row-level security
-- [ ] After closing the tab, the browser holds no document data (passing in Chromium; still to run in Firefox and WebKit)
+- [x] After closing the tab, the browser holds no document data
 
 ## Phase 1: Editor
 
