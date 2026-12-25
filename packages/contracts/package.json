@@ -1,7 +1,7 @@
 {
-  "name": "@inkframe/contracts",
+  "name": "@nib0/contracts",
   "version": "0.0.0",
-  "description": "Zod schemas for Inkframe's REST API, shared by the app and the server.",
+  "description": "Zod schemas for nib0's REST API, shared by the app and the server.",
   "private": true,
   "type": "module",
   "sideEffects": false,

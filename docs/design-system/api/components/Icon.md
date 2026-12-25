@@ -3,7 +3,7 @@
 
 The icon set is Lucide (ISC license), drawn as lines.
 
-`Inkframe.Icon` · Actions
+`nib0.Icon` · Actions
 
 ## Use
 

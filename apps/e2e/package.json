@@ -1,5 +1,5 @@
 {
-  "name": "@inkframe/e2e",
+  "name": "@nib0/e2e",
   "version": "0.0.0",
   "private": true,
   "description": "Playwright tests across the web app and the server.",
@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@inkframe/contracts": "workspace:*",
+    "@nib0/contracts": "workspace:*",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",

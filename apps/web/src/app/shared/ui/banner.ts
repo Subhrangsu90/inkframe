@@ -3,10 +3,10 @@ import { Icon } from './icon';
 
 /** A message that stays until the situation changes. One at a time, with one action. */
 @Component({
-  selector: 'if-banner',
+  selector: 'app-banner',
   imports: [Icon],
   template: `
-    <if-icon name="alert" [class]="look() === 'danger' ? 'text-danger' : 'text-warning'" />
+    <app-icon name="alert" [class]="look() === 'danger' ? 'text-danger' : 'text-warning'" />
     <p class="min-w-0 flex-1"><ng-content /></p>
     <ng-content select="button, a" />
   `,

@@ -3,7 +3,7 @@
 
 The outline on the left, 240px, and the review panel on the right, 320px.
 
-`Inkframe.SidePanel` · Navigation
+`nib0.SidePanel` · Navigation
 
 ## Use
 

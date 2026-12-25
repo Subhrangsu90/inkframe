@@ -4,7 +4,7 @@ import {
   type EditorService,
   type ToolbarButton,
   type ToolbarGroup,
-} from '@inkframe-ui/editor/core';
+} from '@nib0-ui/editor/core';
 import { ariaShortcut, shortcutText } from './shortcut';
 
 /**
@@ -12,7 +12,7 @@ import { ariaShortcut, shortcutText } from './shortcut';
  * empty while there is no editor. Pressing a button keeps the selection.
  */
 @Component({
-  selector: 'ink-toolbar',
+  selector: 'nib-toolbar',
   template: `
     @for (group of sections(); track group[0].name; let first = $first) {
       @if (!first) {
@@ -42,10 +42,10 @@ import { ariaShortcut, shortcutText } from './shortcut';
       flex-shrink: 0;
       align-items: center;
       gap: 2px;
-      height: var(--if-size-toolbar);
-      padding: 0 var(--if-space-3);
-      border-bottom: 1px solid var(--if-line);
-      background: var(--if-panel);
+      height: var(--nib-size-toolbar);
+      padding: 0 var(--nib-space-3);
+      border-bottom: 1px solid var(--nib-line);
+      background: var(--nib-panel);
       /* One row that scrolls, never a second row. */
       overflow-x: auto;
       scrollbar-width: none;
@@ -55,21 +55,21 @@ import { ariaShortcut, shortcutText } from './shortcut';
       flex: none;
       align-items: center;
       justify-content: center;
-      width: var(--if-size-control);
-      height: var(--if-size-control);
+      width: var(--nib-size-control);
+      height: var(--nib-size-control);
       padding: 0;
       border: 0;
-      border-radius: var(--if-radius-control);
+      border-radius: var(--nib-radius-control);
       background: transparent;
-      color: var(--if-text);
+      color: var(--nib-text);
       cursor: pointer;
     }
     button:hover {
-      background: var(--if-hover);
+      background: var(--nib-hover);
     }
     button[aria-pressed='true'] {
-      background: var(--if-accent-soft);
-      color: var(--if-accent-text);
+      background: var(--nib-accent-soft);
+      color: var(--nib-accent-text);
     }
     button[aria-disabled] {
       opacity: 0.4;
@@ -77,7 +77,7 @@ import { ariaShortcut, shortcutText } from './shortcut';
     }
     /* Inside the button, because a scrolling row cuts off what is outside. */
     button:focus-visible {
-      outline: 2px solid var(--if-accent-text);
+      outline: 2px solid var(--nib-accent-text);
       outline-offset: -2px;
     }
     svg {
@@ -93,16 +93,16 @@ import { ariaShortcut, shortcutText } from './shortcut';
       flex: none;
       width: 1px;
       height: 20px;
-      margin: 0 var(--if-space-1);
-      background: var(--if-line);
+      margin: 0 var(--nib-space-1);
+      background: var(--nib-line);
     }
     @media (pointer: coarse), (width < 768px) {
       :host {
-        padding: 0 var(--if-space-1);
+        padding: 0 var(--nib-space-1);
       }
       button {
-        width: var(--if-size-touch);
-        height: var(--if-size-touch);
+        width: var(--nib-size-touch);
+        height: var(--nib-size-touch);
       }
     }
   `,
@@ -113,7 +113,7 @@ import { ariaShortcut, shortcutText } from './shortcut';
   },
 })
 export class Toolbar {
-  /** The `service` of the `<ink-editor>` this bar belongs to. */
+  /** The `service` of the `<nib-editor>` this bar belongs to. */
   readonly service = input<EditorService | null | undefined>();
 
   /** The name screen readers announce. */

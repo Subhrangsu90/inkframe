@@ -5,9 +5,10 @@ import { Component } from '@angular/core';
  * for `routerLink` Angular adds an inline script (see app.routes.server.ts).
  */
 @Component({
-  selector: 'if-home-page',
+  selector: 'app-home-page',
   template: `
-    <h1 class="ui-display">Inkframe</h1>
+    <h1 class="ui-display">nib0</h1>
+    <p>Start from zero. Write together.</p>
     <p class="flex gap-4">
       <a class="link" href="/signin">Sign in</a>
       <a class="link" href="/signup">Create an account</a>

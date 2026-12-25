@@ -1,5 +1,5 @@
 /*
- * @inkframe-ui/editor/core: extensions, and the service that reads and controls
+ * @nib0-ui/editor/core: extensions, and the service that reads and controls
  * one editor.
  */
 export { DEFAULT_EXTENSIONS } from './default-extensions';

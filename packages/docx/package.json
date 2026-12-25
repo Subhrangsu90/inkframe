@@ -1,5 +1,5 @@
 {
-  "name": "@inkframe/docx",
+  "name": "@nib0/docx",
   "version": "0.0.0",
   "description": "DOCX reader and writer. Runs only in the server's worker process.",
   "private": true,
@@ -13,7 +13,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@inkframe-ui/model": "workspace:*"
+    "@nib0-ui/model": "workspace:*"
   },
   "devDependencies": {
     "typescript": "~6.0.2",

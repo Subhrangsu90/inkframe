@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 import ApiError from '../utils/api-error';
 
 /** Holds the visitor's address for the limits. Only this middleware sets it. */
-const CLIENT_ADDRESS_HEADER = 'x-inkframe-client-address';
+const CLIENT_ADDRESS_HEADER = 'x-nib0-client-address';
 const ORIGIN_SECRET_HEADER = 'x-origin-secret';
 
 const digest = (value: string): Buffer => createHash('sha256').update(value).digest();

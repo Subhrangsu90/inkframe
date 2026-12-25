@@ -11,7 +11,7 @@ const requireOrigin = (appOrigin: string): RequestHandler => {
   const allowed = new URL(appOrigin).origin;
   return (req, _res, next) => {
     if (!safeMethods.has(req.method) && req.headers.origin !== allowed) {
-      throw ApiError.forbidden('This request did not come from Inkframe.', 'invalid_origin');
+      throw ApiError.forbidden('This request did not come from nib0.', 'invalid_origin');
     }
     next();
   };

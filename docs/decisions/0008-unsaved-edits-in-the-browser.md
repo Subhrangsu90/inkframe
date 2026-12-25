@@ -12,7 +12,7 @@ Typing goes on when the connection drops, but the edits exist only in the tab's 
 
 The browser may keep edits the server hasn't confirmed, in IndexedDB, until it confirms them. Nothing else about the user is stored. The rules are in section 4.4 of the plan.
 
-It is written for Inkframe, on top of the confirmations that already decide when "Saved" appears. The server doesn't change: an edit that comes back is an ordinary Yjs update, which has no effect if it was stored already.
+It is written for nib0, on top of the confirmations that already decide when "Saved" appears. The server doesn't change: an edit that comes back is an ordinary Yjs update, which has no effect if it was stored already.
 
 ## Considered
 

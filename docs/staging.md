@@ -7,7 +7,7 @@ A hosted copy for trying things out, with **made-up data only**. All parts use f
 | App | Vercel | `vercel.ts` |
 | Server and worker | Render, Singapore | `render.yaml` |
 | Job queue | Render Key Value | `render.yaml` |
-| Database | Neon, Singapore | `pnpm --filter @inkframe/server db:create` |
+| Database | Neon, Singapore | `pnpm --filter @nib0/server db:create` |
 | Email | Resend, over SMTP | By hand |
 
 Both hosts deploy the `main` branch: Vercel at once, Render after CI passes.
@@ -27,7 +27,7 @@ DATABASE_ADMIN_URL=postgresql://…
 Then run this. It creates the database and its three roles, and adds every other secret to the same file:
 
 ```powershell
-pnpm --filter @inkframe/server db:create
+pnpm --filter @nib0/server db:create
 ```
 
 Don't create the roles in Neon's console: roles made there can bypass row-level security.
@@ -49,7 +49,7 @@ Don't create the roles in Neon's console: roles made there can bypass row-level 
 | `DATABASE_URL`, `DATABASE_SYSTEM_URL`, `DATABASE_OWNER_URL` | From `.env.staging` |
 | `AUTH_SECRET`, `ORIGIN_SECRET` | From `.env.staging` |
 | `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:2465`. Not port 465: free Render services can't reach it |
-| `MAIL_FROM` | `Inkframe <onboarding@resend.dev>` |
+| `MAIL_FROM` | `nib0 <onboarding@resend.dev>` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From step 7. Until then, only "Continue with Google" doesn't work |
 
 **6. Vercel, second half.** Set `SERVER_URL` to the address Render shows, and deploy again.

@@ -6,6 +6,6 @@ describe('HomePage', () => {
     const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('h1')?.textContent).toBe('Inkframe');
+    expect(page.querySelector('h1')?.textContent).toBe('nib0');
   });
 });

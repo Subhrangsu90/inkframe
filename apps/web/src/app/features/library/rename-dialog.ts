@@ -1,7 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
-import type { Document } from '@inkframe/contracts';
+import type { Document } from '@nib0/contracts';
 import { failure, focusFirstError, notRenamed } from '../../shared/forms';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
@@ -11,16 +11,16 @@ import { LibraryStore } from '../../core/documents/library-store';
 export const RENAME_TITLE_ID = 'rename-title';
 
 @Component({
-  selector: 'if-rename-dialog',
+  selector: 'app-rename-dialog',
   imports: [Button, Field, FormError, FormField, FormRoot],
   template: `
     <h2 class="ui-title" [id]="titleId">Rename document</h2>
     <form class="grid gap-4" [formRoot]="form">
-      <if-field label="Name" autocomplete="off" [formField]="form.title" />
-      <if-form-error [form]="form" />
+      <app-field label="Name" autocomplete="off" [formField]="form.title" />
+      <app-form-error [form]="form" />
       <div class="flex justify-end gap-2">
-        <button type="button" ifButton (click)="dialog.close()">Cancel</button>
-        <button type="submit" ifButton look="main" [busy]="form().submitting()">Rename</button>
+        <button type="button" appButton (click)="dialog.close()">Cancel</button>
+        <button type="submit" appButton look="main" [busy]="form().submitting()">Rename</button>
       </div>
     </form>
   `,

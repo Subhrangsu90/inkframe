@@ -1,3 +1,3 @@
-import inkframe from '@inkframe/eslint-config';
+import nib0 from '@nib0/eslint-config';
 
-export default inkframe;
+export default nib0;

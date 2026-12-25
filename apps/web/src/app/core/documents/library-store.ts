@@ -1,6 +1,6 @@
 import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Document, DocumentList } from '@inkframe/contracts';
+import { Document, DocumentList } from '@nib0/contracts';
 import { ApiError, callApi } from '../api';
 import { Session } from '../session';
 

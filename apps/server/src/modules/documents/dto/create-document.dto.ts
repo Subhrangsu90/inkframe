@@ -1,4 +1,4 @@
-import { CreateDocumentBody } from '@inkframe/contracts';
+import { CreateDocumentBody } from '@nib0/contracts';
 import BaseDto from '../../../common/dto/base.dto';
 
 class CreateDocumentDto extends BaseDto {

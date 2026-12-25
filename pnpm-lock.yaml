@@ -40,13 +40,13 @@ importers:
       '@hocuspocus/provider':
         specifier: ^4.11.0
         version: 4.11.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@inkframe-ui/editor':
+      '@nib0-ui/editor':
         specifier: workspace:*
         version: link:packages/editor
-      '@inkframe-ui/model':
+      '@nib0-ui/model':
         specifier: workspace:*
         version: link:packages/model
-      '@inkframe/contracts':
+      '@nib0/contracts':
         specifier: workspace:*
         version: link:packages/contracts
       rxjs:
@@ -71,7 +71,7 @@ importers:
       '@angular/compiler-cli':
         specifier: ^22.3.0
         version: 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
-      '@inkframe/eslint-config':
+      '@nib0/eslint-config':
         specifier: workspace:*
         version: link:tooling/eslint
       '@tailwindcss/postcss':
@@ -104,7 +104,7 @@ importers:
 
   apps/e2e:
     devDependencies:
-      '@inkframe/contracts':
+      '@nib0/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       '@playwright/test':
@@ -128,10 +128,10 @@ importers:
       '@hocuspocus/server':
         specifier: ^4.11.0
         version: 4.11.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@inkframe-ui/model':
+      '@nib0-ui/model':
         specifier: workspace:*
         version: link:../../packages/model
-      '@inkframe/contracts':
+      '@nib0/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
       better-auth:
@@ -220,7 +220,7 @@ importers:
 
   packages/convert:
     dependencies:
-      '@inkframe-ui/model':
+      '@nib0-ui/model':
         specifier: workspace:*
         version: link:../model
     devDependencies:
@@ -233,7 +233,7 @@ importers:
 
   packages/docx:
     dependencies:
-      '@inkframe-ui/model':
+      '@nib0-ui/model':
         specifier: workspace:*
         version: link:../model
     devDependencies:
@@ -252,7 +252,7 @@ importers:
       '@angular/core':
         specifier: ^22.3.0
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
-      '@inkframe-ui/model':
+      '@nib0-ui/model':
         specifier: workspace:*
         version: link:../model
       prosemirror-commands:

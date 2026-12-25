@@ -1,7 +1,7 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { Document } from '@inkframe/contracts';
+import type { Document } from '@nib0/contracts';
 import { nameOf } from '../../core/documents/document-name';
 import { fullTime, timeAgo } from '../../shared/time';
 import { Icon } from '../../shared/ui/icon';
@@ -10,7 +10,7 @@ export type View = 'grid' | 'list';
 
 /** One document: a card, or a row in the list view and always on phones. */
 @Component({
-  selector: 'li[ifDocumentItem]',
+  selector: 'li[appDocumentItem]',
   imports: [CdkMenu, CdkMenuItem, CdkMenuTrigger, Icon, RouterLink],
   template: `
     @if (view() === 'grid') {
@@ -51,7 +51,7 @@ export type View = 'grid' | 'list';
         [title]="'More for ' + name()"
         [cdkMenuTriggerFor]="menu"
       >
-        <if-icon name="more" />
+        <app-icon name="more" />
       </button>
     </div>
 
@@ -64,7 +64,7 @@ export type View = 'grid' | 'list';
             cdkMenuItem
             (cdkMenuItemTriggered)="restore.emit()"
           >
-            <if-icon name="restore" />Restore
+            <app-icon name="restore" />Restore
           </button>
         } @else {
           <button
@@ -73,7 +73,7 @@ export type View = 'grid' | 'list';
             cdkMenuItem
             (cdkMenuItemTriggered)="rename.emit()"
           >
-            <if-icon name="pencil" />Rename
+            <app-icon name="pencil" />Rename
           </button>
           <div class="my-1 h-px bg-line" role="separator"></div>
           <button
@@ -82,7 +82,7 @@ export type View = 'grid' | 'list';
             cdkMenuItem
             (cdkMenuItemTriggered)="trash.emit()"
           >
-            <if-icon name="trash" />Move to trash
+            <app-icon name="trash" />Move to trash
           </button>
         }
       </div>

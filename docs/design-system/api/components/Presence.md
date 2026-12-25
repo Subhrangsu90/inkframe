@@ -3,7 +3,7 @@
 
 Shows who is in the document and where they are working.
 
-`Inkframe.Presence` · Collaboration
+`nib0.Presence` · Collaboration
 
 ## Use
 

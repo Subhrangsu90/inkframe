@@ -3,7 +3,7 @@
 
 Appears above selected text with the most used formatting and Comment.
 
-`Inkframe.FloatingToolbar` · Editor bars
+`nib0.FloatingToolbar` · Editor bars
 
 ## Use
 

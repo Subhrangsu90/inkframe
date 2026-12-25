@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { createSetup, DEFAULT_EXTENSIONS, EditorService } from '@inkframe-ui/editor/core';
+import { createSetup, DEFAULT_EXTENSIONS, EditorService } from '@nib0-ui/editor/core';
 import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { FloatingMenu } from './floating-menu';

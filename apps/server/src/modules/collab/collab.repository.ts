@@ -1,5 +1,5 @@
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
-import { createYDoc, migrateYDoc } from '@inkframe-ui/model/ydoc';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
+import { createYDoc, migrateYDoc } from '@nib0-ui/model/ydoc';
 import { and, eq, lt, sql } from 'drizzle-orm';
 import { applyUpdate, encodeStateAsUpdate, encodeStateVector } from 'yjs';
 import type { Db, Tx } from '../../common/config/db';

@@ -1,7 +1,7 @@
 {
   "manifestVersion": 3,
-  "name": "Inkframe design system",
-  "namespace": "Inkframe",
+  "name": "nib0 design system",
+  "namespace": "nib0",
   "files": [
     "components/Banner/README.md",
     "components/Button/README.md",

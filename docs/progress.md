@@ -225,7 +225,7 @@ After the gate:
 - [ ] Security review, restore drill, load test, response compression and caching
 - [ ] Landing page, help, supported Word features page, social cards, sitemap
 - [ ] Privacy policy, terms, data processing agreements, DPDP Act and GDPR review
-- [ ] `@inkframe-ui/editor` 1.0 and READMEs
+- [ ] `@nib0-ui/editor` 1.0 and READMEs
 
 **Gate**
 

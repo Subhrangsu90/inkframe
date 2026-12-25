@@ -1,4 +1,4 @@
-import type { MigrationErrorCode, ValidationErrorCode } from '@inkframe-ui/model';
+import type { MigrationErrorCode, ValidationErrorCode } from '@nib0-ui/model';
 /**
  * Logs never hold document content, emails, tokens or other things people typed
  * (product plan, section 9.3). So a line is a fixed text plus the fields below,

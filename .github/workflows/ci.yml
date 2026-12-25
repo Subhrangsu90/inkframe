@@ -82,7 +82,7 @@ jobs:
       - name: Create the database roles
         run: psql postgres://postgres:postgres@localhost:5440/postgres -v ON_ERROR_STOP=1 -f infra/postgres/init.sql
       - run: cp apps/server/.env.example apps/server/.env
-      - run: pnpm --filter @inkframe/e2e exec playwright install --with-deps
+      - run: pnpm --filter @nib0/e2e exec playwright install --with-deps
       - run: pnpm test:e2e
       # Eleven minutes, so only for what reaches main.
       - if: github.event_name == 'push'

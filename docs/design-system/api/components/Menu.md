@@ -3,7 +3,7 @@
 
 A list of actions, or the slash menu for inserting blocks.
 
-`Inkframe.Menu` · Menus
+`nib0.Menu` · Menus
 
 ## Use
 

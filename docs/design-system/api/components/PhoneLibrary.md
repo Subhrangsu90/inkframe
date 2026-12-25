@@ -3,7 +3,7 @@
 
 The document library on a phone, with its menu open on the right.
 
-`Inkframe.PhoneLibrary` · Screens
+`nib0.PhoneLibrary` · Screens
 
 ## Use
 

@@ -3,7 +3,7 @@
 
 A button with only an icon, for actions people repeat often.
 
-`Inkframe.IconButton` · Actions
+`nib0.IconButton` · Actions
 
 ## Use
 

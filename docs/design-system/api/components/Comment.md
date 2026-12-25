@@ -3,7 +3,7 @@
 
 A comment with its replies, shown in the side panel.
 
-`Inkframe.Comment` · Collaboration
+`nib0.Comment` · Collaboration
 
 ## Use
 

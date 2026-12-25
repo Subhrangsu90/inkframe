@@ -1,4 +1,4 @@
-import { createSetup, DEFAULT_EXTENSIONS, toggleBold } from '@inkframe-ui/editor/core';
+import { createSetup, DEFAULT_EXTENSIONS, toggleBold } from '@nib0-ui/editor/core';
 import { Node } from 'prosemirror-model';
 import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';

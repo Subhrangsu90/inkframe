@@ -3,7 +3,7 @@
 
 A note that stands out from the text: information, success, warning or danger.
 
-`Inkframe.Callout` · Document
+`nib0.Callout` · Document
 
 ## Use
 

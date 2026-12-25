@@ -1,6 +1,6 @@
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from '@hocuspocus/provider';
-import { SCHEMA_VERSION, type Migration } from '@inkframe-ui/model';
-import { CollabServerMessage, CollabToken, ErrorBody } from '@inkframe/contracts';
+import { SCHEMA_VERSION, type Migration } from '@nib0-ui/model';
+import { CollabServerMessage, CollabToken, ErrorBody } from '@nib0/contracts';
 import { eq, inArray } from 'drizzle-orm';
 import express, { type RequestHandler } from 'express';
 import type { Redis } from 'ioredis';

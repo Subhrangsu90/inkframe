@@ -1,4 +1,4 @@
-import { Document } from '@inkframe/contracts';
+import { Document } from '@nib0/contracts';
 import { expect, type Browser, type Page, type WebSocketRoute } from '@playwright/test';
 import { Client } from 'pg';
 import { ownerUrl, webUrl } from '../settings';

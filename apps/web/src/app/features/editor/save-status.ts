@@ -20,9 +20,9 @@ const icons: Record<Status | 'view_only', IconName> = {
 
 /** Whether the person's words are stored. The editor announces what matters of it. */
 @Component({
-  selector: 'if-save-status',
+  selector: 'app-save-status',
   imports: [Icon],
-  template: `<if-icon [name]="icon()" />{{ label() }}`,
+  template: `<app-icon [name]="icon()" />{{ label() }}`,
   host: {
     class: 'save-status ui-small inline-flex shrink-0 items-center gap-1 whitespace-nowrap',
     '[class]': 'color()',

@@ -19,7 +19,7 @@ import { notRenamed } from '../../shared/forms';
 
 /** The document's name in the title bar. A click renames it. */
 @Component({
-  selector: 'if-document-title',
+  selector: 'app-document-title',
   template: `
     @if (editing()) {
       <input
@@ -83,7 +83,7 @@ export class DocumentTitle implements OnInit {
     const tab = inject(Title);
     effect(() => {
       const name = this.name();
-      if (name) tab.setTitle(`${name} - Inkframe`);
+      if (name) tab.setTitle(`${name} - nib0`);
     });
     effect(() => {
       if (this.connected() && !this.confirmed) void this.load();

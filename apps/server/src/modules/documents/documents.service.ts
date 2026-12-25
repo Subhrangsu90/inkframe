@@ -4,8 +4,8 @@ import type {
   DocumentList,
   ListDocumentsQuery,
   UpdateDocumentBody,
-} from '@inkframe/contracts';
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
+} from '@nib0/contracts';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
 import { z } from 'zod';
 import { can, type Action } from '../../access/can';
 import { withUser, type Db, type Tx } from '../../common/config/db';

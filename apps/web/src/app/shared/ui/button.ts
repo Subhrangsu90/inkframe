@@ -9,11 +9,11 @@ const looks = {
 
 /** The design system's Button. While `busy`, it shows a spinner and ignores clicks. */
 @Component({
-  selector: 'button[ifButton]',
+  selector: 'button[appButton]',
   imports: [Icon],
   template: `
     @if (busy()) {
-      <if-icon name="loader" class="animate-spin" />
+      <app-icon name="loader" class="animate-spin" />
     }
     <ng-content />
   `,
@@ -30,9 +30,9 @@ export class Button {
   readonly busy = input(false);
   protected readonly classes = computed(
     () =>
-      'ui-strong inline-flex h-(--if-size-control) cursor-pointer items-center justify-center gap-1 ' +
+      'ui-strong inline-flex h-(--nib-size-control) cursor-pointer items-center justify-center gap-1 ' +
       'rounded-control border px-3 whitespace-nowrap transition-colors duration-120 ' +
-      `max-md:h-(--if-size-touch) pointer-coarse:h-(--if-size-touch) ${looks[this.look()]}`,
+      `max-md:h-(--nib-size-touch) pointer-coarse:h-(--nib-size-touch) ${looks[this.look()]}`,
   );
 
   // Returns nothing: Angular cancels a click whose handler returns false.

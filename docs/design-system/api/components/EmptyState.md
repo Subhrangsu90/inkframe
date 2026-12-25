@@ -3,7 +3,7 @@
 
 Shown when a list has nothing in it.
 
-`Inkframe.EmptyState` · Library
+`nib0.EmptyState` · Library
 
 ## Use
 

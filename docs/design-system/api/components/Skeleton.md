@@ -3,7 +3,7 @@
 
 Holds the place of content that is loading.
 
-`Inkframe.Skeleton` · Library
+`nib0.Skeleton` · Library
 
 ## Use
 

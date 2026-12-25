@@ -3,7 +3,7 @@
 
 A table inside a document.
 
-`Inkframe.Table` · Document
+`nib0.Table` · Document
 
 ## Use
 

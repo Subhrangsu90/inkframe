@@ -1,5 +1,5 @@
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
-import { ErrorBody, HealthResponse } from '@inkframe/contracts';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
+import { ErrorBody, HealthResponse } from '@nib0/contracts';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

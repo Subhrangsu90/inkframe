@@ -4,12 +4,12 @@ import { Icon } from './icon';
 
 /** An error about the whole form, not about one field. */
 @Component({
-  selector: 'if-form-error',
+  selector: 'app-form-error',
   imports: [Icon],
   template: `
     @if (message(); as text) {
       <p class="flex gap-2 rounded-surface bg-danger-soft p-3 text-danger" role="alert">
-        <if-icon name="alert" />{{ text }}
+        <app-icon name="alert" />{{ text }}
       </p>
     }
   `,

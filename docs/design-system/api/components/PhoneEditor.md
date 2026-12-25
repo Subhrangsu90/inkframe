@@ -3,7 +3,7 @@
 
 The editor on a phone, under 768px.
 
-`Inkframe.PhoneEditor` · Screens
+`nib0.PhoneEditor` · Screens
 
 ## Use
 

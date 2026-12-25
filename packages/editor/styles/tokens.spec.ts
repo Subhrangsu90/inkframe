@@ -65,32 +65,36 @@ describe.each(['light', 'dark'] as const)('design tokens, %s', (theme) => {
       }
     }
   };
-  const surfaces = ['--if-desk', '--if-page', '--if-panel'];
-  const papers = names.filter((name) => name.startsWith('--if-paper-'));
-  const inks = names.filter((name) => name.startsWith('--if-ink-'));
+  const surfaces = ['--nib-desk', '--nib-page', '--nib-panel'];
+  const papers = names.filter((name) => name.startsWith('--nib-paper-'));
+  const inks = names.filter((name) => name.startsWith('--nib-ink-'));
 
   it('has the same values as the design system', () => {
-    const shared = new Map([...tokens].filter(([name]) => !name.startsWith('--if-ink-')));
+    const shared = new Map([...tokens].filter(([name]) => !name.startsWith('--nib-ink-')));
     expect(Object.fromEntries(shared)).toEqual(Object.fromEntries(designTokens[theme]));
   });
 
   it('keeps text readable', () => {
-    expectContrast(['--if-text', '--if-muted'], [...surfaces, '--if-hover', ...papers], 4.5);
-    expectContrast(['--if-accent-text'], [...surfaces, '--if-accent-soft', ...papers], 4.5);
-    expectContrast(['--if-on-accent'], ['--if-accent', '--if-accent-hover'], 4.5);
-    expectContrast(['--if-on-danger'], ['--if-danger'], 4.5);
+    expectContrast(['--nib-text', '--nib-muted'], [...surfaces, '--nib-hover', ...papers], 4.5);
+    expectContrast(['--nib-accent-text'], [...surfaces, '--nib-accent-soft', ...papers], 4.5);
+    expectContrast(['--nib-on-accent'], ['--nib-accent', '--nib-accent-hover'], 4.5);
+    expectContrast(['--nib-on-danger'], ['--nib-danger'], 4.5);
     for (const status of ['info', 'success', 'warning', 'danger']) {
-      expectContrast([`--if-${status}`], ['--if-page', '--if-panel', `--if-${status}-soft`], 4.5);
+      expectContrast(
+        [`--nib-${status}`],
+        ['--nib-page', '--nib-panel', `--nib-${status}-soft`],
+        4.5,
+      );
     }
   });
 
   it('keeps the outlines of controls visible', () => {
-    expectContrast(['--if-control'], surfaces, 3);
+    expectContrast(['--nib-control'], surfaces, 3);
   });
 
   it('keeps the 20 text colors readable on every page color', () => {
     expect(inks).toHaveLength(20);
     expect(papers).toHaveLength(6);
-    expectContrast(inks, ['--if-page', ...papers], 4.6);
+    expectContrast(inks, ['--nib-page', ...papers], 4.6);
   });
 });

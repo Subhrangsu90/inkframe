@@ -6,8 +6,8 @@ import {
   type Migration,
   type MigrationErrorCode,
   type ValidationErrorCode,
-} from '@inkframe-ui/model';
-import { createYDoc, getBody } from '@inkframe-ui/model/ydoc';
+} from '@nib0-ui/model';
+import { createYDoc, getBody } from '@nib0-ui/model/ydoc';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
 import { applyUpdate, encodeStateAsUpdate } from 'yjs';
 

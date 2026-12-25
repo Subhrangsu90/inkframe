@@ -175,7 +175,7 @@ test('an older app is asked to reload, and may copy what is not saved first', as
 
   page.on('dialog', (dialog) => void dialog.accept());
   await banner.getByRole('button', { name: 'Reload' }).click();
-  await expect(banner).toContainText('Inkframe has been updated. Reload to keep editing.');
+  await expect(banner).toContainText('nib0 has been updated. Reload to keep editing.');
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
@@ -183,7 +183,7 @@ test('a document with content this version does not know is left alone', async (
   const id = await newDocument(page);
   await addUnknownBlock(id);
   await page.goto(`/doc/${id}`);
-  await expect(page.locator('.banner')).toContainText('Inkframe has been updated.');
+  await expect(page.locator('.banner')).toContainText('nib0 has been updated.');
   await expect(page.getByRole('textbox', { name: 'Document' })).toHaveCount(0);
   // Deleting the block would have been stored as a second edit.
   await page.waitForTimeout(1_000);
@@ -224,7 +224,7 @@ test('the title bar renames the document, and leads back to the library', async 
   await editor.click();
   await expect(title).toHaveText(name);
   await expect(page.getByRole('alert')).toHaveCount(0);
-  await expect(page).toHaveTitle(`${name} - Inkframe`);
+  await expect(page).toHaveTitle(`${name} - nib0`);
   await expect(editor).toBeFocused();
 
   await page.getByRole('link', { name: 'Back to documents' }).click();

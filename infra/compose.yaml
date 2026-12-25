@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - '127.0.0.1:${INKFRAME_POSTGRES_PORT:-5440}:5432'
+      - '127.0.0.1:${NIB0_POSTGRES_PORT:-5440}:5432'
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -24,7 +24,7 @@ services:
     image: valkey/valkey:9.2-alpine
     command: ['valkey-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
     ports:
-      - '127.0.0.1:${INKFRAME_VALKEY_PORT:-6390}:6379'
+      - '127.0.0.1:${NIB0_VALKEY_PORT:-6390}:6379'
     volumes:
       - valkey-data:/data
     healthcheck:
@@ -41,8 +41,8 @@ services:
       RUSTFS_SECRET_KEY: inkframe-dev-secret
       RUSTFS_CONSOLE_ENABLE: 'true'
     ports:
-      - '127.0.0.1:${INKFRAME_S3_PORT:-9000}:9000'
-      - '127.0.0.1:${INKFRAME_S3_CONSOLE_PORT:-9001}:9001'
+      - '127.0.0.1:${NIB0_S3_PORT:-9000}:9000'
+      - '127.0.0.1:${NIB0_S3_CONSOLE_PORT:-9001}:9001'
     volumes:
       - storage-data:/data
 
@@ -50,8 +50,8 @@ services:
   mail:
     image: axllent/mailpit:v1.35
     ports:
-      - '127.0.0.1:${INKFRAME_SMTP_PORT:-1025}:1025'
-      - '127.0.0.1:${INKFRAME_MAIL_UI_PORT:-8025}:8025'
+      - '127.0.0.1:${NIB0_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${NIB0_MAIL_UI_PORT:-8025}:8025'
 
 volumes:
   postgres-data:

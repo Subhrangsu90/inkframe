@@ -1,7 +1,7 @@
 {
-  "name": "@inkframe-ui/convert",
+  "name": "@nib0-ui/convert",
   "version": "0.0.0",
-  "description": "Markdown, HTML and JSON conversion for Inkframe documents.",
+  "description": "Markdown, HTML and JSON conversion for nib0 documents.",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -12,7 +12,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@inkframe-ui/model": "workspace:*"
+    "@nib0-ui/model": "workspace:*"
   },
   "devDependencies": {
     "typescript": "~6.0.2",

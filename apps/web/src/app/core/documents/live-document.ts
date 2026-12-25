@@ -4,15 +4,15 @@ import {
   HocuspocusProviderWebsocket,
   WebSocketStatus,
 } from '@hocuspocus/provider';
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
-import { createYDoc } from '@inkframe-ui/model/ydoc';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
+import { createYDoc } from '@nib0-ui/model/ydoc';
 import {
   CollabServerMessage,
   CollabToken,
   type CollabClientMessage,
   type CollabRefusal,
   type CreateCollabTokenBody,
-} from '@inkframe/contracts';
+} from '@nib0/contracts';
 import { ApiError, callApi } from '../api';
 import { SaveTracker, type SaveStatus } from './save-tracker';
 

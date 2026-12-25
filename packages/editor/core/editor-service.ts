@@ -5,7 +5,7 @@ import type { EditorView } from 'prosemirror-view';
 import type { EditorExtension } from './extension';
 
 /**
- * Reads one editor and sends it commands. Each `<ink-editor>` has its own, as
+ * Reads one editor and sends it commands. Each `<nib-editor>` has its own, as
  * `editor.service`, so several can share a page.
  */
 @Injectable()
@@ -54,7 +54,7 @@ export class EditorService {
     this.used.set([...extensions]);
   }
 
-  /** @internal For `<ink-editor>`: the view plugin that reports each new state. */
+  /** @internal For `<nib-editor>`: the view plugin that reports each new state. */
   connect(readOnly: Signal<boolean>): Plugin {
     return new Plugin({
       view: (view) => {

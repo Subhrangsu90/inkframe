@@ -3,7 +3,7 @@
 
 Code with line numbers, a language name and a copy button.
 
-`Inkframe.CodeBlock` · Document
+`nib0.CodeBlock` · Document
 
 ## Use
 

@@ -1,4 +1,4 @@
-import { ListDocumentsQuery } from '@inkframe/contracts';
+import { ListDocumentsQuery } from '@nib0/contracts';
 import BaseDto from '../../../common/dto/base.dto';
 
 class ListDocumentsDto extends BaseDto {

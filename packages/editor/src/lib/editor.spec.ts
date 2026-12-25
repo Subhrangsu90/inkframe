@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { createExtension, DEFAULT_EXTENSIONS } from '@inkframe-ui/editor/core';
+import { createExtension, DEFAULT_EXTENSIONS } from '@nib0-ui/editor/core';
 import type { Command } from 'prosemirror-state';
 import { Editor } from './editor';
 

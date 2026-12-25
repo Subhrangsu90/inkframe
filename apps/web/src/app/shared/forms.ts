@@ -1,7 +1,7 @@
 import { ApiError } from '../core/api';
 import type { FieldTree } from '@angular/forms/signals';
 
-export const UNREACHABLE = "Inkframe can't be reached. Check your connection, then try again.";
+export const UNREACHABLE = "nib0 can't be reached. Check your connection, then try again.";
 
 export const notRenamed = (error: unknown): string =>
   error instanceof ApiError

@@ -20,10 +20,10 @@ export const googleProblem = (code: string): string => {
 
 /** "Continue with Google", for signing in and for a new account, and the line under it. */
 @Component({
-  selector: 'if-google-button',
+  selector: 'app-google-button',
   imports: [Button],
   template: `
-    <button type="button" ifButton class="w-full" [busy]="busy()" (click)="go()">
+    <button type="button" appButton class="w-full" [busy]="busy()" (click)="go()">
       @if (!busy()) {
         <img src="/google-logo.png" width="18" height="18" alt="" class="mr-1" />
       }

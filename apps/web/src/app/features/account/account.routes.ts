@@ -4,7 +4,7 @@ import { SignInPage } from './pages/sign-in-page';
 import { SignUpPage } from './pages/sign-up-page';
 
 export const accountRoutes: Routes = [
-  { path: 'signin', title: 'Sign in - Inkframe', component: SignInPage },
-  { path: 'signup', title: 'Create an account - Inkframe', component: SignUpPage },
-  { path: 'reset', title: 'Reset your password - Inkframe', component: ResetPage },
+  { path: 'signin', title: 'Sign in - nib0', component: SignInPage },
+  { path: 'signup', title: 'Create an account - nib0', component: SignUpPage },
+  { path: 'reset', title: 'Reset your password - nib0', component: ResetPage },
 ];

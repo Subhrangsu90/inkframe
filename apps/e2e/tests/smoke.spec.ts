@@ -5,13 +5,13 @@ const ownHosts = new Set(['localhost', '127.0.0.1']);
 
 test('the app loads', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inkframe');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('nib0');
 });
 
 // U4 and PLT-02: no tracking and no third-party requests. Add every new page here.
 const pages = ['/', '/docs', '/docs/trash', '/signin', '/signup', '/reset'];
 
-// The design tokens (product plan, 7.1): --if-desk and --if-text in each theme.
+// The design tokens (product plan, 7.1): --nib-desk and --nib-text in each theme.
 for (const [theme, desk, text] of [
   ['light', 'rgb(236, 237, 241)', 'rgb(28, 29, 38)'],
   ['dark', 'rgb(20, 21, 27)', 'rgb(236, 237, 242)'],

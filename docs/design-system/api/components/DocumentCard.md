@@ -3,7 +3,7 @@
 
 A document in the library's grid view.
 
-`Inkframe.DocumentCard` · Library
+`nib0.DocumentCard` · Library
 
 ## Use
 

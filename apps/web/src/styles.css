@@ -1,15 +1,15 @@
 /* Tailwind reads class names from the app only, not from the whole repository. */
 @layer theme, base, components, utilities;
 @import 'tailwindcss' source('./app');
-@import '@inkframe-ui/editor/styles/fonts.css';
-@import '@inkframe-ui/editor/styles/tokens.css';
-@import '@inkframe-ui/editor/styles/type.css' layer(components);
-@import '@inkframe-ui/editor/styles/document.css';
+@import '@nib0-ui/editor/styles/fonts.css';
+@import '@nib0-ui/editor/styles/tokens.css';
+@import '@nib0-ui/editor/styles/type.css' layer(components);
+@import '@nib0-ui/editor/styles/document.css';
 @import './theme.css';
 
 /* A text link. In documents and forms it is always underlined. */
 @utility link {
-  color: var(--if-accent-text);
+  color: var(--nib-accent-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -20,78 +20,78 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--if-size-control);
-  height: var(--if-size-control);
-  border-radius: var(--if-radius-control);
+  width: var(--nib-size-control);
+  height: var(--nib-size-control);
+  border-radius: var(--nib-radius-control);
   cursor: pointer;
 
   &:hover {
-    background: var(--if-hover);
+    background: var(--nib-hover);
   }
   &[aria-expanded='true'] {
-    background: var(--if-accent-soft);
-    color: var(--if-accent-text);
+    background: var(--nib-accent-soft);
+    color: var(--nib-accent-text);
   }
   @media (pointer: coarse), (width < 768px) {
-    width: var(--if-size-touch);
-    height: var(--if-size-touch);
+    width: var(--nib-size-touch);
+    height: var(--nib-size-touch);
   }
 }
 
 @utility menu {
   width: 240px;
-  padding: var(--if-space-1);
-  border: 1px solid var(--if-line);
-  border-radius: var(--if-radius-surface);
-  background: var(--if-page);
-  box-shadow: var(--if-shadow-menu);
+  padding: var(--nib-space-1);
+  border: 1px solid var(--nib-line);
+  border-radius: var(--nib-radius-surface);
+  background: var(--nib-page);
+  box-shadow: var(--nib-shadow-menu);
 }
 
 @utility menu-item {
   display: flex;
   align-items: center;
-  gap: var(--if-space-2);
+  gap: var(--nib-space-2);
   width: 100%;
   min-height: 32px;
-  padding: 6px var(--if-space-2);
-  border-radius: var(--if-radius-control);
+  padding: 6px var(--nib-space-2);
+  border-radius: var(--nib-radius-control);
   text-align: left;
   cursor: pointer;
 
   &:hover,
   &:focus-visible {
-    background: var(--if-hover);
+    background: var(--nib-hover);
   }
   @media (pointer: coarse) {
-    min-height: var(--if-size-touch);
+    min-height: var(--nib-size-touch);
   }
 }
 
 @utility nav-item {
   display: flex;
   align-items: center;
-  gap: var(--if-space-2);
+  gap: var(--nib-space-2);
   height: 32px;
-  padding: 0 var(--if-space-2);
-  border-radius: var(--if-radius-control);
+  padding: 0 var(--nib-space-2);
+  border-radius: var(--nib-radius-control);
 
   &:hover {
-    background: var(--if-hover);
+    background: var(--nib-hover);
   }
   &[aria-current] {
-    background: var(--if-accent-soft);
-    color: var(--if-accent-text);
+    background: var(--nib-accent-soft);
+    color: var(--nib-accent-text);
     font-weight: 600;
   }
   @media (pointer: coarse), (width < 768px) {
-    height: var(--if-size-touch);
+    height: var(--nib-size-touch);
   }
 }
 
 /* Appears after 200 ms, so a fast answer doesn't make it flash. */
 @utility skeleton {
-  border-radius: var(--if-radius-control);
-  background: var(--if-line);
+  border-radius: var(--nib-radius-control);
+  background: var(--nib-line);
   animation:
     skeleton-appear 1ms 200ms backwards,
     skeleton-pulse 1.4s 200ms ease-in-out infinite alternate;
@@ -115,9 +115,9 @@
 .cdk-overlay-pane.dialog {
   width: 100%;
   max-width: 480px;
-  border-radius: var(--if-radius-surface);
-  background: var(--if-page);
-  box-shadow: var(--if-shadow-menu);
+  border-radius: var(--nib-radius-surface);
+  background: var(--nib-page);
+  box-shadow: var(--nib-shadow-menu);
 
   /* A sheet from the bottom on phones. */
   @media (width < 768px) {
@@ -128,23 +128,23 @@
   }
 }
 .cdk-overlay-pane.drawer {
-  width: var(--if-size-outline);
+  width: var(--nib-size-outline);
   height: 100%;
   margin-right: auto;
-  padding: var(--if-space-3);
-  background: var(--if-panel);
+  padding: var(--nib-space-3);
+  background: var(--nib-panel);
 }
 
 @layer base {
   body {
-    background: var(--if-desk);
-    color: var(--if-text);
+    background: var(--nib-desk);
+    color: var(--nib-text);
     font: var(--text-ui-body);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid var(--if-accent-text);
+    outline: 2px solid var(--nib-accent-text);
     outline-offset: 2px;
   }
 

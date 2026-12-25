@@ -6,10 +6,10 @@ Starts an action, such as sharing or saving a setting.
 
 | Class | Use |
 | --- | --- |
-| `if-button--main` | The one main action on a screen or in a dialog |
-| `if-button` | Other actions |
-| `if-button--quiet` | Actions inside bars and cards |
-| `if-button--danger` | Deleting for good |
+| `nib-button--main` | The one main action on a screen or in a dialog |
+| `nib-button` | Other actions |
+| `nib-button--quiet` | Actions inside bars and cards |
+| `nib-button--danger` | Deleting for good |
 
 - Start with a verb: "Import file", not "OK".
 - A danger button names what it deletes, because mulberry and red can look alike.

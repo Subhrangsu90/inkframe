@@ -157,7 +157,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
 
   it('marks cookies Secure when the app is served over https', async () => {
     const { authCookies } = await createAuth({
-      config: { APP_ORIGIN: 'https://inkframe.test', AUTH_SECRET: 'x'.repeat(32) },
+      config: { APP_ORIGIN: 'https://nib0.test', AUTH_SECRET: 'x'.repeat(32) },
       db: tableOwner,
       sendMail,
     }).$context;
@@ -232,9 +232,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
     expect(b.user.emailVerified).toBe(false);
 
     // The person who owns the address is told, and their password still works.
-    expect(mailTo(email).map((mail) => mail.subject)).toEqual([
-      'You already have an Inkframe account',
-    ]);
+    expect(mailTo(email).map((mail) => mail.subject)).toEqual(['You already have a nib0 account']);
     expect((await signIn(email, 'another long password')).status).toBe(401);
     expect((await signIn(email)).status).toBe(200);
   });

@@ -30,7 +30,7 @@ export type IconName = keyof typeof paths;
 
 /** Takes the color of the text beside it. The control around it needs the label. */
 @Component({
-  selector: 'if-icon',
+  selector: 'app-icon',
   template: `
     <svg
       viewBox="0 0 24 24"

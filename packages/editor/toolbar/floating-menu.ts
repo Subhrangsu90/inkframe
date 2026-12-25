@@ -1,5 +1,5 @@
 import { Component, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
-import type { EditorService } from '@inkframe-ui/editor/core';
+import type { EditorService } from '@nib0-ui/editor/core';
 import { AllSelection, TextSelection, type EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { Toolbar } from './toolbar';
@@ -13,14 +13,14 @@ const GAP = 8;
  * settled, and never on touch screens, where the phone shows its own menu.
  */
 @Component({
-  selector: 'ink-floating-menu',
+  selector: 'nib-floating-menu',
   imports: [Toolbar],
-  template: ` <ink-toolbar label="Selected text" [groups]="['marks']" [service]="service()" /> `,
+  template: ` <nib-toolbar label="Selected text" [groups]="['marks']" [service]="service()" /> `,
   styles: `
     /* Always there, so that its size is known before it is shown. */
     :host {
       position: fixed;
-      z-index: var(--if-layer-menu);
+      z-index: var(--nib-layer-menu);
       top: 0;
       left: 0;
       visibility: hidden;
@@ -28,13 +28,13 @@ const GAP = 8;
     :host(.shown) {
       visibility: visible;
     }
-    ink-toolbar {
+    nib-toolbar {
       height: auto;
-      padding: var(--if-space-1);
-      border: 1px solid var(--if-line);
-      border-radius: var(--if-radius-surface);
-      background: var(--if-page);
-      box-shadow: var(--if-shadow-menu);
+      padding: var(--nib-space-1);
+      border: 1px solid var(--nib-line);
+      border-radius: var(--nib-radius-surface);
+      background: var(--nib-page);
+      box-shadow: var(--nib-shadow-menu);
     }
   `,
   host: {
@@ -48,7 +48,7 @@ const GAP = 8;
   },
 })
 export class FloatingMenu {
-  /** The `service` of the `<ink-editor>` this menu belongs to. */
+  /** The `service` of the `<nib-editor>` this menu belongs to. */
   readonly service = input<EditorService | null | undefined>();
 
   protected readonly place = signal<{ top: number; left: number } | null>(null);

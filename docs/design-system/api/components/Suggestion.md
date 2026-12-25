@@ -3,7 +3,7 @@
 
 A proposed change that someone can accept or reject.
 
-`Inkframe.Suggestion` · Collaboration
+`nib0.Suggestion` · Collaboration
 
 ## Use
 

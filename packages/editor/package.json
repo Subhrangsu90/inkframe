@@ -1,7 +1,7 @@
 {
-  "name": "@inkframe-ui/editor",
+  "name": "@nib0-ui/editor",
   "version": "0.0.0",
-  "description": "Inkframe's document editor as an Angular library.",
+  "description": "nib0's document editor as an Angular library.",
   "peerDependencies": {
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0"
@@ -17,7 +17,7 @@
     "./styles/*": "./styles/*"
   },
   "dependencies": {
-    "@inkframe-ui/model": "workspace:*",
+    "@nib0-ui/model": "workspace:*",
     "prosemirror-commands": "^1.7.3",
     "prosemirror-history": "^1.5.3",
     "prosemirror-inputrules": "^1.7.0",

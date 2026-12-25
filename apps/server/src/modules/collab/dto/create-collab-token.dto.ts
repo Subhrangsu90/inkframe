@@ -1,4 +1,4 @@
-import { CreateCollabTokenBody } from '@inkframe/contracts';
+import { CreateCollabTokenBody } from '@nib0/contracts';
 import BaseDto from '../../../common/dto/base.dto';
 
 class CreateCollabTokenDto extends BaseDto {

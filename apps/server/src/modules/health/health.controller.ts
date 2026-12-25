@@ -1,5 +1,5 @@
-import type { HealthResponse } from '@inkframe/contracts';
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
+import type { HealthResponse } from '@nib0/contracts';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
 import type { Request, Response } from 'express';
 import ApiResponse from '../../common/utils/api-response';
 

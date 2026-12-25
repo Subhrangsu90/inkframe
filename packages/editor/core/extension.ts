@@ -18,7 +18,7 @@ export interface EditorExtension {
   readonly replaces?: readonly string[];
 
   /**
-   * Kinds of content that `@inkframe-ui/model` doesn't have. Its own kinds are
+   * Kinds of content that `@nib0-ui/model` doesn't have. Its own kinds are
    * always there, so no list of extensions can lose part of a document.
    */
   readonly nodes?: Readonly<Record<string, NodeSpec>>;
@@ -39,7 +39,7 @@ export interface EditorExtension {
   /** How nodes are drawn. The first extension that draws a node wins. */
   readonly nodeViews?: Readonly<Record<string, NodeViewConstructor>>;
 
-  /** Buttons for `<ink-toolbar>`. */
+  /** Buttons for `<nib-toolbar>`. */
   readonly toolbar?: readonly ToolbarButton[];
 }
 

@@ -3,7 +3,7 @@
 
 Checkbox, radio button and switch.
 
-`Inkframe.Choice` · Forms
+`nib0.Choice` · Forms
 
 ## Use
 

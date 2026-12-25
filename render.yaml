@@ -9,7 +9,7 @@ services:
     plan: free
     branch: main
     autoDeployTrigger: checksPass
-    buildCommand: pnpm install --frozen-lockfile --prod=false --filter @inkframe/server... && pnpm --filter @inkframe/server build
+    buildCommand: pnpm install --frozen-lockfile --prod=false --filter @nib0/server... && pnpm --filter @nib0/server build
     # Migrations run here, as free services have no separate step for them. The
     # running processes don't get the owner's address. A worker that is stopped
     # halfway loses nothing: its jobs run again.

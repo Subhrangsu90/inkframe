@@ -1,8 +1,8 @@
 {
-  "name": "@inkframe/server",
+  "name": "@nib0/server",
   "version": "0.0.0",
   "private": true,
-  "description": "Inkframe's backend: the web process (REST, auth, collaboration) and the worker process (background jobs).",
+  "description": "nib0's backend: the web process (REST, auth, collaboration) and the worker process (background jobs).",
   "type": "module",
   "scripts": {
     "dev:web": "node --env-file-if-exists=.env --watch --import tsx src/web.ts",
@@ -19,8 +19,8 @@
   },
   "dependencies": {
     "@hocuspocus/server": "^4.11.0",
-    "@inkframe-ui/model": "workspace:*",
-    "@inkframe/contracts": "workspace:*",
+    "@nib0-ui/model": "workspace:*",
+    "@nib0/contracts": "workspace:*",
     "better-auth": "^1.7.31",
     "bullmq": "^6.9.0",
     "drizzle-orm": "^0.45.4",

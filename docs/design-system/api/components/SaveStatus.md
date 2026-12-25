@@ -3,7 +3,7 @@
 
 Tells people whether their words are stored.
 
-`Inkframe.SaveStatus` · Editor bars
+`nib0.SaveStatus` · Editor bars
 
 ## Use
 

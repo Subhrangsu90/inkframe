@@ -1,4 +1,4 @@
-# Inkframe
+# nib0
 
 A document editor for the browser that opens and saves Word files, supports live collaboration and prints what you see. The plan is in [docs/product-plan.md](docs/product-plan.md) and the design system in [docs/design-system](docs/design-system/README.md).
 
@@ -10,15 +10,15 @@ A document editor for the browser that opens and saves Word files, supports live
 
 ## Commands
 
-| Command              | Does                                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `pnpm install`       | Installs everything                                                                                             |
-| `pnpm dev`           | Starts the Docker services, then the app, the server and the worker                                             |
-| `pnpm check`         | Format, lint, types and unit tests; the same as CI                                                              |
-| `pnpm test:e2e`      | Playwright tests in Chrome, Firefox and WebKit. First run `pnpm --filter @inkframe/e2e exec playwright install` |
-| `pnpm test:e2e:long` | The test that stays offline for 10 real minutes, in Chrome. CI runs it on `main`                                |
-| `pnpm build`         | Builds the editor library, the app and the server                                                               |
-| `pnpm services:down` | Stops the Docker services                                                                                       |
+| Command              | Does                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `pnpm install`       | Installs everything                                                                                         |
+| `pnpm dev`           | Starts the Docker services, then the app, the server and the worker                                         |
+| `pnpm check`         | Format, lint, types and unit tests; the same as CI                                                          |
+| `pnpm test:e2e`      | Playwright tests in Chrome, Firefox and WebKit. First run `pnpm --filter @nib0/e2e exec playwright install` |
+| `pnpm test:e2e:long` | The test that stays offline for 10 real minutes, in Chrome. CI runs it on `main`                            |
+| `pnpm build`         | Builds the editor library, the app and the server                                                           |
+| `pnpm services:down` | Stops the Docker services                                                                                   |
 
 While `pnpm dev` runs:
 
@@ -31,7 +31,7 @@ While `pnpm dev` runs:
 | File storage (S3 API) | <http://localhost:9000>, console at <http://localhost:9001>, key `inkframe` / `inkframe-dev-secret`                                                      |
 | Mail catcher          | <http://localhost:8025>                                                                                                                                  |
 
-Ports can be changed with the `INKFRAME_*_PORT` variables in `infra/compose.yaml`. While `pnpm dev` runs, the app passes `/v1`, `/api` and the live connection at `/collab` on to the server, so the browser only talks to port 4200. Server settings go in `apps/server/.env`; copy `apps/server/.env.example` to `apps/server/.env` before the first `pnpm dev`.
+Ports can be changed with the `NIB0_*_PORT` variables in `infra/compose.yaml`. While `pnpm dev` runs, the app passes `/v1`, `/api` and the live connection at `/collab` on to the server, so the browser only talks to port 4200. Server settings go in `apps/server/.env`; copy `apps/server/.env.example` to `apps/server/.env` before the first `pnpm dev`.
 
 Create an account at <http://localhost:4200/signup>. Your documents are at <http://localhost:4200/docs>.
 
@@ -45,11 +45,11 @@ apps/
   server/       Node.js server: web.ts (REST, auth, collaboration) and worker.ts (jobs)
   e2e/          Playwright tests
 packages/
-  model/        @inkframe-ui/model      schema, migrations, validation
-  convert/      @inkframe-ui/convert    Markdown, HTML, JSON
-  docx/         @inkframe/docx          DOCX reader and writer (private)
-  contracts/    @inkframe/contracts     Zod API schemas (private)
-  editor/       @inkframe-ui/editor     Angular editor library
+  model/        @nib0-ui/model      schema, migrations, validation
+  convert/      @nib0-ui/convert    Markdown, HTML, JSON
+  docx/         @nib0/docx          DOCX reader and writer (private)
+  contracts/    @nib0/contracts     Zod API schemas (private)
+  editor/       @nib0-ui/editor     Angular editor library
 tooling/
   eslint/       shared rules, including the import rules
 infra/

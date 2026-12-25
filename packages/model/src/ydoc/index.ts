@@ -1,4 +1,4 @@
-// Its own entry point, @inkframe-ui/model/ydoc, so that only code that imports
+// Its own entry point, @nib0-ui/model/ydoc, so that only code that imports
 // it pulls in Yjs (product plan, sections 4.2 and 8).
 import { Doc, type XmlFragment } from 'yjs';
 import { migrationsBetween, type Migration } from '../migrations';

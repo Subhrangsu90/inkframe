@@ -27,7 +27,7 @@ export default defineConfig(
       ],
     },
   },
-  // The web app: components use the `if` prefix.
+  // The web app: components use the `app` prefix.
   {
     files: ['apps/web/**/*.ts'],
     extends: [...angular.configs.tsRecommended],
@@ -36,18 +36,18 @@ export default defineConfig(
       '@angular-eslint/component-selector': [
         'error',
         [
-          { type: 'element', prefix: 'if', style: 'kebab-case' },
-          // A component on a native element, such as button[ifButton].
-          { type: 'attribute', prefix: 'if', style: 'camelCase' },
+          { type: 'element', prefix: 'app', style: 'kebab-case' },
+          // A component on a native element, such as button[appButton].
+          { type: 'attribute', prefix: 'app', style: 'camelCase' },
         ],
       ],
       '@angular-eslint/directive-selector': [
         'error',
-        { type: 'attribute', prefix: 'if', style: 'camelCase' },
+        { type: 'attribute', prefix: 'app', style: 'camelCase' },
       ],
     },
   },
-  // The editor library: components use the `ink` prefix, as in <ink-editor>.
+  // The editor library: components use the `nib` prefix, as in <nib-editor>.
   {
     files: ['packages/editor/**/*.ts'],
     extends: [...angular.configs.tsRecommended],
@@ -55,11 +55,11 @@ export default defineConfig(
     rules: {
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'ink', style: 'kebab-case' },
+        { type: 'element', prefix: 'nib', style: 'kebab-case' },
       ],
       '@angular-eslint/directive-selector': [
         'error',
-        { type: 'attribute', prefix: 'ink', style: 'camelCase' },
+        { type: 'attribute', prefix: 'nib', style: 'camelCase' },
       ],
     },
   },

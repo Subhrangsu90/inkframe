@@ -3,7 +3,7 @@
 
 A short confirmation at the bottom of the screen, and the tooltip.
 
-`Inkframe.Toast` · Messages
+`nib0.Toast` · Messages
 
 ## Use
 

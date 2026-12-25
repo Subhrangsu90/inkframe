@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { HomePage } from './features/home/home-page';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', title: 'Inkframe', component: HomePage },
+  { path: '', pathMatch: 'full', title: 'nib0', component: HomePage },
   {
     path: 'docs',
     loadChildren: () => import('./features/library/library.routes').then((m) => m.libraryRoutes),

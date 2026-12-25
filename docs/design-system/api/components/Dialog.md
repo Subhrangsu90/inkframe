@@ -3,7 +3,7 @@
 
 A window for a short task or a decision.
 
-`Inkframe.Dialog` · Messages
+`nib0.Dialog` · Messages
 
 ## Use
 

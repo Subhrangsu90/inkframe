@@ -1,5 +1,5 @@
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
-import type { CollabRefusal, CollabToken, CreateCollabTokenBody } from '@inkframe/contracts';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
+import type { CollabRefusal, CollabToken, CreateCollabTokenBody } from '@nib0/contracts';
 import ApiError from '../../common/utils/api-error';
 import { log } from '../../common/utils/logger';
 import type { DocumentsService } from '../documents/documents.service';

@@ -6,12 +6,12 @@ import { LiveEditor } from '../live-editor';
 
 /** `/doc/:id` */
 @Component({
-  selector: 'if-editor-page',
+  selector: 'app-editor-page',
   imports: [LiveEditor],
   // The router keeps this page when only the id changes, so 'track' replaces the editor.
   template: `
     @for (id of [id()]; track id) {
-      <if-live-editor [documentId]="id" />
+      <app-live-editor [documentId]="id" />
     }
   `,
 })

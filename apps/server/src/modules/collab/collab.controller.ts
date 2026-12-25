@@ -1,4 +1,4 @@
-import type { CollabToken } from '@inkframe/contracts';
+import type { CollabToken } from '@nib0/contracts';
 import type { Request, Response } from 'express';
 import ApiResponse from '../../common/utils/api-response';
 import { currentUser } from '../auth/auth.middleware';

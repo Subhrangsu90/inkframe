@@ -5,7 +5,7 @@ import {
   type FieldTree,
   type SchemaPath,
 } from '@angular/forms/signals';
-import { PASSWORD_MIN_LENGTH } from '@inkframe/contracts';
+import { PASSWORD_MIN_LENGTH } from '@nib0/contracts';
 import { ApiError, callApi } from '../../core/api';
 import { failure, UNREACHABLE } from '../../shared/forms';
 

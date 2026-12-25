@@ -15,7 +15,7 @@ export const mailUrl = process.env['MAIL_UI_URL'] ?? 'http://localhost:8025';
 /** The session of the person `account.setup.ts` creates. */
 export const sessionFile = join(import.meta.dirname, 'test-results/session.json');
 /** Every test account, so that the clean-up finds them and nothing else. */
-export const EMAIL_DOMAIN = 'e2e.inkframe.test';
+export const EMAIL_DOMAIN = 'e2e.nib0.test';
 
 const testDatabase = (name: string): string => {
   const value = process.env[name] ?? fileEnv[name];
@@ -32,7 +32,7 @@ const valkeyUrl = valkey.href;
 export const ownerUrl = testDatabase('DATABASE_OWNER_URL');
 
 export const webCommand = `pnpm ng serve web --port ${WEB_PORT}`;
-export const webEnv = { INKFRAME_SERVER_PORT: String(SERVER_PORT) };
+export const webEnv = { NIB0_SERVER_PORT: String(SERVER_PORT) };
 export const serverEnv = {
   ...fileEnv,
   NODE_ENV: 'development',

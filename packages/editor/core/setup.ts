@@ -1,4 +1,4 @@
-import { schema as documentSchema } from '@inkframe-ui/model';
+import { schema as documentSchema } from '@nib0-ui/model';
 import { baseKeymap } from 'prosemirror-commands';
 import { inputRules, undoInputRule } from 'prosemirror-inputrules';
 import { keymap } from 'prosemirror-keymap';

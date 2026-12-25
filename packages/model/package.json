@@ -1,7 +1,7 @@
 {
-  "name": "@inkframe-ui/model",
+  "name": "@nib0-ui/model",
   "version": "0.0.0",
-  "description": "Inkframe's document schema, migrations and validation. No Angular, no browser APIs.",
+  "description": "nib0's document schema, migrations and validation. No Angular, no browser APIs.",
   "type": "module",
   "sideEffects": false,
   "exports": {

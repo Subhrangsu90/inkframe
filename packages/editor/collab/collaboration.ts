@@ -1,5 +1,5 @@
-import { createExtension, historyButtons, type EditorExtension } from '@inkframe-ui/editor/core';
-import { getBody, type YDoc } from '@inkframe-ui/model/ydoc';
+import { createExtension, historyButtons, type EditorExtension } from '@nib0-ui/editor/core';
+import { getBody, type YDoc } from '@nib0-ui/model/ydoc';
 import { Plugin, type Command, type PluginView } from 'prosemirror-state';
 import { redo, redoCommand, undo, undoCommand, ySyncPlugin, yUndoPlugin } from 'y-prosemirror';
 import type { Transaction } from 'yjs';

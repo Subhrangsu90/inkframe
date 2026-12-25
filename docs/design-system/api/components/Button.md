@@ -3,7 +3,7 @@
 
 Starts an action, such as sharing or saving a setting.
 
-`Inkframe.Button` · Actions
+`nib0.Button` · Actions
 
 ## Use
 

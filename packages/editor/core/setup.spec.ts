@@ -4,8 +4,8 @@ import {
   createSetup,
   history,
   type EditorExtension,
-} from '@inkframe-ui/editor/core';
-import { schema as documentSchema } from '@inkframe-ui/model';
+} from '@nib0-ui/editor/core';
+import { schema as documentSchema } from '@nib0-ui/model';
 import { toggleMark } from 'prosemirror-commands';
 import { InputRule } from 'prosemirror-inputrules';
 import { EditorState, Plugin, PluginKey, type Command } from 'prosemirror-state';

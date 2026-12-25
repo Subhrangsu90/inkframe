@@ -12,35 +12,35 @@ import { FormError } from '../../../shared/ui/form-error';
 
 /** `/signin`. The inputs come from the address. */
 @Component({
-  selector: 'if-sign-in-page',
+  selector: 'app-sign-in-page',
   imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, GoogleButton, RouterLink],
   template: `
     @if (unverified()) {
-      <if-account-frame heading="Verify your email first">
+      <app-account-frame heading="Verify your email first">
         <p>
           We've sent a new link to <strong>{{ form.email().value() }}</strong>. Open it, then sign
           in.
         </p>
-        <button type="button" ifButton (click)="unverified.set(false)">Back to sign in</button>
-      </if-account-frame>
+        <button type="button" appButton (click)="unverified.set(false)">Back to sign in</button>
+      </app-account-frame>
     } @else {
-      <if-account-frame heading="Sign in">
+      <app-account-frame heading="Sign in">
         @if (notice(); as text) {
           <p class="rounded-surface bg-info-soft p-3" role="status">{{ text }}</p>
         }
-        <if-google-button [next]="next()" />
+        <app-google-button [next]="next()" />
         <form class="grid gap-4" [formRoot]="form">
-          <if-field label="Email" type="email" autocomplete="username" [formField]="form.email" />
-          <if-field
+          <app-field label="Email" type="email" autocomplete="username" [formField]="form.email" />
+          <app-field
             label="Password"
             type="password"
             autocomplete="current-password"
             [formField]="form.password"
           >
             <a class="link" routerLink="/reset">Forgot password?</a>
-          </if-field>
-          <if-form-error [form]="form" />
-          <button type="submit" ifButton look="main" [busy]="form().submitting()">
+          </app-field>
+          <app-form-error [form]="form" />
+          <button type="submit" appButton look="main" [busy]="form().submitting()">
             {{ form().submitting() ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
@@ -50,7 +50,7 @@ import { FormError } from '../../../shared/ui/form-error';
             Create an account
           </a>
         </p>
-      </if-account-frame>
+      </app-account-frame>
     }
   `,
 })

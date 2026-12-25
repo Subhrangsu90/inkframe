@@ -10,5 +10,5 @@ export default defineConfig({
   dts: false,
   // Workspace packages export TypeScript source, so they are bundled in.
   // Everything from npm stays external and is installed on the host.
-  deps: { alwaysBundle: [/^@inkframe(-ui)?\//] },
+  deps: { alwaysBundle: [/^@nib0(-ui)?\//] },
 });

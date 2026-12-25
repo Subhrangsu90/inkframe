@@ -1,4 +1,4 @@
-import type { Document, DocumentList } from '@inkframe/contracts';
+import type { Document, DocumentList } from '@nib0/contracts';
 import type { Request, Response } from 'express';
 import ApiError from '../../common/utils/api-error';
 import ApiResponse from '../../common/utils/api-response';

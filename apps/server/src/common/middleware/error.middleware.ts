@@ -1,4 +1,4 @@
-import type { ErrorBody } from '@inkframe/contracts';
+import type { ErrorBody } from '@nib0/contracts';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import ApiError from '../utils/api-error';
 import { log } from '../utils/logger';

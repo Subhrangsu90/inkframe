@@ -9,9 +9,9 @@ Every token of the system, a section per group: Surfaces — 7 tokens; Text — 
 
 ```css
 /* in a page’s CSS, in the light theme: the token’s name, with its value from the same row of the table below as the fallback, so the page draws whether or not it links tokens.css */
-color: var(--if-page, #ffffff);
+color: var(--nib-page, #ffffff);
 /* a page in another theme: link or inline tokens.css, put data-theme="dark" on the element that wraps the page, and take each fallback from the dark column; where tokens.css cannot be linked, the value alone, from that theme’s column */
-color: var(--if-page, #1e2028);
+color: var(--nib-page, #1e2028);
 /* on a slide, in a chart’s options, or anywhere else var() cannot go, and in an SVG attribute such as fill, which not every browser reads var() in: the value alone, from the column of the theme it is in */
 color: #ffffff;
 ```
@@ -20,13 +20,13 @@ color: #ffffff;
 
 | token | light | dark | usage |
 | --- | --- | --- | --- |
-| `--if-page` | #ffffff | #1e2028 | The document page, dialogs, menus, cards and fields. The brightest surface. |
-| `--if-paper-cream` | #fbf6e9 | #26231b | Cream page color. Prints and exports use the light value. Text on it is if-text, if-muted or if-accent-text. |
-| `--if-paper-sage` | #eef4ec | #1d261f | Sage page color. Prints and exports use the light value. Text on it is if-text, if-muted or if-accent-text. |
-| `--if-paper-sky` | #eaf2f9 | #1a242e | Sky page color. Prints and exports use the light value. Text on it is if-text, if-muted or if-accent-text. |
-| `--if-paper-lavender` | #f2eff9 | #242030 | Lavender page color. Prints and exports use the light value. Text on it is if-text, if-muted or if-accent-text. |
-| `--if-paper-rose` | #faeff1 | #2a1e22 | Rose page color. Prints and exports use the light value. Text on it is if-text, if-muted or if-accent-text. |
-| `--if-paper-gray` | #f1f2f4 | #25272d | Gray page color. Prints and exports use the light value. Text on it is if-text, if-muted or if-accent-text. |
+| `--nib-page` | #ffffff | #1e2028 | The document page, dialogs, menus, cards and fields. The brightest surface. |
+| `--nib-paper-cream` | #fbf6e9 | #26231b | Cream page color. Prints and exports use the light value. Text on it is nib-text, nib-muted or nib-accent-text. |
+| `--nib-paper-sage` | #eef4ec | #1d261f | Sage page color. Prints and exports use the light value. Text on it is nib-text, nib-muted or nib-accent-text. |
+| `--nib-paper-sky` | #eaf2f9 | #1a242e | Sky page color. Prints and exports use the light value. Text on it is nib-text, nib-muted or nib-accent-text. |
+| `--nib-paper-lavender` | #f2eff9 | #242030 | Lavender page color. Prints and exports use the light value. Text on it is nib-text, nib-muted or nib-accent-text. |
+| `--nib-paper-rose` | #faeff1 | #2a1e22 | Rose page color. Prints and exports use the light value. Text on it is nib-text, nib-muted or nib-accent-text. |
+| `--nib-paper-gray` | #f1f2f4 | #25272d | Gray page color. Prints and exports use the light value. Text on it is nib-text, nib-muted or nib-accent-text. |
 
 ## Color · Text
 
@@ -34,9 +34,9 @@ color: #ffffff;
 
 ```css
 /* in a page’s CSS, in the light theme: the token’s name, with its value from the same row of the table below as the fallback, so the page draws whether or not it links tokens.css */
-color: var(--if-text, #1c1d26);
+color: var(--nib-text, #1c1d26);
 /* a page in another theme: link or inline tokens.css, put data-theme="dark" on the element that wraps the page, and take each fallback from the dark column; where tokens.css cannot be linked, the value alone, from that theme’s column */
-color: var(--if-text, #ecedf2);
+color: var(--nib-text, #ecedf2);
 /* on a slide, in a chart’s options, or anywhere else var() cannot go, and in an SVG attribute such as fill, which not every browser reads var() in: the value alone, from the column of the theme it is in */
 color: #1c1d26;
 ```
@@ -45,7 +45,7 @@ color: #1c1d26;
 
 | token | light | dark | usage |
 | --- | --- | --- | --- |
-| `--if-text` | #1c1d26 | #ecedf2 | Main text and icons on desk, page, panel, hover and every highlight and soft color. |
+| `--nib-text` | #1c1d26 | #ecedf2 | Main text and icons on desk, page, panel, hover and every highlight and soft color. |
 
 ## Color · Fills and status backgrounds
 
@@ -53,9 +53,9 @@ color: #1c1d26;
 
 ```css
 /* in a page’s CSS, in the light theme: the token’s name, with its value from the same row of the table below as the fallback, so the page draws whether or not it links tokens.css */
-color: var(--if-accent-hover, #6f2149);
+color: var(--nib-accent-hover, #6f2149);
 /* a page in another theme: link or inline tokens.css, put data-theme="dark" on the element that wraps the page, and take each fallback from the dark column; where tokens.css cannot be linked, the value alone, from that theme’s column */
-color: var(--if-accent-hover, #93325f);
+color: var(--nib-accent-hover, #93325f);
 /* on a slide, in a chart’s options, or anywhere else var() cannot go, and in an SVG attribute such as fill, which not every browser reads var() in: the value alone, from the column of the theme it is in */
 color: #6f2149;
 ```
@@ -64,17 +64,17 @@ color: #6f2149;
 
 | token | light | dark | usage |
 | --- | --- | --- | --- |
-| `--if-on-accent` | #ffffff | #ffffff | Text and icons on if-accent and if-accent-hover. |
-| `--if-accent-text` | #8a2c5b | #f09abf | Links, active icons and the focus ring, on desk, page, panel and accent-soft. |
-| `--if-accent-soft` | #f6e6ee | #3a1f2e | Background of an active control or selected row. Text on it is if-accent-text or if-text. |
-| `--if-on-danger` | #ffffff | #14151b | Text and icons on an if-danger fill. |
-| `--if-on-person` | #ffffff | #14151b | Initials and names on any if-person color. |
+| `--nib-on-accent` | #ffffff | #ffffff | Text and icons on nib-accent and nib-accent-hover. |
+| `--nib-accent-text` | #8a2c5b | #f09abf | Links, active icons and the focus ring, on desk, page, panel and accent-soft. |
+| `--nib-accent-soft` | #f6e6ee | #3a1f2e | Background of an active control or selected row. Text on it is nib-accent-text or nib-text. |
+| `--nib-on-danger` | #ffffff | #14151b | Text and icons on an nib-danger fill. |
+| `--nib-on-person` | #ffffff | #14151b | Initials and names on any nib-person color. |
 
 **Interaction states** (same roles, suffixed):
 
 | token | light | dark |
 | --- | --- | --- |
-| `--if-accent-hover` | #6f2149 | #93325f |
+| `--nib-accent-hover` | #6f2149 | #93325f |
 
 ## Color · Palette ramps and brand
 
@@ -82,9 +82,9 @@ color: #6f2149;
 
 ```css
 /* in a page’s CSS, in the light theme: the token’s name, with its value from the same row of the table below as the fallback, so the page draws whether or not it links tokens.css */
-color: var(--if-desk, #ecedf1);
+color: var(--nib-desk, #ecedf1);
 /* a page in another theme: link or inline tokens.css, put data-theme="dark" on the element that wraps the page, and take each fallback from the dark column; where tokens.css cannot be linked, the value alone, from that theme’s column */
-color: var(--if-desk, #14151b);
+color: var(--nib-desk, #14151b);
 /* on a slide, in a chart’s options, or anywhere else var() cannot go, and in an SVG attribute such as fill, which not every browser reads var() in: the value alone, from the column of the theme it is in */
 color: #ecedf1;
 ```
@@ -93,35 +93,35 @@ color: #ecedf1;
 
 | token | light | dark | usage |
 | --- | --- | --- | --- |
-| `--if-desk` | #ecedf1 | #14151b | Area around the page, and the app background. Never use for menus or dialogs. |
-| `--if-panel` | #f7f7fa | #191a21 | Title bar, toolbar, sidebar, side panels and status bar. |
-| `--if-hover` | #e9eaf0 | #292b35 | Background of a neutral control under the pointer. Text on it stays if-text. |
-| `--if-line` | #d9dbe3 | #343744 | Dividers and card edges. Decorative only: never the only sign of a control. |
-| `--if-control` | #7c8092 | #747990 | Outlines of fields, checkboxes and secondary buttons. At least 3:1 on desk, page and panel. |
-| `--if-muted` | #5c5f70 | #a3a7b8 | Secondary text on desk, page, panel and hover. Not for anything a person must read to continue. |
-| `--if-accent` | #8a2c5b | #a63d70 | Mulberry. Fill of the one main button on a screen, and checked controls. Text on it is if-on-accent. |
-| `--if-selection` | #ebcfde | #5a2c44 | Selected text in a document. Text on it stays if-text. |
-| `--if-info` | #2b5fa8 | #8db8f5 | Information text and icons on page, panel and info-soft. |
-| `--if-info-soft` | #e6eef9 | #1b2a40 | Background of information callouts and banners. |
-| `--if-success` | #23704a | #6ccb98 | Success text and icons on page, panel and success-soft. Always with a check icon or a word. |
-| `--if-success-soft` | #e4f2ea | #1b3226 | Background of success callouts and banners. |
-| `--if-warning` | #855600 | #e8b45a | Warning text and icons on page, panel and warning-soft. Always with a triangle icon or a word. |
-| `--if-warning-soft` | #fbf0da | #36290f | Background of warning callouts and the offline banner. |
-| `--if-danger` | #b23510 | #ff8f70 | Error text, and the fill of a delete button. The button always names the action. |
-| `--if-danger-soft` | #fce9e3 | #3d1f17 | Background of error callouts and banners. |
-| `--if-comment-mark` | #fbe7a6 | #5a4a12 | Background of document text that has an open comment. Text on it stays if-text. |
-| `--if-highlight-yellow` | #fff0a3 | #574a0c | Yellow text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-orange` | #ffddb8 | #5e3a14 | Orange text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-red` | #ffd3cc | #5f2a22 | Red text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-pink` | #fad1e3 | #5a2642 | Pink text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-purple` | #e3d8f8 | #43315f | Purple text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-blue` | #cfe2fb | #1f3f66 | Blue text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-teal` | #c6ecea | #15484a | Teal text highlight chosen by the writer. Text on it stays if-text. |
-| `--if-highlight-green` | #d2efcf | #24492a | Green text highlight chosen by the writer. Text on it stays if-text. |
+| `--nib-desk` | #ecedf1 | #14151b | Area around the page, and the app background. Never use for menus or dialogs. |
+| `--nib-panel` | #f7f7fa | #191a21 | Title bar, toolbar, sidebar, side panels and status bar. |
+| `--nib-hover` | #e9eaf0 | #292b35 | Background of a neutral control under the pointer. Text on it stays nib-text. |
+| `--nib-line` | #d9dbe3 | #343744 | Dividers and card edges. Decorative only: never the only sign of a control. |
+| `--nib-control` | #7c8092 | #747990 | Outlines of fields, checkboxes and secondary buttons. At least 3:1 on desk, page and panel. |
+| `--nib-muted` | #5c5f70 | #a3a7b8 | Secondary text on desk, page, panel and hover. Not for anything a person must read to continue. |
+| `--nib-accent` | #8a2c5b | #a63d70 | Mulberry. Fill of the one main button on a screen, and checked controls. Text on it is nib-on-accent. |
+| `--nib-selection` | #ebcfde | #5a2c44 | Selected text in a document. Text on it stays nib-text. |
+| `--nib-info` | #2b5fa8 | #8db8f5 | Information text and icons on page, panel and info-soft. |
+| `--nib-info-soft` | #e6eef9 | #1b2a40 | Background of information callouts and banners. |
+| `--nib-success` | #23704a | #6ccb98 | Success text and icons on page, panel and success-soft. Always with a check icon or a word. |
+| `--nib-success-soft` | #e4f2ea | #1b3226 | Background of success callouts and banners. |
+| `--nib-warning` | #855600 | #e8b45a | Warning text and icons on page, panel and warning-soft. Always with a triangle icon or a word. |
+| `--nib-warning-soft` | #fbf0da | #36290f | Background of warning callouts and the offline banner. |
+| `--nib-danger` | #b23510 | #ff8f70 | Error text, and the fill of a delete button. The button always names the action. |
+| `--nib-danger-soft` | #fce9e3 | #3d1f17 | Background of error callouts and banners. |
+| `--nib-comment-mark` | #fbe7a6 | #5a4a12 | Background of document text that has an open comment. Text on it stays nib-text. |
+| `--nib-highlight-yellow` | #fff0a3 | #574a0c | Yellow text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-orange` | #ffddb8 | #5e3a14 | Orange text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-red` | #ffd3cc | #5f2a22 | Red text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-pink` | #fad1e3 | #5a2642 | Pink text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-purple` | #e3d8f8 | #43315f | Purple text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-blue` | #cfe2fb | #1f3f66 | Blue text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-teal` | #c6ecea | #15484a | Teal text highlight chosen by the writer. Text on it stays nib-text. |
+| `--nib-highlight-green` | #d2efcf | #24492a | Green text highlight chosen by the writer. Text on it stays nib-text. |
 
 | ramp | step and value (light) | step and value (dark) |
 | --- | --- | --- |
-| `--if-person-*` | 1 #1f5fbf, 2 #1e7a46, 3 #b04a00, 4 #6b3fa0, 5 #0b7285, 6 #9c2f2f, 7 #6b6200, 8 #44546a | 1 #7fb0ff, 2 #6fd39a, 3 #ffa866, 4 #c3a0f5, 5 #5cc8dc, 6 #ff9a9a, 7 #d6cb5a, 8 #b5c2d6 |
+| `--nib-person-*` | 1 #1f5fbf, 2 #1e7a46, 3 #b04a00, 4 #6b3fa0, 5 #0b7285, 6 #9c2f2f, 7 #6b6200, 8 #44546a | 1 #7fb0ff, 2 #6fd39a, 3 #ffa866, 4 #c3a0f5, 5 #5cc8dc, 6 #ff9a9a, 7 #d6cb5a, 8 #b5c2d6 |
 
 ## Type
 
@@ -150,7 +150,7 @@ font-family: var(--font-sans);   /* the family alone */
 | `ui-small` | `.ui-small`, `--text-ui-small` | 13px / 18px | 400 | `sans` | Menus, comments and table rows. |
 | `ui-caption` | `.ui-caption`, `--text-ui-caption` | 12px / 16px | 400 | `sans` | Status bar, tooltips and timestamps. |
 | `doc-title` | `.doc-title`, `--text-doc-title` | 34.667px / 42px, letter-spacing -0.01em | 600 | `sans` | Title style, 26 pt. |
-| `doc-subtitle` | `.doc-subtitle`, `--text-doc-subtitle` | 18.667px / 28px | 400 | `sans` | Subtitle style, 14 pt, in if-muted. |
+| `doc-subtitle` | `.doc-subtitle`, `--text-doc-subtitle` | 18.667px / 28px | 400 | `sans` | Subtitle style, 14 pt, in nib-muted. |
 | `doc-h1` | `.doc-h1`, `--text-doc-h1` | 26.667px / 34px | 600 | `sans` | Heading 1, 20 pt. |
 | `doc-h2` | `.doc-h2`, `--text-doc-h2` | 21.333px / 30px | 600 | `sans` | Heading 2, 16 pt. |
 | `doc-h3` | `.doc-h3`, `--text-doc-h3` | 17.333px / 26px | 600 | `sans` | Heading 3, 13 pt. |
@@ -192,55 +192,55 @@ Every face: `fonts/IBMPlex-sans-400-normal.woff2` (IBM Plex Sans, 400), `fonts/I
 /* any surface: a token’s value from the table below */
 padding: 4px;
 /* a page that links or inlines tokens.css: prefer the token’s name, so that a change to tokens.css reaches the page */
-padding: var(--if-space-1);
+padding: var(--nib-space-1);
 ```
 
 ### Tokens (8)
 
 | token | value | usage |
 | --- | --- | --- |
-| `--if-space-1` | 4px | Gap between an icon and its label; gap between toolbar buttons. |
-| `--if-space-2` | 8px | Padding inside buttons and menu rows. |
-| `--if-space-3` | 12px | Padding in fields, cards and comments. |
-| `--if-space-4` | 16px | Panel padding; gap between form fields. |
-| `--if-space-6` | 24px | Dialog padding; gap between pages on the desk. |
-| `--if-space-8` | 32px | Space between sections. |
-| `--if-space-12` | 48px | Page padding on wide screens. |
-| `--if-space-16` | 64px | Landing page sections. |
+| `--nib-space-1` | 4px | Gap between an icon and its label; gap between toolbar buttons. |
+| `--nib-space-2` | 8px | Padding inside buttons and menu rows. |
+| `--nib-space-3` | 12px | Padding in fields, cards and comments. |
+| `--nib-space-4` | 16px | Panel padding; gap between form fields. |
+| `--nib-space-6` | 24px | Dialog padding; gap between pages on the desk. |
+| `--nib-space-8` | 32px | Space between sections. |
+| `--nib-space-12` | 48px | Page padding on wide screens. |
+| `--nib-space-16` | 64px | Landing page sections. |
 
 ## Radius
 
 ### Use
 
 ```css
-/* any surface: a token’s value from the table below (--if-radius-page: 0px) */
-/* a page that links or inlines tokens.css: prefer var(--if-radius-page), so that a change to tokens.css reaches the page */
+/* any surface: a token’s value from the table below (--nib-radius-page: 0px) */
+/* a page that links or inlines tokens.css: prefer var(--nib-radius-page), so that a change to tokens.css reaches the page */
 ```
 
 ### Tokens (4)
 
 | token | value | usage |
 | --- | --- | --- |
-| `--if-radius-page` | 0px | The document page. Paper has square corners. |
-| `--if-radius-control` | 4px | Buttons, fields, tags and menu rows. |
-| `--if-radius-surface` | 8px | Menus, dialogs, cards, banners and toasts. |
-| `--if-radius-full` | 999px | Avatars, switches and count badges only. |
+| `--nib-radius-page` | 0px | The document page. Paper has square corners. |
+| `--nib-radius-control` | 4px | Buttons, fields, tags and menu rows. |
+| `--nib-radius-surface` | 8px | Menus, dialogs, cards, banners and toasts. |
+| `--nib-radius-full` | 999px | Avatars, switches and count badges only. |
 
 ## Shadow
 
 ### Use
 
 ```css
-/* any surface: a token’s value from the table below (--if-shadow-page: 0 1px 2px #1c1d261f, 0 6px 20px #1c1d2614 in the light theme; the table gives its value in the others) */
-/* a page that links or inlines tokens.css: prefer var(--if-shadow-page), so that a change to tokens.css, or a change of theme, reaches the page */
+/* any surface: a token’s value from the table below (--nib-shadow-page: 0 1px 2px #1c1d261f, 0 6px 20px #1c1d2614 in the light theme; the table gives its value in the others) */
+/* a page that links or inlines tokens.css: prefer var(--nib-shadow-page), so that a change to tokens.css, or a change of theme, reaches the page */
 ```
 
 ### Tokens (2)
 
 | token | value | usage |
 | --- | --- | --- |
-| `--if-shadow-page` | 0 1px 2px #1c1d261f, 0 6px 20px #1c1d2614 · dark: 0 1px 2px #00000080, 0 6px 20px #0000004d | Under the document page only. |
-| `--if-shadow-menu` | 0 2px 6px #1c1d261f, 0 12px 32px #1c1d2629 · dark: 0 2px 6px #00000080, 0 12px 32px #00000099 | Menus, dialogs, toasts and the floating toolbar. |
+| `--nib-shadow-page` | 0 1px 2px #1c1d261f, 0 6px 20px #1c1d2614 · dark: 0 1px 2px #00000080, 0 6px 20px #0000004d | Under the document page only. |
+| `--nib-shadow-menu` | 0 2px 6px #1c1d261f, 0 12px 32px #1c1d2629 · dark: 0 2px 6px #00000080, 0 12px 32px #00000099 | Menus, dialogs, toasts and the floating toolbar. |
 
 ## Size
 
@@ -249,22 +249,22 @@ Fixed heights and widths in the editor.
 ### Use
 
 ```css
-/* any surface: a token’s value from the table below (--if-size-control: 32px) */
-/* a page that links or inlines tokens.css: prefer var(--if-size-control), so that a change to tokens.css reaches the page */
+/* any surface: a token’s value from the table below (--nib-size-control: 32px) */
+/* a page that links or inlines tokens.css: prefer var(--nib-size-control), so that a change to tokens.css reaches the page */
 ```
 
 ### Tokens (8)
 
 | token | value | usage |
 | --- | --- | --- |
-| `--if-size-control` | 32px | Height of buttons and fields with a mouse. |
-| `--if-size-touch` | 44px | Smallest height and width of any control on touch screens. |
-| `--if-size-titlebar` | 52px | Title bar; 48px on phones. |
-| `--if-size-toolbar` | 48px | Toolbar. |
-| `--if-size-ruler` | 24px | Ruler. |
-| `--if-size-statusbar` | 28px | Status bar. |
-| `--if-size-outline` | 240px | Outline and sidebar width. |
-| `--if-size-panel` | 320px | Side panel width. |
+| `--nib-size-control` | 32px | Height of buttons and fields with a mouse. |
+| `--nib-size-touch` | 44px | Smallest height and width of any control on touch screens. |
+| `--nib-size-titlebar` | 52px | Title bar; 48px on phones. |
+| `--nib-size-toolbar` | 48px | Toolbar. |
+| `--nib-size-ruler` | 24px | Ruler. |
+| `--nib-size-statusbar` | 28px | Status bar. |
+| `--nib-size-outline` | 240px | Outline and sidebar width. |
+| `--nib-size-panel` | 320px | Side panel width. |
 
 ## Layer
 
@@ -273,15 +273,15 @@ Stacking order (z-index).
 ### Use
 
 ```css
-/* any surface: a token’s value from the table below (--if-layer-bar: 10) */
-/* a page that links or inlines tokens.css: prefer var(--if-layer-bar), so that a change to tokens.css reaches the page */
+/* any surface: a token’s value from the table below (--nib-layer-bar: 10) */
+/* a page that links or inlines tokens.css: prefer var(--nib-layer-bar), so that a change to tokens.css reaches the page */
 ```
 
 ### Tokens (4)
 
 | token | value | usage |
 | --- | --- | --- |
-| `--if-layer-bar` | 10 | Title bar and toolbar. |
-| `--if-layer-menu` | 20 | Menus, slash menu, floating toolbar. |
-| `--if-layer-dialog` | 30 | Dialogs and their dimmed background. |
-| `--if-layer-toast` | 40 | Toasts and tooltips. |
+| `--nib-layer-bar` | 10 | Title bar and toolbar. |
+| `--nib-layer-menu` | 20 | Menus, slash menu, floating toolbar. |
+| `--nib-layer-dialog` | 30 | Dialogs and their dimmed background. |
+| `--nib-layer-toast` | 40 | Toasts and tooltips. |

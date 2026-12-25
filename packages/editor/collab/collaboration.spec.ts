@@ -10,9 +10,9 @@ import {
   toggleStrike,
   toggleUnderline,
   type EditorExtension,
-} from '@inkframe-ui/editor/core';
-import { schema, validateDocument } from '@inkframe-ui/model';
-import { createYDoc, getBody, type YDoc } from '@inkframe-ui/model/ydoc';
+} from '@nib0-ui/editor/core';
+import { schema, validateDocument } from '@nib0-ui/model';
+import { createYDoc, getBody, type YDoc } from '@nib0-ui/model/ydoc';
 import { toggleMark } from 'prosemirror-commands';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';

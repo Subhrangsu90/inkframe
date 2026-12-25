@@ -46,7 +46,7 @@ export class Toasts {
 }
 
 @Component({
-  selector: 'if-toasts',
+  selector: 'app-toasts',
   template: `
     @for (toast of toasts.shown(); track toast.id) {
       <div
@@ -72,7 +72,7 @@ export class Toasts {
   host: {
     role: 'status',
     class:
-      'pointer-events-none fixed inset-x-4 bottom-4 z-(--if-layer-toast) grid justify-items-center gap-2 *:pointer-events-auto',
+      'pointer-events-none fixed inset-x-4 bottom-4 z-(--nib-layer-toast) grid justify-items-center gap-2 *:pointer-events-auto',
   },
 })
 export class ToastList {

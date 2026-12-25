@@ -5,7 +5,7 @@ import {
   createSetup,
   DEFAULT_EXTENSIONS,
   EditorService,
-} from '@inkframe-ui/editor/core';
+} from '@nib0-ui/editor/core';
 import { EditorState, TextSelection, type Command } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { Toolbar } from './toolbar';

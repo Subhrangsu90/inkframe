@@ -1,4 +1,4 @@
-import { ErrorBody } from '@inkframe/contracts';
+import { ErrorBody } from '@nib0/contracts';
 import express from 'express';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';

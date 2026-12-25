@@ -2,7 +2,7 @@ import type { Response } from 'express';
 
 /**
  * Successful responses. The body is the data itself, typed with a schema from
- * `@inkframe/contracts`: `ApiResponse.ok<HealthResponse>(res, { ... })`.
+ * `@nib0/contracts`: `ApiResponse.ok<HealthResponse>(res, { ... })`.
  */
 class ApiResponse {
   static ok<T>(res: Response, data: T) {

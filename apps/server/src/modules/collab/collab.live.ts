@@ -5,7 +5,7 @@ import {
   type Document,
   type WebSocketLike,
 } from '@hocuspocus/server';
-import { CollabClientMessage, type CollabServerMessage } from '@inkframe/contracts';
+import { CollabClientMessage, type CollabServerMessage } from '@nib0/contracts';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { setTimeout } from 'node:timers/promises';

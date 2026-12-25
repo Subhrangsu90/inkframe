@@ -3,7 +3,7 @@
 
 A message that stays above the page until the situation changes.
 
-`Inkframe.Banner` · Messages
+`nib0.Banner` · Messages
 
 ## Use
 

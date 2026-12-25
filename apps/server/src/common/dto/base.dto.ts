@@ -2,7 +2,7 @@ import { z } from 'zod';
 import ApiError from '../utils/api-error';
 
 /**
- * One request's data. A DTO sets `schema` to a schema from `@inkframe/contracts`:
+ * One request's data. A DTO sets `schema` to a schema from `@nib0/contracts`:
  * `class CreateDocumentDto extends BaseDto { static override schema = CreateDocumentBody; }`
  */
 class BaseDto {

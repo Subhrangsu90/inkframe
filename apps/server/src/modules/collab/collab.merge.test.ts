@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
 import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';

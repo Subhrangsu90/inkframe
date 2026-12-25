@@ -1,4 +1,4 @@
-import { ErrorBody } from '@inkframe/contracts';
+import { ErrorBody } from '@nib0/contracts';
 
 /** An answer from the server that isn't a success. */
 export class ApiError extends Error {

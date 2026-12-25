@@ -3,7 +3,7 @@
 
 The navigation of the document library.
 
-`Inkframe.Sidebar` · Navigation
+`nib0.Sidebar` · Navigation
 
 ## Use
 

@@ -3,7 +3,7 @@
 
 The quiet 28px bar under the page: word count on the left, page, paper and zoom on the right.
 
-`Inkframe.StatusBar` · Editor bars
+`nib0.StatusBar` · Editor bars
 
 ## Use
 

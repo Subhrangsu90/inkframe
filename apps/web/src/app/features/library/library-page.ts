@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import type { Document } from '@inkframe/contracts';
+import type { Document } from '@nib0/contracts';
 import { ApiError } from '../../core/api';
 import { nameOf } from '../../core/documents/document-name';
 import { LibraryStore, type Place } from '../../core/documents/library-store';
@@ -31,7 +31,7 @@ const view = signal<View>('grid');
 
 /** `/docs` and `/docs/trash` */
 @Component({
-  selector: 'if-library-page',
+  selector: 'app-library-page',
   imports: [
     Banner,
     Button,
@@ -47,7 +47,7 @@ const view = signal<View>('grid');
   ],
   template: `
     <header
-      class="flex h-(--if-size-titlebar) items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:px-1"
+      class="flex h-(--nib-size-titlebar) items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:px-1"
     >
       <button
         type="button"
@@ -56,9 +56,9 @@ const view = signal<View>('grid');
         title="Open menu"
         (click)="openDrawer(places)"
       >
-        <if-icon name="menu" />
+        <app-icon name="menu" />
       </button>
-      <span class="ui-title">Inkframe</span>
+      <span class="ui-title">nib0</span>
       <button
         type="button"
         class="ml-auto flex size-8 cursor-pointer items-center justify-center rounded-full max-md:size-11 pointer-coarse:size-11"
@@ -66,7 +66,7 @@ const view = signal<View>('grid');
         [cdkMenuTriggerFor]="account"
       >
         <span
-          class="ui-caption flex size-7 items-center justify-center rounded-full bg-(--if-person-1) font-semibold text-(--if-on-person)"
+          class="ui-caption flex size-7 items-center justify-center rounded-full bg-(--nib-person-1) font-semibold text-(--nib-on-person)"
           >{{ initials() }}</span
         >
       </button>
@@ -74,29 +74,29 @@ const view = signal<View>('grid');
 
     <div class="flex min-h-0 flex-1">
       <aside
-        class="w-(--if-size-outline) shrink-0 border-r border-line bg-panel px-3 py-4 max-md:hidden"
+        class="w-(--nib-size-outline) shrink-0 border-r border-line bg-panel px-3 py-4 max-md:hidden"
       >
         <button
           type="button"
-          ifButton
+          appButton
           look="main"
           class="mb-3 w-full"
           [busy]="creating()"
           (click)="create()"
         >
-          <if-icon name="plus" />New document
+          <app-icon name="plus" />New document
         </button>
         <ng-container [ngTemplateOutlet]="places" />
       </aside>
 
       <main class="min-w-0 flex-1 overflow-y-auto pb-24 md:px-8 md:py-6">
         @if (message() || store.unreachable()) {
-          <if-banner class="mb-4" role="alert">
+          <app-banner class="mb-4" role="alert">
             {{ message() || unreachable }}
             @if (!message()) {
-              <button type="button" ifButton (click)="refresh()">Try again</button>
+              <button type="button" appButton (click)="refresh()">Try again</button>
             }
-          </if-banner>
+          </app-banner>
         }
 
         <div class="flex items-center justify-between max-md:p-3 md:mb-3">
@@ -115,7 +115,7 @@ const view = signal<View>('grid');
                 [attr.aria-pressed]="view() === option.view"
                 (click)="view.set(option.view)"
               >
-                <if-icon [name]="option.view" />
+                <app-icon [name]="option.view" />
               </button>
             }
           </div>
@@ -126,7 +126,7 @@ const view = signal<View>('grid');
           <ul role="list" [class]="view() === 'grid' ? grid : ''">
             @for (document of list.items; track document.id) {
               <li
-                ifDocumentItem
+                appDocumentItem
                 [document]="document"
                 [view]="view()"
                 [canOpen]="!store.unreachable()"
@@ -136,14 +136,14 @@ const view = signal<View>('grid');
               ></li>
             } @empty {
               <li class="col-span-full grid justify-items-center gap-2 p-8 text-center">
-                <if-icon class="text-muted" [name]="place() === 'trash' ? 'trash' : 'document'" />
+                <app-icon class="text-muted" [name]="place() === 'trash' ? 'trash' : 'document'" />
                 @if (place() === 'trash') {
                   <p class="ui-strong">The trash is empty</p>
                   <p class="text-muted">Documents you move to the trash appear here.</p>
                 } @else {
                   <p class="ui-strong">No documents yet</p>
                   <p class="text-muted">Documents you create appear here.</p>
-                  <button type="button" ifButton [busy]="creating()" (click)="create()">
+                  <button type="button" appButton [busy]="creating()" (click)="create()">
                     Create a document
                   </button>
                 }
@@ -152,7 +152,7 @@ const view = signal<View>('grid');
           </ul>
           @if (list.nextCursor) {
             <p class="mt-4 text-center">
-              <button type="button" ifButton [busy]="loadingMore()" (click)="loadMore()">
+              <button type="button" appButton [busy]="loadingMore()" (click)="loadMore()">
                 Show more
               </button>
             </p>
@@ -173,15 +173,15 @@ const view = signal<View>('grid');
 
     <button
       type="button"
-      ifButton
+      appButton
       look="main"
-      class="fixed right-4 bottom-4 z-(--if-layer-bar) shadow-menu md:hidden"
+      class="fixed right-4 bottom-4 z-(--nib-layer-bar) shadow-menu md:hidden"
       [busy]="creating()"
       (click)="create()"
     >
-      <if-icon name="plus" />New
+      <app-icon name="plus" />New
     </button>
-    <if-toasts class="max-md:bottom-20" />
+    <app-toasts class="max-md:bottom-20" />
 
     <ng-template #places>
       <nav aria-label="Documents" class="grid gap-0.5">
@@ -193,7 +193,7 @@ const view = signal<View>('grid');
           ariaCurrentWhenActive="page"
           (click)="closeDrawer()"
         >
-          <if-icon name="document" />All documents
+          <app-icon name="document" />All documents
         </a>
         <a
           class="nav-item"
@@ -202,7 +202,7 @@ const view = signal<View>('grid');
           ariaCurrentWhenActive="page"
           (click)="closeDrawer()"
         >
-          <if-icon name="trash" />Trash
+          <app-icon name="trash" />Trash
         </a>
       </nav>
     </ng-template>

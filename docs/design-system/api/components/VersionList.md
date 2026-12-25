@@ -3,7 +3,7 @@
 
 The list of saved versions in the side panel.
 
-`Inkframe.VersionList` · Collaboration
+`nib0.VersionList` · Collaboration
 
 ## Use
 

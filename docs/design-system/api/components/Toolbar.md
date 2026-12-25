@@ -3,7 +3,7 @@
 
 The formatting bar under the title bar, 48px high.
 
-`Inkframe.Toolbar` · Editor bars
+`nib0.Toolbar` · Editor bars
 
 ## Use
 

@@ -8,7 +8,7 @@ const required = {
   VALKEY_URL: 'redis://localhost:6379',
   AUTH_SECRET: 'a-secret-that-is-long-enough-to-pass',
   SMTP_URL: 'smtp://localhost:1025',
-  MAIL_FROM: 'Inkframe <hello@inkframe.test>',
+  MAIL_FROM: 'nib0 <hello@nib0.test>',
 };
 
 describe('loadConfig', () => {
@@ -51,14 +51,14 @@ describe('loadConfig', () => {
     const production = {
       ...required,
       NODE_ENV: 'production',
-      APP_ORIGIN: 'https://inkframe.test',
+      APP_ORIGIN: 'https://nib0.test',
       ORIGIN_SECRET: 'o'.repeat(32),
     };
     expect(loadConfig(production).NODE_ENV).toBe('production');
     const devSecret = /^AUTH_SECRET=(.*)$/m.exec(readFileSync('.env.example', 'utf8'))?.[1];
     expect(loadConfig({ ...required, AUTH_SECRET: devSecret }).AUTH_SECRET).toBe(devSecret);
     expect(() => loadConfig({ ...production, AUTH_SECRET: devSecret })).toThrow(/AUTH_SECRET/);
-    expect(() => loadConfig({ ...production, APP_ORIGIN: 'http://inkframe.test' })).toThrow(
+    expect(() => loadConfig({ ...production, APP_ORIGIN: 'http://nib0.test' })).toThrow(
       /APP_ORIGIN/,
     );
     expect(() => loadConfig({ ...production, ORIGIN_SECRET: undefined })).toThrow(/ORIGIN_SECRET/);

@@ -3,7 +3,7 @@
 
 Documents as rows, for people with many of them.
 
-`Inkframe.DocumentList` · Library
+`nib0.DocumentList` · Library
 
 ## Use
 

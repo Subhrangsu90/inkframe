@@ -18,12 +18,12 @@ import { FormError } from '../../../shared/ui/form-error';
 
 /** `/signup` */
 @Component({
-  selector: 'if-sign-up-page',
+  selector: 'app-sign-up-page',
   imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, GoogleButton, RouterLink],
   template: `
     @if (sent()) {
       <!-- The same for an address that has an account: its owner gets another email. -->
-      <if-account-frame heading="Check your email">
+      <app-account-frame heading="Check your email">
         <p>
           We've sent an email to <strong>{{ form.email().value() }}</strong>. Open the link in it to
           continue.
@@ -32,22 +32,22 @@ import { FormError } from '../../../shared/ui/form-error';
           Nothing there? Look in your spam folder. Signing in also sends you a new link.
         </p>
         <p><a class="link" routerLink="/signin" [queryParams]="{ next: next() }">Sign in</a></p>
-      </if-account-frame>
+      </app-account-frame>
     } @else {
-      <if-account-frame heading="Create an account">
-        <if-google-button [next]="next()" />
+      <app-account-frame heading="Create an account">
+        <app-google-button [next]="next()" />
         <form class="grid gap-4" [formRoot]="form">
-          <if-field label="Name" autocomplete="name" [formField]="form.name" />
-          <if-field label="Email" type="email" autocomplete="username" [formField]="form.email" />
-          <if-field
+          <app-field label="Name" autocomplete="name" [formField]="form.name" />
+          <app-field label="Email" type="email" autocomplete="username" [formField]="form.email" />
+          <app-field
             label="Password"
             type="password"
             autocomplete="new-password"
             [help]="passwordHelp"
             [formField]="form.password"
           />
-          <if-form-error [form]="form" />
-          <button type="submit" ifButton look="main" [busy]="form().submitting()">
+          <app-form-error [form]="form" />
+          <button type="submit" appButton look="main" [busy]="form().submitting()">
             {{ form().submitting() ? 'Creating your account…' : 'Create account' }}
           </button>
         </form>
@@ -55,7 +55,7 @@ import { FormError } from '../../../shared/ui/form-error';
           Have an account?
           <a class="link" routerLink="/signin" [queryParams]="{ next: next() }">Sign in</a>
         </p>
-      </if-account-frame>
+      </app-account-frame>
     }
   `,
 })

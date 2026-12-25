@@ -12,10 +12,10 @@ import {
   type OnInit,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Editor } from '@inkframe-ui/editor';
-import { collaboration } from '@inkframe-ui/editor/collab';
-import { DEFAULT_EXTENSIONS, type EditorExtension } from '@inkframe-ui/editor/core';
-import { FloatingMenu, Toolbar } from '@inkframe-ui/editor/toolbar';
+import { Editor } from '@nib0-ui/editor';
+import { collaboration } from '@nib0-ui/editor/collab';
+import { DEFAULT_EXTENSIONS, type EditorExtension } from '@nib0-ui/editor/core';
+import { FloatingMenu, Toolbar } from '@nib0-ui/editor/toolbar';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
 import { Banner } from '../../shared/ui/banner';
@@ -28,13 +28,13 @@ const problems: Record<DocumentProblem, string> = {
   signed_out: 'You are signed out. Sign in again in another tab, and keep this one open.',
   no_access: "You don't have access to this document.",
   not_found: "This document doesn't exist.",
-  outdated: 'Inkframe has been updated. Reload to keep editing.',
+  outdated: 'nib0 has been updated. Reload to keep editing.',
   too_large: 'This document is too large. Your latest changes are not saved.',
 };
 
 /** One document in the editor: the title bar, and the page on the desk. */
 @Component({
-  selector: 'if-live-editor',
+  selector: 'app-live-editor',
   imports: [
     Banner,
     Button,
@@ -48,7 +48,7 @@ const problems: Record<DocumentProblem, string> = {
   ],
   template: `
     <header
-      class="flex h-(--if-size-titlebar) shrink-0 items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:gap-1 max-md:px-1"
+      class="flex h-(--nib-size-titlebar) shrink-0 items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:gap-1 max-md:px-1"
     >
       <a
         class="icon-button"
@@ -56,41 +56,41 @@ const problems: Record<DocumentProblem, string> = {
         aria-label="Back to documents"
         title="Back to documents"
       >
-        <if-icon name="back" />
+        <app-icon name="back" />
       </a>
-      <if-document-title
+      <app-document-title
         [documentId]="documentId()"
         [canRename]="doc.opened() && !doc.readOnly()"
         [connected]="doc.opened() && doc.status() !== 'offline'"
         (problem)="renameProblem.set($event)"
       />
       @if (doc.opened()) {
-        <if-save-status class="max-md:pr-2" [status]="shownStatus()" />
+        <app-save-status class="max-md:pr-2" [status]="shownStatus()" />
       }
     </header>
 
     @if (showToolbar()) {
-      <ink-toolbar [service]="editor()?.service" />
+      <nib-toolbar [service]="editor()?.service" />
     }
 
     @if (banner(); as banner) {
-      <if-banner
+      <app-banner
         class="shrink-0 md:mx-3 md:mt-3"
         [look]="banner.look"
         [attr.role]="doc.problem() || renameProblem() ? 'alert' : null"
       >
         {{ banner.text }}
         @if (doc.problem() === 'outdated') {
-          <button type="button" ifButton (click)="reload()">Reload</button>
+          <button type="button" appButton (click)="reload()">Reload</button>
         } @else if (doc.problem() === 'signed_out') {
           <a class="link" href="/signin" target="_blank">Sign in</a>
         }
-      </if-banner>
+      </app-banner>
     }
 
     <main class="min-h-0 flex-1 overflow-y-auto max-md:bg-page md:p-6">
       @if (doc.opened() && !cannotShow()) {
-        <ink-editor
+        <nib-editor
           class="doc-normal"
           [class]="sheet"
           [extensions]="extensions"
@@ -107,7 +107,7 @@ const problems: Record<DocumentProblem, string> = {
         </div>
       }
     </main>
-    <ink-floating-menu [service]="editor()?.service" />
+    <nib-floating-menu [service]="editor()?.service" />
     <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
   host: {
@@ -153,7 +153,7 @@ export class LiveEditor implements OnInit, OnDestroy {
     const look = status === 'not_saved' || problem === 'too_large' ? 'danger' : 'warning';
     if (problem === 'outdated' && this.doc.hasUnsaved()) {
       const text =
-        "Inkframe has been updated, and your latest changes aren't saved. Copy them before you reload.";
+        "nib0 has been updated, and your latest changes aren't saved. Copy them before you reload.";
       return { look, text };
     }
     if (problem) return { look, text: problems[problem] };
@@ -165,7 +165,7 @@ export class LiveEditor implements OnInit, OnDestroy {
     }
     if (status === 'not_saved') {
       const text =
-        "Your latest changes aren't saved yet. Keep this tab open while Inkframe tries again.";
+        "Your latest changes aren't saved yet. Keep this tab open while nib0 tries again.";
       return { look, text };
     }
     return this.renameProblem() ? { look, text: this.renameProblem() } : null;

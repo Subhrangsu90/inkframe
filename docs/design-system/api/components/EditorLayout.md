@@ -3,7 +3,7 @@
 
 The full editor on a desktop screen, built from the other components.
 
-`Inkframe.EditorLayout` · Screens
+`nib0.EditorLayout` · Screens
 
 ## Use
 

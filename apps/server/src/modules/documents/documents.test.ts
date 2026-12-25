@@ -1,5 +1,5 @@
-import { Document, DocumentList, ErrorBody } from '@inkframe/contracts';
-import { SCHEMA_VERSION } from '@inkframe-ui/model';
+import { Document, DocumentList, ErrorBody } from '@nib0/contracts';
+import { SCHEMA_VERSION } from '@nib0-ui/model';
 import { eq, inArray, sql } from 'drizzle-orm';
 import express, { type RequestHandler } from 'express';
 import { randomUUID } from 'node:crypto';

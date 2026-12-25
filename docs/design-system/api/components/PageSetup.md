@@ -3,7 +3,7 @@
 
 The Page setup dialog, with its three tabs.
 
-`Inkframe.PageSetup` · Screens
+`nib0.PageSetup` · Screens
 
 ## Use
 

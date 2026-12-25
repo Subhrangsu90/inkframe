@@ -4,7 +4,7 @@ import { canLeaveEditor, EditorPage } from './pages/editor-page';
 export const editorRoutes: Routes = [
   {
     path: '',
-    title: 'Document - Inkframe',
+    title: 'Document - nib0',
     component: EditorPage,
     canDeactivate: [canLeaveEditor],
   },

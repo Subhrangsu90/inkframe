@@ -1,4 +1,4 @@
-import { PASSWORD_MIN_LENGTH } from '@inkframe/contracts';
+import { PASSWORD_MIN_LENGTH } from '@nib0/contracts';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned';
@@ -17,7 +17,7 @@ interface AuthOptions {
   sendMail: SendMail;
 }
 
-/** Google's tokens open the person's Google data. Inkframe needs none, so it keeps none. */
+/** Google's tokens open the person's Google data. nib0 needs none, so it keeps none. */
 const withoutTokens = async <Account extends object>(account: Account) => ({
   data: {
     ...account,
@@ -53,7 +53,7 @@ const createAuth = ({ config, db, sendMail }: AuthOptions) => {
     };
 
   return betterAuth({
-    appName: 'Inkframe',
+    appName: 'nib0',
     // The browser reaches the server through the app's own domain, so this is
     // also the only trusted origin, and cookies are `Secure` when it is https.
     baseURL: config.APP_ORIGIN,

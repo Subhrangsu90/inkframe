@@ -3,7 +3,7 @@
 
 The top bar of the editor: back, title, save status, people, Comment, Share and More.
 
-`Inkframe.TitleBar` · Editor bars
+`nib0.TitleBar` · Editor bars
 
 ## Use
 

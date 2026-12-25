@@ -3,7 +3,7 @@
 
 The page and the text styles inside it.
 
-`Inkframe.PageContent` · Document
+`nib0.PageContent` · Document
 
 ## Use
 

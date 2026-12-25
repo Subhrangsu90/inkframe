@@ -1,10 +1,10 @@
-# @inkframe-ui/editor
+# @nib0-ui/editor
 
-Inkframe's document editor as an Angular library. Not published yet.
+nib0's document editor as an Angular library. Not published yet.
 
 ```ts
-import { Editor } from '@inkframe-ui/editor';
-import { createExtension, DEFAULT_EXTENSIONS } from '@inkframe-ui/editor/core';
+import { Editor } from '@nib0-ui/editor';
+import { createExtension, DEFAULT_EXTENSIONS } from '@nib0-ui/editor/core';
 import type { Command } from 'prosemirror-state';
 
 const insertDate: Command = (state, dispatch) => {
@@ -17,7 +17,7 @@ const date = createExtension({ name: 'date', shortcuts: { 'Mod-Shift-d': insertD
   imports: [Editor],
   template: `
     <button (click)="editor.service.run(insertDate)">Date</button>
-    <ink-editor #editor label="Letter" [extensions]="extensions" />
+    <nib-editor #editor label="Letter" [extensions]="extensions" />
   `,
 })
 export class Letter {
@@ -26,12 +26,12 @@ export class Letter {
 }
 ```
 
-| Entry point                    | Holds                                                                  |
-| ------------------------------ | ---------------------------------------------------------------------- |
-| `@inkframe-ui/editor`          | `<ink-editor>`                                                         |
-| `@inkframe-ui/editor/core`     | Extensions and `EditorService`                                         |
-| `@inkframe-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                           |
-| `@inkframe-ui/editor/toolbar`  | `<ink-toolbar [service]="editor.service" />` and `<ink-floating-menu>` |
-| `@inkframe-ui/editor/styles/*` | Design tokens, fonts and text styles                                   |
+| Entry point                | Holds                                                                  |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `@nib0-ui/editor`          | `<nib-editor>`                                                         |
+| `@nib0-ui/editor/core`     | Extensions and `EditorService`                                         |
+| `@nib0-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                           |
+| `@nib0-ui/editor/toolbar`  | `<nib-toolbar [service]="editor.service" />` and `<nib-floating-menu>` |
+| `@nib0-ui/editor/styles/*` | Design tokens, fonts and text styles                                   |
 
 How extensions work, and why: [decision 0010](../../docs/decisions/0010-editor-extensions.md).

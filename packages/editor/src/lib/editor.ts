@@ -17,22 +17,22 @@ import {
   EditorService,
   type EditorExtension,
   type EditorSetup,
-} from '@inkframe-ui/editor/core';
+} from '@nib0-ui/editor/core';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 
 /** The document editor. ProseMirror holds the state; Angular keeps no copy of it. */
 @Component({
-  selector: 'ink-editor',
+  selector: 'nib-editor',
   template: '',
   providers: [EditorService],
   // ProseMirror creates the elements inside, so scoped styles wouldn't reach them.
   encapsulation: ViewEncapsulation.None,
   styles: `
-    ink-editor {
+    nib-editor {
       display: block;
     }
-    ink-editor .ProseMirror {
+    nib-editor .ProseMirror {
       position: relative;
       white-space: break-spaces;
       overflow-wrap: break-word;
@@ -40,8 +40,8 @@ import { EditorView } from 'prosemirror-view';
       /* The cursor shows where the focus is. */
       outline: none;
     }
-    ink-editor ::selection {
-      background: var(--if-selection);
+    nib-editor ::selection {
+      background: var(--nib-selection);
     }
   `,
 })
@@ -75,7 +75,7 @@ export class Editor {
         plugins: [this.service.connect(this.readOnly)],
         editable: () => !this.readOnly(),
         attributes: () => ({
-          class: 'ink-document',
+          class: 'nib-document',
           role: 'textbox',
           'aria-multiline': 'true',
           'aria-readonly': String(this.readOnly()),

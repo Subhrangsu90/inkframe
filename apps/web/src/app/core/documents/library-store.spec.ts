@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import type { Document } from '@inkframe/contracts';
+import type { Document } from '@nib0/contracts';
 import { LibraryStore } from './library-store';
 
 const newDocument = (title: string, minute: number): Document => ({

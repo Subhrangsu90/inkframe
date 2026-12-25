@@ -18,7 +18,7 @@ let count = 0;
  * `[formField]`. A link placed inside it stands at the end of the label's row.
  */
 @Component({
-  selector: 'if-field',
+  selector: 'app-field',
   imports: [Icon],
   template: `
     <div class="flex justify-between gap-2">
@@ -28,7 +28,7 @@ let count = 0;
     <div class="relative">
       <input
         #control
-        class="block h-10 w-full rounded-control border border-control bg-page px-3 aria-invalid:border-2 aria-invalid:border-danger max-md:h-(--if-size-touch) max-md:text-base pointer-coarse:h-(--if-size-touch) pointer-coarse:text-base"
+        class="block h-10 w-full rounded-control border border-control bg-page px-3 aria-invalid:border-2 aria-invalid:border-danger max-md:h-(--nib-size-touch) max-md:text-base pointer-coarse:h-(--nib-size-touch) pointer-coarse:text-base"
         [class.pr-11]="type() === 'password'"
         [id]="id"
         [type]="passwordShown() ? 'text' : type()"
@@ -49,13 +49,13 @@ let count = 0;
           [attr.aria-pressed]="passwordShown()"
           (click)="passwordShown.set(!passwordShown())"
         >
-          <if-icon name="eye" />
+          <app-icon name="eye" />
         </button>
       }
     </div>
     @if (error(); as text) {
       <p class="ui-small flex gap-1 text-danger" role="alert" [id]="id + '-note'">
-        <if-icon name="alert" />{{ text }}
+        <app-icon name="alert" />{{ text }}
       </p>
     } @else if (help()) {
       <p class="ui-small text-muted" [id]="id + '-note'">{{ help() }}</p>
@@ -77,7 +77,7 @@ export class Field implements FormValueControl<string> {
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
   readonly touch = output<void>();
 
-  protected readonly id = `if-field-${++count}`;
+  protected readonly id = `app-field-${++count}`;
   protected readonly passwordShown = signal(false);
   protected readonly error = computed(() => (this.touched() && this.errors()[0]?.message) || '');
   private readonly control = viewChild.required<ElementRef<HTMLInputElement>>('control');

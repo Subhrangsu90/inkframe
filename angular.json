@@ -12,7 +12,7 @@
       "schematics": {},
       "root": "apps/web",
       "sourceRoot": "apps/web/src",
-      "prefix": "if",
+      "prefix": "app",
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -97,14 +97,14 @@
       "projectType": "library",
       "root": "packages/editor",
       "sourceRoot": "packages/editor",
-      "prefix": "ink",
+      "prefix": "nib",
       "architect": {
         "build": {
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "packages/editor/tsconfig.lib.json",
             "allowedNonPeerDependencies": [
-              "^@inkframe-ui/model$",
+              "^@nib0-ui/model$",
               "^prosemirror-",
               "^y-prosemirror$",
               "^y-protocols$",

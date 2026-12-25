@@ -1,9 +1,9 @@
-# Inkframe Product Plan
+# nib0 Product Plan
 
 | | |
 | --- | --- |
-| **Product** | Inkframe: a document editor to use in place of Google Docs and Word for the web. Opens and saves `.docx`, supports live collaboration, and stores everything on its own server. |
-| **Deliverables** | The web app, the backend server, and the embeddable Angular library `@inkframe-ui/editor` |
+| **Product** | nib0: a document editor to use in place of Google Docs and Word for the web. Opens and saves `.docx`, supports live collaboration, and stores everything on its own server. |
+| **Deliverables** | The web app, the backend server, and the embeddable Angular library `@nib0-ui/editor` |
 | **Stack** | Angular 22, ProseMirror, Yjs · Node.js 24, Express 5, Hocuspocus 4, Better Auth, Zod, Drizzle ORM, BullMQ · Postgres 18, Valkey 9, Amazon S3 |
 | **Plan version** | 1.7: edits that are not saved yet may be kept in the browser (D13, COL-04). 1.6: text colour swatches; Word-style indents and alignment shortcuts; version thinning; page breaks across browsers. 1.5: review fixes (fonts, merge safety, database roles, security review timing, access errors, Word comments and tracked changes, view-only public links, Yjs entry point) |
 | **Last updated** | 2026-12-24 |
@@ -20,7 +20,7 @@
 5. [Feature catalog](#5-feature-catalog)
 6. [Roadmap](#6-roadmap)
 7. [Design and UX standards](#7-design-and-ux-standards)
-8. [Editor library](#8-editor-library-inkframe-uieditor)
+8. [Editor library](#8-editor-library-nib0-uieditor)
 9. [Quality and security](#9-quality-and-security)
 10. [Success metrics](#10-success-metrics)
 11. [Decisions](#11-decisions)
@@ -32,16 +32,16 @@ Appendices: [A. Shortcuts](#appendix-a-keyboard-shortcuts) · [B. Extensions](#a
 
 ## 1. Summary
 
-Inkframe is a document editor for the browser that people can use in place of Google Docs or Word for the web. It is built from scratch on ProseMirror, with its own backend server, by one developer.
+nib0 is a document editor for the browser that people can use in place of Google Docs or Word for the web. It is built from scratch on ProseMirror, with its own backend server, by one developer.
 
-| Area | What Inkframe does |
+| Area | What nib0 does |
 | --- | --- |
 | Editing | Formatted pages with styles, tables, images, code, callouts and checklists |
 | Word files | Opens and saves `.docx`, tested against real files |
 | Pages | Real paper sizes, rulers, headers and footers; the screen matches the printout |
 | Collaboration | Live editing, comments, suggestions, roles |
 | Files | Folders, search, starred, shared with me, version history, trash |
-| Storage | Every document, image, version and setting is stored on the Inkframe server; the browser keeps no copy |
+| Storage | Every document, image, version and setting is stored on the nib0 server; the browser keeps no copy |
 | Privacy | No tracking; the owner decides who can open each document |
 | Two ways to write | A classic page, or draggable blocks, on the same document |
 | Library | The editor is also an Angular package for other teams |
@@ -60,7 +60,7 @@ Inkframe is a document editor for the browser that people can use in place of Go
 
 ### 2.1 Positioning
 
-> For people and small teams who write documents every day, **Inkframe** is a document editor that opens Word files, supports live collaboration and prints exactly what you see. It adds Markdown, code blocks and a block-style way of writing to the same document, and it never tracks what you write.
+> For people and small teams who write documents every day, **nib0** is a document editor that opens Word files, supports live collaboration and prints exactly what you see. It adds Markdown, code blocks and a block-style way of writing to the same document, and it never tracks what you write.
 
 ### 2.2 Target users
 
@@ -84,11 +84,11 @@ Inkframe is a document editor for the browser that people can use in place of Go
 | **U6** | **The same editor as an Angular library.** | Library 1.0 is published with docs |
 | **U7** | **Your way of writing.** A classic page, or draggable blocks, on the same document. | Block mode ships (Phase 8) |
 
-Lead with U1 + U2 + U3. U4 is why someone picks Inkframe over the big two.
+Lead with U1 + U2 + U3. U4 is why someone picks nib0 over the big two.
 
 ### 2.4 Competition
 
-| Category | Strong at | Inkframe's angle |
+| Category | Strong at | nib0's angle |
 | --- | --- | --- |
 | Google Docs, Word for the web | Ecosystem, mature features, trust | No tracking, Markdown and code built in, page and block writing on one document |
 | Notion-style tools | Blocks, databases | Real pages, printing and Word files; blocks without databases |
@@ -101,12 +101,12 @@ Check any claim about a named competitor against its current product pages befor
 
 | Element | Copy |
 | --- | --- |
-| Tagline | **Write beautifully. Keep it yours.** |
+| Tagline | **Start from zero. Write together.** |
 | Hero | Documents that open Word files, print as they look and let you write together. |
 | Pillar 1 | **Bring your Word files.** Open a .docx, edit it and send it back. |
 | Pillar 2 | **Real pages.** The page on screen is the page that prints. |
 | Pillar 3 | **Write together.** Edit live, comment and suggest, and pick up on any device. |
-| Developer line | The editor behind Inkframe is an Angular library. Drop it into your app. |
+| Developer line | The editor behind nib0 is an Angular library. Drop it into your app. |
 
 ### 2.6 Claims to avoid
 
@@ -114,7 +114,7 @@ Check any claim about a named competitor against its current product pages befor
 | --- | --- |
 | "100% Word compatible", "perfect formatting" | "Opens and saves Word files", with a public list of what is supported |
 | "End-to-end encrypted", "we can't read your documents" | "Encrypted in transit and at rest. Only you and people you share with can open your documents in the app." |
-| "Works offline" (without a condition), "stays on your device", "no account needed" | "Keep typing if your connection drops." Once COL-04 ships, also: "If the tab closes before your changes are saved, Inkframe tries to bring them back the next time you open the document in the same browser." Never promise that they can't be lost. |
+| "Works offline" (without a condition), "stays on your device", "no account needed" | "Keep typing if your connection drops." Once COL-04 ships, also: "If the tab closes before your changes are saved, nib0 tries to bring them back the next time you open the document in the same browser." Never promise that they can't be lost. |
 | "Zero network requests" | "No tracking and no third-party requests." |
 | "Notion mode" | "Block mode" |
 | "Any font" | "Nine fonts for your text, including the common Word fonts" |
@@ -153,7 +153,7 @@ flowchart LR
   subgraph Browser["Browser · Angular 22"]
     direction TB
     App["App<br/>library, sharing, settings, account"]
-    subgraph Lib["@inkframe-ui/editor"]
+    subgraph Lib["@nib0-ui/editor"]
       direction TB
       PM["ProseMirror view + UI"]
       Y["Yjs document<br/>in memory"]
@@ -194,11 +194,11 @@ inkframe/
 │   ├── server/                 Node.js server
 │   └── e2e/                    Playwright tests across web and server
 ├── packages/
-│   ├── model/                  @inkframe-ui/model      schema, migrations, validation
-│   ├── convert/                @inkframe-ui/convert    Markdown, HTML, JSON
-│   ├── docx/                   @inkframe/docx          DOCX reader and writer (private)
-│   ├── contracts/              @inkframe/contracts     Zod API schemas (private)
-│   └── editor/                 @inkframe-ui/editor     Angular editor library
+│   ├── model/                  @nib0-ui/model      schema, migrations, validation
+│   ├── convert/                @nib0-ui/convert    Markdown, HTML, JSON
+│   ├── docx/                   @nib0/docx          DOCX reader and writer (private)
+│   ├── contracts/              @nib0/contracts     Zod API schemas (private)
+│   └── editor/                 @nib0-ui/editor     Angular editor library
 ├── tooling/
 │   ├── eslint/                 shared rules, including the import rules
 │   ├── icons/                  icon subset builder
@@ -223,7 +223,7 @@ src/
 ├── schema/index.ts             builds the schema
 ├── settings/                   page setup, styles, their defaults and checks
 ├── ydoc/                       names of the Yjs parts, create, to and from JSON;
-│                               its own entry point, @inkframe-ui/model/ydoc, so
+│                               its own entry point, @nib0-ui/model/ydoc, so
 │                               only code that imports it pulls in Yjs
 ├── migrations/                 v2.ts, v3.ts, ... each with a fixture
 ├── validate/                   document, size and depth checks
@@ -240,7 +240,7 @@ toolbar/ *                      toolbar, floating menu, slash menu, table tools
 ui/ *                           ruler, page setup dialog, find panel, status bar
 collab/ *                       Yjs binding, cursors, undo, provider interface
 styles/ *                       tokens and document styles
-src/ *                          <ink-editor>
+src/ *                          <nib-editor>
 ```
 
 **`apps/web`**
@@ -294,7 +294,7 @@ drizzle/                        SQL migrations
 
 `model` and `contracts` import no other package. No package imports an app. Server modules call each other's services, never each other's tables.
 
-`model` and `convert` use the public `@inkframe-ui` scope because the published editor depends on them. All three are released together with the same version.
+`model` and `convert` use the public `@nib0-ui` scope because the published editor depends on them. All three are released together with the same version.
 
 **Root scripts**
 
@@ -406,7 +406,7 @@ The collaboration server's default behavior is to store after a delay. Step 5 th
 
 **When the connection drops**
 
-Yjs lets people keep typing without a connection and merges everything when it returns. Inkframe uses this, and keeps the edits in memory. From Phase 2, unsaved edits are also kept in the browser's storage, as a safety net (COL-04, below).
+Yjs lets people keep typing without a connection and merges everything when it returns. nib0 uses this, and keeps the edits in memory. From Phase 2, unsaved edits are also kept in the browser's storage, as a safety net (COL-04, below).
 
 | Situation | What happens |
 | --- | --- |
@@ -429,7 +429,7 @@ Yjs lets people keep typing without a connection and merges everything when it r
 
 **What offline still can't do:** open a document without a connection, not even one with unsaved edits. New images wait in memory only, until the connection returns. Comments, sharing and Word import need a connection.
 
-**Yjs features and how Inkframe uses them**
+**Yjs features and how nib0 uses them**
 
 | Yjs feature | Used for | Feature |
 | --- | --- | --- |
@@ -545,8 +545,8 @@ Public links only ever grant viewing. Commenting and editing need an account and
 
 ### 4.9 DOCX
 
-**Import:** unzip → read the XML parts → convert to the Inkframe model → validate → show a report.
-**Export:** Inkframe model → XML parts → zip.
+**Import:** unzip → read the XML parts → convert to the nib0 model → validate → show a report.
+**Export:** nib0 model → XML parts → zip.
 
 The converter is plain TypeScript and runs only in the `worker` process. The browser uploads the file and receives a finished document, so no conversion code is sent to the browser.
 
@@ -564,7 +564,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
   - A file with tracked changes asks before importing: "This file has tracked changes. Import it with all changes accepted, or with all changes rejected?" Nothing is imported until the person chooses, and the report records the choice.
   - Comments are not imported. The report lists each one with its text and the words it was on, and the original file keeps them.
   - Export from such a document has no comments or tracked changes, and the export dialog says so.
-- Inkframe-only blocks export to the closest Word form: callouts as shaded one-cell tables, code blocks as a "Code" style, task lists with checkbox symbols, toggles expanded, Block mode columns as a table.
+- nib0-only blocks export to the closest Word form: callouts as shaded one-cell tables, code blocks as a "Code" style, task lists with checkbox symbols, toggles expanded, Block mode columns as a table.
 - **Page breaks will not match Word exactly,** because each program breaks lines its own way. The goal is the same content, styles and structure. Say this in the help pages.
 - **Fonts:** every font a document can use is self-hosted, so text breaks into the same lines on every computer. The Word fonts in TXT-09 always show in open fonts with matching letter widths: Calibri in Carlito, Cambria in Caladea, Georgia in Gelasio, and Arial, Times New Roman and Courier New in Liberation Sans, Serif and Mono. They load only when a document needs them. Any other font in a Word file (for example Verdana or Comic Sans MS) shows in the closest of the nine fonts and is listed in the import report as simplified (Level B). The original font name is kept for export.
 
@@ -581,7 +581,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 
 ### 4.11 Images
 
-- Images go straight to a private S3 bucket and are referenced as `ink-image:<id>`. Uploads and downloads use short-lived presigned URLs.
+- Images go straight to a private S3 bucket and are referenced as `nib-image:<id>`. Uploads and downloads use short-lived presigned URLs.
 - An image shows a progress state while uploading. If the upload fails, the block offers Retry or Remove.
 - The server checks real file type, size (10 MB to start) and the user's quota.
 - Images nothing shows are removed: an hour after their document is permanently deleted, and by a weekly sweep for images over a day old. Images shown by a stored version are kept.
@@ -632,7 +632,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 - Staging has its own database, bucket and keys, with made-up data only. Production data never leaves production.
 - REST goes through the app's domain, so session cookies work. The WebSocket goes straight to Render with the token from 4.7. Vercel now supports WebSockets in public beta, but they run inside functions with a time limit, so they don't suit long editing sessions.
 - Confirm where most users are before creating the production database. Its region can't be changed later.
-- Buy the domain before the closed beta. The app and API then become `inkframe.app` and `api.inkframe.app`.
+- The domain `nib0.com` is registered but not connected yet. Connect it before the closed beta. The app and API then become `nib0.com` and `api.nib0.com`.
 
 ---
 
@@ -790,7 +790,7 @@ Phones show both layouts reflowed to the screen; printing still uses the documen
 | --- | --- | --- | --- |
 | AI-01 | Writing assistant | Continue, summarize, outline, table from a description; improve, shorten, fix grammar, translate, change tone. Streams into a preview with Accept, Discard, Retry; Accept is one undo step. Sends only the selection, or the document when needed, and says so. | 8 |
 | BIL-01 | Plans and limits | Free and Pro, Team later. The free plan covers writing, export and sharing within storage limits. Over a limit, documents stay readable and exportable. | 8 |
-| BIL-02 | Pricing page and billing settings | Usage bars, Upgrade, Manage billing; payment on the provider's page, no card data in Inkframe | 8 |
+| BIL-02 | Pricing page and billing settings | Usage bars, Upgrade, Manage billing; payment on the provider's page, no card data in nib0 | 8 |
 
 ### 5.11 Block mode
 
@@ -858,7 +858,7 @@ In the first release, the Word import report lists everything in the right-hand 
 
 1. One phase, and one feature inside it, at a time.
 2. Finish a feature fully (section 9.4) before starting the next.
-3. Keep something you can use at the end of every phase. From Phase 2, write your own documents in Inkframe.
+3. Keep something you can use at the end of every phase. From Phase 2, write your own documents in nib0.
 4. Buy or adopt what isn't special: Better Auth, Hocuspocus, BullMQ, Drizzle ORM, Playwright. Write your own editor extensions, pagination and DOCX converter.
 5. Limit any spike to two days, then decide and record it.
 6. Get an outside review of security before real users store documents. One person can't review their own access rules reliably.
@@ -1006,7 +1006,7 @@ PLT-04, PLT-05, EDT-12, and hardening.
 | Security review; restore drill; load test of live rooms; response compression and caching | L |
 | Landing page, help, supported Word features page, social cards, sitemap | M |
 | Privacy policy, terms, data processing agreements, review for India's DPDP Act and GDPR | M |
-| `@inkframe-ui/editor` 1.0 and READMEs | L |
+| `@nib0-ui/editor` 1.0 and READMEs | L |
 
 **Gate:** no critical or serious accessibility or security issue open. A backup was restored successfully in the last 30 days. Every public claim has a passing test or check behind it.
 
@@ -1033,27 +1033,27 @@ Cut in this order, without breaking the architecture: PDF download (IO-05), form
 
 ### 7.1 Visual direction
 
-**Idea: a sheet of paper on a cool desk.** The page is the brightest thing on screen and everything around it is quiet. Google Docs and Word both use blue, so Inkframe uses **mulberry**, an ink color, and only for the main action, the active control and the current selection.
+**Idea: a sheet of paper on a cool desk.** The page is the brightest thing on screen and everything around it is quiet. Google Docs and Word both use blue, so nib0 uses **mulberry**, an ink color, and only for the main action, the active control and the current selection.
 
 Every pair below was checked against WCAG AA: text is at least 4.5:1 and control outlines at least 3:1 on the desk, page and panel colors.
 
 | Token | Use | Light | Dark |
 | --- | --- | --- | --- |
-| `--if-desk` | Area around the page | `#ECEDF1` | `#14151B` |
-| `--if-page` | Page, dialogs, menus | `#FFFFFF` | `#1E2028` |
-| `--if-panel` | Toolbar, sidebar, side panels | `#F7F7FA` | `#191A21` |
-| `--if-line` | Dividers (decorative) | `#D9DBE3` | `#343744` |
-| `--if-control` | Outlines of fields and buttons | `#7C8092` | `#747990` |
-| `--if-text` | Text | `#1C1D26` | `#ECEDF2` |
-| `--if-muted` | Secondary text | `#5C5F70` | `#A3A7B8` |
-| `--if-accent` | Main button, with white text | `#8A2C5B` | `#A63D70` |
-| `--if-accent-text` | Links, active icons, focus ring | `#8A2C5B` | `#F09ABF` |
-| `--if-accent-soft` | Active control background | `#F6E6EE` | `#3A1F2E` |
-| `--if-success` | Success text | `#23704A` | `#6CCB98` |
-| `--if-warning` | Warning text | `#855600` | `#E8B45A` |
-| `--if-danger` | Errors and deleting | `#B23510` | `#FF8F70` |
+| `--nib-desk` | Area around the page | `#ECEDF1` | `#14151B` |
+| `--nib-page` | Page, dialogs, menus | `#FFFFFF` | `#1E2028` |
+| `--nib-panel` | Toolbar, sidebar, side panels | `#F7F7FA` | `#191A21` |
+| `--nib-line` | Dividers (decorative) | `#D9DBE3` | `#343744` |
+| `--nib-control` | Outlines of fields and buttons | `#7C8092` | `#747990` |
+| `--nib-text` | Text | `#1C1D26` | `#ECEDF2` |
+| `--nib-muted` | Secondary text | `#5C5F70` | `#A3A7B8` |
+| `--nib-accent` | Main button, with white text | `#8A2C5B` | `#A63D70` |
+| `--nib-accent-text` | Links, active icons, focus ring | `#8A2C5B` | `#F09ABF` |
+| `--nib-accent-soft` | Active control background | `#F6E6EE` | `#3A1F2E` |
+| `--nib-success` | Success text | `#23704A` | `#6CCB98` |
+| `--nib-warning` | Warning text | `#855600` | `#E8B45A` |
+| `--nib-danger` | Errors and deleting | `#B23510` | `#FF8F70` |
 
-**Text colours (TXT-03).** Automatic uses `--if-text`. The other 20 are ten hues in two tones; "deep" always looks darker. Each value has at least 4.6:1 contrast on the page and all six page colours in its theme. Printing and export use the light values.
+**Text colours (TXT-03).** Automatic uses `--nib-text`. The other 20 are ten hues in two tones; "deep" always looks darker. Each value has at least 4.6:1 contrast on the page and all six page colours in its theme. Printing and export use the light values.
 
 | Hue | Light | Light deep | Dark | Dark deep |
 | --- | --- | --- | --- | --- |
@@ -1069,17 +1069,17 @@ Every pair below was checked against WCAG AA: text is at least 4.5:1 and control
 | Pink | `#C22D84` | `#860257` | `#FFA0CD` | `#EC57A8` |
 
 - On a highlight, comment mark or selection, coloured text uses the tone with more contrast: **Light deep** in the light theme and **Dark** in the dark theme. Those keep at least 4.6:1 on all eight highlights. The stored name doesn't change.
-- Add these to the design system as `--if-ink-<hue>` and `--if-ink-<hue>-deep`. Until then, this table is the source for them.
+- Add these to the design system as `--nib-ink-<hue>` and `--nib-ink-<hue>-deep`. Until then, this table is the source for them.
 
 - **Type:** IBM Plex Sans for the interface, 14 px, with 12, 13, 16, 20, 28 and 40 px for the rest. Plex Sans, Serif and Mono are the three document fonts. All are open source and self-hosted.
 - **Document defaults:** 11 pt text and 1.15 line spacing, close to what people expect from Word and Google Docs.
 - **Shape:** 4 px spacing steps. Corners are 4 px on controls and 8 px on menus and dialogs. The page has square corners, like paper.
 - **Depth:** one soft shadow under the page and one under floating menus. Everything else uses dividers.
-- **Focus:** a 2 px ring in `--if-accent-text` with a 2 px gap, never removed.
+- **Focus:** a 2 px ring in `--nib-accent-text` with a 2 px gap, never removed.
 - **Motion:** 120–180 ms, only to show where something came from. Off when reduced motion is set.
 - **Color never works alone.** Deleting, errors and suggestions also have an icon, a label or a line style. Danger buttons always name the action, because mulberry and red can look alike.
 - **People:** eight presence colors, checked in both themes, always shown with a name.
-- **Source of truth:** the [Inkframe design system](https://claude.ai/artifact/KyAYkj7BtKxu5gjC5pDkTG) holds the full token list, 35 components with previews, and usage rules. If it differs from this section, the design system wins.
+- **Source of truth:** the [nib0 design system](https://claude.ai/artifact/KyAYkj7BtKxu5gjC5pDkTG) holds the full token list, 35 components with previews, and usage rules. If it differs from this section, the design system wins.
 - **Code:** tokens are CSS variables in `packages/editor/styles`, mapped to Tailwind CSS v4 and Angular Material in the app. Components never contain raw color values.
 
 ### 7.2 Editor layout
@@ -1132,21 +1132,21 @@ WCAG 2.1 AA in both themes. Icon buttons have labels; toggles expose their state
 
 ---
 
-## 8. Editor library (`@inkframe-ui/editor`)
+## 8. Editor library (`@nib0-ui/editor`)
 
 | Area | Plan |
 | --- | --- |
-| Entry points | `@inkframe-ui/editor`, `/core`, `/toolbar`, `/ui`, `/styles`, and a new `/collab` |
-| Dependencies | Angular, CDK and Material as peers. Yjs only through `/collab`, which uses `@inkframe-ui/model/ydoc`; the other entry points never import Yjs, so simple uses stay small. A CI check fails if Yjs appears in their bundles. |
-| `<ink-editor>` inputs | `initialDoc`, `editable`, `extensions`, `showToolbar`, `showStatusBar`, `mobileToolbar`, `debounceMs`, `defaultPageSetup`, `showRuler`, `mode` |
+| Entry points | `@nib0-ui/editor`, `/core`, `/toolbar`, `/ui`, `/styles`, and a new `/collab` |
+| Dependencies | Angular, CDK and Material as peers. Yjs only through `/collab`, which uses `@nib0-ui/model/ydoc`; the other entry points never import Yjs, so simple uses stay small. A CI check fails if Yjs appears in their bundles. |
+| `<nib-editor>` inputs | `initialDoc`, `editable`, `extensions`, `showToolbar`, `showStatusBar`, `mobileToolbar`, `debounceMs`, `defaultPageSetup`, `showRuler`, `mode` |
 | Outputs | `changed`, `historyRequested` |
 | Methods | `loadDoc`, `flush`, `getJSON`, `getHtml`, `getMarkdown`, `loadMarkdown`, `loadHtml`, `openPageSetup` |
-| Services and helpers | `EditorService` commands and signals, `createExtension`, `DEFAULT_EXTENSIONS`, converters, `sanitizeHtml`, `VisualViewportTracker`, `<ink-ruler>`, `PAPER_SIZES`, `PAGE_COLORS` |
+| Services and helpers | `EditorService` commands and signals, `createExtension`, `DEFAULT_EXTENSIONS`, converters, `sanitizeHtml`, `VisualViewportTracker`, `<nib-ruler>`, `PAPER_SIZES`, `PAGE_COLORS` |
 | Host interfaces | `CollabProvider`, `CommentStore`, `ImageStore`, `AiProvider`, and a page resolver for sub-pages |
 | Block mode | Minor release: block handles, toggle, page link and columns extensions, grouped as `BLOCK_MODE_EXTENSIONS` |
 | Versions | Semantic versioning. Schema additions are minor with migrations; removing a node or mark is major. Changelog kept. |
 | Docs | 5-minute setup, extension guide, shortcut and extension reference, live playground |
-| Checks | Published with `@inkframe-ui/model` and `@inkframe-ui/convert`; independent build, no app imports, size tracked per entry point, a test app installs the packed package in CI |
+| Checks | Published with `@nib0-ui/model` and `@nib0-ui/convert`; independent build, no app imports, size tracked per entry point, a test app installs the packed package in CI |
 | Release | From CI on a tag, after a dry run |
 
 ---
@@ -1230,7 +1230,7 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 
 | # | Decision |
 | --- | --- |
-| D1 | Name Inkframe; library `@inkframe-ui/editor`; selector `<ink-editor>` |
+| D1 | Name nib0, until 2026-12-25 Inkframe ([decision 0012](decisions/0012-renamed-to-nib0.md)); library `@nib0-ui/editor`; selector `<nib-editor>` |
 | D2 | Everything is new: repository, code, design and colors |
 | D3 | A Google Docs and Word replacement for everyday documents; no databases, sheets or slides |
 | D4 | Angular 22 with signals and server rendering; CSS variable tokens, Tailwind CSS v4, Angular Material |

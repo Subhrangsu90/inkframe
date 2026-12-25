@@ -3,7 +3,7 @@
 
 The home of a signed-in person: all their documents.
 
-`Inkframe.LibraryPage` · Screens
+`nib0.LibraryPage` · Screens
 
 ## Use
 

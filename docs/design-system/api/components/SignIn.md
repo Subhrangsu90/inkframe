@@ -3,7 +3,7 @@
 
 Sign-in on a desktop and on a phone.
 
-`Inkframe.SignIn` · Screens
+`nib0.SignIn` · Screens
 
 ## Use
 

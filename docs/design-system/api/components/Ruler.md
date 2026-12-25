@@ -3,7 +3,7 @@
 
 Shows and changes the left and right margins, above the page.
 
-`Inkframe.Ruler` · Editor bars
+`nib0.Ruler` · Editor bars
 
 ## Use
 

@@ -18,59 +18,59 @@ type Step = 'ask' | 'sent' | 'choose' | 'expired';
 
 /** `/reset` asks for the link by email. With the `token` from that link, it asks for a new password. */
 @Component({
-  selector: 'if-reset-page',
+  selector: 'app-reset-page',
   imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, RouterLink],
   template: `
     @switch (step()) {
       @case ('ask') {
-        <if-account-frame heading="Reset your password">
+        <app-account-frame heading="Reset your password">
           <p>Enter your email address, and we'll send you a link to choose a new password.</p>
           <form class="grid gap-4" [formRoot]="request">
-            <if-field
+            <app-field
               label="Email"
               type="email"
               autocomplete="username"
               [formField]="request.email"
             />
-            <if-form-error [form]="request" />
-            <button type="submit" ifButton look="main" [busy]="request().submitting()">
+            <app-form-error [form]="request" />
+            <button type="submit" appButton look="main" [busy]="request().submitting()">
               {{ request().submitting() ? 'Sending…' : 'Send link' }}
             </button>
           </form>
           <p class="text-center"><a class="link" routerLink="/signin">Back to sign in</a></p>
-        </if-account-frame>
+        </app-account-frame>
       }
       @case ('sent') {
-        <if-account-frame heading="Check your email">
+        <app-account-frame heading="Check your email">
           <p>If that address has an account, we've sent a link. It works for one hour.</p>
           <p><a class="link" routerLink="/signin">Back to sign in</a></p>
-        </if-account-frame>
+        </app-account-frame>
       }
       @case ('choose') {
-        <if-account-frame heading="Choose a new password">
+        <app-account-frame heading="Choose a new password">
           <p>This signs you out on every device.</p>
           <form class="grid gap-4" [formRoot]="change">
-            <if-field
+            <app-field
               label="New password"
               type="password"
               autocomplete="new-password"
               [help]="passwordHelp"
               [formField]="change.password"
             />
-            <if-form-error [form]="change" />
-            <button type="submit" ifButton look="main" [busy]="change().submitting()">
+            <app-form-error [form]="change" />
+            <button type="submit" appButton look="main" [busy]="change().submitting()">
               {{ change().submitting() ? 'Changing…' : 'Change password' }}
             </button>
           </form>
-        </if-account-frame>
+        </app-account-frame>
       }
       @case ('expired') {
-        <if-account-frame heading="This link doesn't work any more">
+        <app-account-frame heading="This link doesn't work any more">
           <p>A link works once, for one hour. Your password hasn't changed.</p>
-          <button type="button" ifButton look="main" (click)="step.set('ask')">
+          <button type="button" appButton look="main" (click)="step.set('ask')">
             Get a new link
           </button>
-        </if-account-frame>
+        </app-account-frame>
       }
     }
   `,
