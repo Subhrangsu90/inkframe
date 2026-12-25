@@ -2,6 +2,7 @@ import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Document } from '@inkframe/contracts';
+import { nameOf } from '../../core/documents/document-name';
 import { fullTime, timeAgo } from '../../shared/time';
 import { Icon } from '../../shared/ui/icon';
 
@@ -102,7 +103,7 @@ export class DocumentItem {
   readonly trash = output<void>();
   readonly restore = output<void>();
 
-  protected readonly name = computed(() => this.document().title || 'Untitled document');
+  protected readonly name = computed(() => nameOf(this.document()));
   protected readonly time = computed(() => this.document().deletedAt ?? this.document().updatedAt);
   protected readonly when = computed(
     () => `${this.document().deletedAt ? 'Deleted' : 'Edited'} ${timeAgo(this.time())}`,

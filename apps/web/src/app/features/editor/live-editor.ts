@@ -6,22 +6,20 @@ import {
   Injector,
   input,
   linkedSignal,
+  signal,
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@inkframe-ui/editor';
 import { createCollabPlugins } from '@inkframe-ui/editor/collab';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
-import type { SaveStatus } from '../../core/documents/save-tracker';
+import type { SaveStatus as Status } from '../../core/documents/save-tracker';
+import { Banner } from '../../shared/ui/banner';
 import { Button } from '../../shared/ui/button';
-
-const labels: Record<SaveStatus, string> = {
-  saved: 'Saved',
-  saving: 'Saving…',
-  offline: 'Offline',
-  not_saved: 'Not saved',
-};
+import { Icon } from '../../shared/ui/icon';
+import { DocumentTitle } from './document-title';
+import { SaveStatus, statusLabels } from './save-status';
 
 const problems: Record<DocumentProblem, string> = {
   signed_out: 'You are signed out. Sign in again in another tab, and keep this one open.',
@@ -31,43 +29,73 @@ const problems: Record<DocumentProblem, string> = {
   too_large: 'This document is too large. Your latest changes are not saved.',
 };
 
-/** One document in the editor. Its look comes with the design step (Phase 0, step 8). */
+/** One document in the editor: the title bar, and the page on the desk. */
 @Component({
   selector: 'if-live-editor',
-  imports: [Button, Editor],
+  imports: [Banner, Button, DocumentTitle, Editor, Icon, RouterLink, SaveStatus],
   template: `
-    @if (banner(); as text) {
-      <p class="banner bg-warning-soft px-4 py-3">
-        {{ text }}
+    <header
+      class="flex h-(--if-size-titlebar) shrink-0 items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:gap-1 max-md:px-1"
+    >
+      <a
+        class="icon-button"
+        routerLink="/docs"
+        aria-label="Back to documents"
+        title="Back to documents"
+      >
+        <if-icon name="back" />
+      </a>
+      <if-document-title
+        [documentId]="documentId()"
+        [canRename]="doc.opened() && !doc.readOnly()"
+        [connected]="doc.opened() && doc.status() !== 'offline'"
+        (problem)="renameProblem.set($event)"
+      />
+      @if (doc.opened()) {
+        <if-save-status class="max-md:pr-2" [status]="shownStatus()" />
+      }
+    </header>
+
+    @if (banner(); as banner) {
+      <if-banner
+        class="shrink-0 md:mx-3 md:mt-3"
+        [look]="banner.look"
+        [attr.role]="doc.problem() || renameProblem() ? 'alert' : null"
+      >
+        {{ banner.text }}
         @if (doc.problem() === 'outdated') {
           <button type="button" ifButton (click)="reload()">Reload</button>
         } @else if (doc.problem() === 'signed_out') {
           <a class="link" href="/signin" target="_blank">Sign in</a>
         }
-      </p>
+      </if-banner>
     }
-    @if (doc.opened()) {
-      <p class="save-status ui-caption px-4 py-2 text-muted">{{ label() }}</p>
-      <ink-editor
-        class="doc-normal mx-auto my-6 max-w-3xl bg-page p-12 shadow-page"
-        [plugins]="plugins"
-        [readOnly]="doc.readOnly()"
-      />
-    } @else if (!banner()) {
-      <p class="p-4 text-muted">Opening…</p>
-    }
-    <p class="announcement" role="status">{{ announcement() }}</p>
+
+    <main class="min-h-0 flex-1 overflow-y-auto max-md:bg-page md:p-6">
+      @if (doc.opened()) {
+        <ink-editor
+          class="doc-normal"
+          [class]="sheet"
+          [plugins]="plugins"
+          [readOnly]="doc.readOnly()"
+        />
+      } @else if (!banner()) {
+        <p class="sr-only">Opening…</p>
+        <div aria-hidden="true" [class]="sheet">
+          <div class="grid gap-3 max-md:px-4 max-md:py-5 md:p-24">
+            <div class="skeleton h-4"></div>
+            <div class="skeleton h-4"></div>
+            <div class="skeleton h-4 w-2/3"></div>
+          </div>
+        </div>
+      }
+    </main>
+    <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
-  styles: `
-    .announcement {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-  `,
-  host: { '(window:beforeunload)': 'warnBeforeUnload($event)' },
+  host: {
+    class: 'flex h-dvh flex-col bg-desk',
+    '(window:beforeunload)': 'warnBeforeUnload($event)',
+  },
 })
 export class LiveEditor implements OnInit, OnDestroy {
   /** Read once. For another document, create another editor. */
@@ -78,35 +106,51 @@ export class LiveEditor implements OnInit, OnDestroy {
   protected doc!: LiveDocument;
   protected plugins: ReturnType<typeof createCollabPlugins> = [];
 
-  protected readonly label = computed(() =>
-    this.doc.viewOnly() && !this.doc.hasUnsaved() ? 'View only' : labels[this.doc.status()],
+  /**
+   * An A4 sheet with 1-inch margins, until page setup exists. The margins belong to
+   * the text area, so a click in them puts the cursor on the nearest line. On phones
+   * the page fills the screen.
+   */
+  protected readonly sheet =
+    'mx-auto block bg-page md:min-h-[297mm] md:max-w-[210mm] md:shadow-page md:[&_.ProseMirror]:min-h-[297mm] md:[&_.ProseMirror]:p-24 max-md:[&_.ProseMirror]:min-h-[70dvh] max-md:[&_.ProseMirror]:px-4 max-md:[&_.ProseMirror]:py-5';
+
+  protected readonly renameProblem = signal('');
+  protected readonly shownStatus = computed(() =>
+    this.doc.viewOnly() && !this.doc.hasUnsaved() ? 'view_only' : this.doc.status(),
   );
 
   /** One at a time, the most serious first. */
-  protected readonly banner = computed(() => {
+  protected readonly banner = computed<{ look: 'warning' | 'danger'; text: string } | null>(() => {
     const problem = this.doc.problem();
+    const status = this.doc.status();
+    const look = status === 'not_saved' || problem === 'too_large' ? 'danger' : 'warning';
     if (problem === 'outdated' && this.doc.hasUnsaved()) {
-      return "Inkframe has been updated, and your latest changes aren't saved. Copy them before you reload.";
+      const text =
+        "Inkframe has been updated, and your latest changes aren't saved. Copy them before you reload.";
+      return { look, text };
     }
-    if (problem) return problems[problem];
-    if (this.doc.status() === 'offline') {
-      return this.doc.opened()
+    if (problem) return { look, text: problems[problem] };
+    if (status === 'offline') {
+      const text = this.doc.opened()
         ? "You're offline. Keep this tab open. Your changes will be saved when you're back online."
         : "The document can't be reached. Trying again…";
+      return { look, text };
     }
-    if (this.doc.status() === 'not_saved') {
-      return "Your latest changes aren't saved yet. Keep this tab open while Inkframe tries again.";
+    if (status === 'not_saved') {
+      const text =
+        "Your latest changes aren't saved yet. Keep this tab open while Inkframe tries again.";
+      return { look, text };
     }
-    return null;
+    return this.renameProblem() ? { look, text: this.renameProblem() } : null;
   });
 
   /** Screen readers hear only when saving stops working, and when it works again. */
-  protected readonly announcement = linkedSignal<SaveStatus, string>({
+  protected readonly announcement = linkedSignal<Status, string>({
     source: () => this.doc.status(),
     computation: (status, previous) => {
-      if (status === 'offline' || status === 'not_saved') return labels[status];
+      if (status === 'offline' || status === 'not_saved') return statusLabels[status];
       const before = previous?.value ?? '';
-      return status === 'saved' && before !== '' ? labels.saved : before;
+      return status === 'saved' && before !== '' ? statusLabels.saved : before;
     },
   });
 

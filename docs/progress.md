@@ -85,7 +85,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [ ] Six key screens in both themes
   - [x] Sign-in: create an account, verify, sign in, reset the password (Google follows with its keys, the email link in Phase 2)
   - [x] Library: all documents, trash, new, rename, restore, grid and list, phone layout. Typing in a document updates its "Edited" time. Search, sorting, folders, templates and deleting for good follow in Phase 2
-  - [ ] Editor
+  - [x] Editor: the page on the desk, a name that can be changed, save status, messages, and the way back to the library. The toolbar, ruler, outline and status bar come with their features in Phase 1, Share with its dialog
   - [ ] Share dialog
   - [ ] Page setup
   - [ ] Phone editor

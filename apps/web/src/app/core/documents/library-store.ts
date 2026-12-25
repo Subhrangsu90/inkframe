@@ -1,8 +1,8 @@
 import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Document, DocumentList } from '@inkframe/contracts';
-import { ApiError, callApi } from '../../core/api';
-import { Session } from '../../core/session';
+import { ApiError, callApi } from '../api';
+import { Session } from '../session';
 
 export type Place = 'all' | 'trash';
 
@@ -81,6 +81,17 @@ export class LibraryStore {
     } catch (error) {
       this.loadFailed(error);
     }
+  }
+
+  /** A document from the lists loaded so far. */
+  find(id: string): Document | undefined {
+    return [this.lists.all(), this.lists.trash()]
+      .flatMap((list) => list?.items ?? [])
+      .find((document) => document.id === id);
+  }
+
+  async load(id: string): Promise<Document> {
+    return Document.parse(await callApi('GET', `/v1/documents/${encodeURIComponent(id)}`));
   }
 
   create(): Promise<Document> {

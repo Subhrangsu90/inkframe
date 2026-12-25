@@ -2,12 +2,11 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import type { Document } from '@inkframe/contracts';
-import { ApiError } from '../../core/api';
-import { failure, focusFirstError, UNREACHABLE } from '../../shared/forms';
+import { failure, focusFirstError, notRenamed } from '../../shared/forms';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
 import { FormError } from '../../shared/ui/form-error';
-import { LibraryStore } from './library-store';
+import { LibraryStore } from '../../core/documents/library-store';
 
 export const RENAME_TITLE_ID = 'rename-title';
 
@@ -47,11 +46,7 @@ export class RenameDialog {
             this.dialog.close();
             return undefined;
           } catch (error) {
-            return failure(
-              error instanceof ApiError
-                ? "The name wasn't changed. Reload the page, then try again."
-                : UNREACHABLE,
-            );
+            return failure(notRenamed(error));
           }
         },
         onInvalid: focusFirstError,

@@ -15,16 +15,16 @@ import {
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import type { Document } from '@inkframe/contracts';
 import { ApiError } from '../../core/api';
+import { nameOf } from '../../core/documents/document-name';
+import { LibraryStore, type Place } from '../../core/documents/library-store';
 import { Session } from '../../core/session';
 import { UNREACHABLE } from '../../shared/forms';
+import { Banner } from '../../shared/ui/banner';
 import { Button } from '../../shared/ui/button';
 import { Icon } from '../../shared/ui/icon';
 import { ToastList, Toasts } from '../../shared/ui/toasts';
 import { DocumentItem, type View } from './document-item';
-import { LibraryStore, type Place } from './library-store';
 import { RENAME_TITLE_ID, RenameDialog } from './rename-dialog';
-
-const nameOf = (document: Document) => document.title || 'Untitled document';
 
 /** For as long as the tab is open. It moves to the person's settings with those (Phase 2). */
 const view = signal<View>('grid');
@@ -33,6 +33,7 @@ const view = signal<View>('grid');
 @Component({
   selector: 'if-library-page',
   imports: [
+    Banner,
     Button,
     CdkMenu,
     CdkMenuItem,
@@ -90,16 +91,12 @@ const view = signal<View>('grid');
 
       <main class="min-w-0 flex-1 overflow-y-auto pb-24 md:px-8 md:py-6">
         @if (message() || store.unreachable()) {
-          <div
-            class="mb-4 flex items-center gap-2 bg-warning-soft px-3 py-2 md:rounded-surface"
-            role="alert"
-          >
-            <if-icon name="alert" class="text-warning" />
-            <p class="flex-1">{{ message() || unreachable }}</p>
+          <if-banner class="mb-4" role="alert">
+            {{ message() || unreachable }}
             @if (!message()) {
               <button type="button" ifButton (click)="refresh()">Try again</button>
             }
-          </div>
+          </if-banner>
         }
 
         <div class="flex items-center justify-between max-md:p-3 md:mb-3">

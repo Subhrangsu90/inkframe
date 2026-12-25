@@ -29,6 +29,11 @@ import { EditorView } from 'prosemirror-view';
       white-space: break-spaces;
       overflow-wrap: break-word;
       font-variant-ligatures: none;
+      /* The cursor shows where the focus is. */
+      outline: none;
+    }
+    ink-editor ::selection {
+      background: var(--if-selection);
     }
   `,
 })

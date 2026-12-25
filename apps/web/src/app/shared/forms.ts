@@ -1,6 +1,12 @@
+import { ApiError } from '../core/api';
 import type { FieldTree } from '@angular/forms/signals';
 
 export const UNREACHABLE = "Inkframe can't be reached. Check your connection, then try again.";
+
+export const notRenamed = (error: unknown): string =>
+  error instanceof ApiError
+    ? "The name wasn't changed. Reload the page, then try again."
+    : UNREACHABLE;
 
 /** What went wrong, for the whole form unless `field` is given. */
 export const failure = (message: string, field?: FieldTree<string>) => ({

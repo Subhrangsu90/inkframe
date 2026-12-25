@@ -7,6 +7,7 @@ import {
   otherBrowser,
   trash,
 } from './documents';
+import { webUrl } from '../settings';
 
 test('typing, a new paragraph, undo and redo', async ({ page }) => {
   const { editor } = await openDocument(page, await newDocument(page));
@@ -180,4 +181,75 @@ test('says why a document cannot be opened', async ({ page }) => {
   await page.goto(`/doc/${crypto.randomUUID()}`);
   await expect(banner).toHaveText("This document doesn't exist.");
   await expect(page.getByRole('textbox')).toHaveCount(0);
+});
+
+test('the title bar renames the document, and leads back to the library', async ({ page }) => {
+  const id = await newDocument(page);
+  const { editor } = await openDocument(page, id);
+  const name = `Report ${id.slice(-8)}`;
+  const field = page.getByRole('textbox', { name: 'Name', exact: true });
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Untitled document');
+
+  await title.getByRole('button').click();
+  await field.fill('Not this');
+  await page.keyboard.press('Escape');
+  await expect(title).toHaveText('Untitled document');
+  await expect(title.getByRole('button')).toBeFocused();
+
+  // Without an answer the field keeps what was typed.
+  await page.route(`**/v1/documents/${id}`, (route) => route.abort());
+  await page.keyboard.press('Enter');
+  await field.fill(name);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert')).toContainText("can't be reached");
+  await expect(field).toHaveValue(name);
+  await page.unroute(`**/v1/documents/${id}`);
+
+  // Leaving the field saves too, and doesn't pull the focus back.
+  await editor.click();
+  await expect(title).toHaveText(name);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page).toHaveTitle(`${name} - Inkframe`);
+  await expect(editor).toBeFocused();
+
+  await page.getByRole('link', { name: 'Back to documents' }).click();
+  await expect(page).toHaveURL('/docs');
+  await expect(page.getByRole('link', { name })).toBeVisible();
+});
+
+test('a document in the trash cannot be renamed', async ({ page }) => {
+  const id = await newDocument(page);
+  await trash(page, id);
+  const { status } = await openDocument(page, id);
+  await expect(status).toHaveText('View only');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Untitled document');
+  await expect(title.getByRole('button')).toHaveCount(0);
+});
+
+test('a click on the empty part of the page starts typing there', async ({ page }) => {
+  const { editor } = await openDocument(page, await newDocument(page));
+  const page1 = (await editor.boundingBox())!;
+  // An A4 sheet at 96 dots per inch.
+  expect(Math.round(page1.width)).toBe(794);
+  await page.mouse.click(page1.x + page1.width / 2, page1.y + 500);
+  await page.keyboard.type('Here');
+  // The desk above the page stays in view: 24 px under the title bar.
+  expect((await editor.boundingBox())!.y).toBe(52 + 24);
+  await expect(editor).toHaveText('Here');
+});
+
+test('on a phone the page fills the width, and the status stays visible', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  const id = await newDocument(page);
+  await page.request.patch(`/v1/documents/${id}`, {
+    data: { title: 'A very long name for a document that does not fit on a phone' },
+    headers: { origin: webUrl },
+  });
+  const { editor, status } = await openDocument(page, id);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A very long name');
+  await expect(status).toBeInViewport({ ratio: 1 });
+  expect((await editor.boundingBox())?.width).toBe(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
