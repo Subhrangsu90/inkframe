@@ -147,3 +147,179 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+/* Links are always underlined. */
+.nib-document a {
+  color: var(--nib-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nib-document [data-font='plex-sans'] {
+  font-family: var(--nib-font-plex-sans);
+}
+.nib-document [data-font='plex-serif'] {
+  font-family: var(--nib-font-plex-serif);
+}
+.nib-document [data-font='plex-mono'] {
+  font-family: var(--nib-font-plex-mono);
+}
+.nib-document [data-font='arial'] {
+  font-family: var(--nib-font-arial);
+}
+.nib-document [data-font='calibri'] {
+  font-family: var(--nib-font-calibri);
+}
+.nib-document [data-font='cambria'] {
+  font-family: var(--nib-font-cambria);
+}
+.nib-document [data-font='courier-new'] {
+  font-family: var(--nib-font-courier-new);
+}
+.nib-document [data-font='georgia'] {
+  font-family: var(--nib-font-georgia);
+}
+.nib-document [data-font='times-new-roman'] {
+  font-family: var(--nib-font-times-new-roman);
+}
+/* A line grows with its largest text, and keeps the spacing of its block. */
+.nib-document [data-size] {
+  line-height: 1.5;
+}
+.nib-document :is(h1, h2, h3, h4, h5, h6) [data-size] {
+  line-height: 1.3;
+}
+.nib-document small {
+  font-size: 0.85em;
+}
+/* Raised and lowered text must not push the lines apart. */
+.nib-document :is(sub, sup) {
+  position: static;
+  font-size: 0.7em;
+  line-height: 0;
+}
+.nib-document sub {
+  vertical-align: sub;
+}
+.nib-document sup {
+  vertical-align: super;
+}
+.nib-document mark {
+  color: inherit;
+}
+/* The color of links is too weak on some highlights. The line below still shows the link. */
+.nib-document a mark {
+  color: var(--nib-text);
+}
+.nib-document mark[data-color='yellow'] {
+  background: var(--nib-highlight-yellow);
+}
+.nib-document mark[data-color='orange'] {
+  background: var(--nib-highlight-orange);
+}
+.nib-document mark[data-color='red'] {
+  background: var(--nib-highlight-red);
+}
+.nib-document mark[data-color='pink'] {
+  background: var(--nib-highlight-pink);
+}
+.nib-document mark[data-color='purple'] {
+  background: var(--nib-highlight-purple);
+}
+.nib-document mark[data-color='blue'] {
+  background: var(--nib-highlight-blue);
+}
+.nib-document mark[data-color='teal'] {
+  background: var(--nib-highlight-teal);
+}
+.nib-document mark[data-color='green'] {
+  background: var(--nib-highlight-green);
+}
+/* On a highlight and in a selection, the tone with more contrast is used. */
+.nib-document span[data-color] {
+  color: var(--ink);
+}
+.nib-document mark span[data-color],
+.nib-document span[data-color]::selection,
+.nib-document span[data-color] ::selection {
+  color: var(--ink-strong);
+}
+.nib-document span[data-color='gray'] {
+  --ink: var(--nib-ink-gray);
+  --ink-strong: light-dark(var(--nib-ink-gray-deep), var(--nib-ink-gray));
+}
+.nib-document span[data-color='gray-deep'] {
+  --ink: var(--nib-ink-gray-deep);
+  --ink-strong: light-dark(var(--nib-ink-gray-deep), var(--nib-ink-gray));
+}
+.nib-document span[data-color='red'] {
+  --ink: var(--nib-ink-red);
+  --ink-strong: light-dark(var(--nib-ink-red-deep), var(--nib-ink-red));
+}
+.nib-document span[data-color='red-deep'] {
+  --ink: var(--nib-ink-red-deep);
+  --ink-strong: light-dark(var(--nib-ink-red-deep), var(--nib-ink-red));
+}
+.nib-document span[data-color='orange'] {
+  --ink: var(--nib-ink-orange);
+  --ink-strong: light-dark(var(--nib-ink-orange-deep), var(--nib-ink-orange));
+}
+.nib-document span[data-color='orange-deep'] {
+  --ink: var(--nib-ink-orange-deep);
+  --ink-strong: light-dark(var(--nib-ink-orange-deep), var(--nib-ink-orange));
+}
+.nib-document span[data-color='brown'] {
+  --ink: var(--nib-ink-brown);
+  --ink-strong: light-dark(var(--nib-ink-brown-deep), var(--nib-ink-brown));
+}
+.nib-document span[data-color='brown-deep'] {
+  --ink: var(--nib-ink-brown-deep);
+  --ink-strong: light-dark(var(--nib-ink-brown-deep), var(--nib-ink-brown));
+}
+.nib-document span[data-color='olive'] {
+  --ink: var(--nib-ink-olive);
+  --ink-strong: light-dark(var(--nib-ink-olive-deep), var(--nib-ink-olive));
+}
+.nib-document span[data-color='olive-deep'] {
+  --ink: var(--nib-ink-olive-deep);
+  --ink-strong: light-dark(var(--nib-ink-olive-deep), var(--nib-ink-olive));
+}
+.nib-document span[data-color='green'] {
+  --ink: var(--nib-ink-green);
+  --ink-strong: light-dark(var(--nib-ink-green-deep), var(--nib-ink-green));
+}
+.nib-document span[data-color='green-deep'] {
+  --ink: var(--nib-ink-green-deep);
+  --ink-strong: light-dark(var(--nib-ink-green-deep), var(--nib-ink-green));
+}
+.nib-document span[data-color='teal'] {
+  --ink: var(--nib-ink-teal);
+  --ink-strong: light-dark(var(--nib-ink-teal-deep), var(--nib-ink-teal));
+}
+.nib-document span[data-color='teal-deep'] {
+  --ink: var(--nib-ink-teal-deep);
+  --ink-strong: light-dark(var(--nib-ink-teal-deep), var(--nib-ink-teal));
+}
+.nib-document span[data-color='blue'] {
+  --ink: var(--nib-ink-blue);
+  --ink-strong: light-dark(var(--nib-ink-blue-deep), var(--nib-ink-blue));
+}
+.nib-document span[data-color='blue-deep'] {
+  --ink: var(--nib-ink-blue-deep);
+  --ink-strong: light-dark(var(--nib-ink-blue-deep), var(--nib-ink-blue));
+}
+.nib-document span[data-color='purple'] {
+  --ink: var(--nib-ink-purple);
+  --ink-strong: light-dark(var(--nib-ink-purple-deep), var(--nib-ink-purple));
+}
+.nib-document span[data-color='purple-deep'] {
+  --ink: var(--nib-ink-purple-deep);
+  --ink-strong: light-dark(var(--nib-ink-purple-deep), var(--nib-ink-purple));
+}
+.nib-document span[data-color='pink'] {
+  --ink: var(--nib-ink-pink);
+  --ink-strong: light-dark(var(--nib-ink-pink-deep), var(--nib-ink-pink));
+}
+.nib-document span[data-color='pink-deep'] {
+  --ink: var(--nib-ink-pink-deep);
+  --ink-strong: light-dark(var(--nib-ink-pink-deep), var(--nib-ink-pink));
+}

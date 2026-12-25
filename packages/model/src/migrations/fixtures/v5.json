@@ -1,0 +1,71 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "A " },
+        {
+          "type": "text",
+          "marks": [{ "type": "link", "attrs": { "href": "https://example.com/a?b=c#d" } }],
+          "text": "link"
+        },
+        { "type": "text", "text": " to " },
+        {
+          "type": "text",
+          "marks": [
+            { "type": "link", "attrs": { "href": "mailto:someone@example.com" } },
+            { "type": "bold" }
+          ],
+          "text": "mail"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "marks": [
+            { "type": "highlight", "attrs": { "color": "yellow" } },
+            { "type": "text_color", "attrs": { "color": "red" } }
+          ],
+          "text": "Red on yellow"
+        },
+        { "type": "text", "text": " and " },
+        {
+          "type": "text",
+          "marks": [
+            { "type": "text_color", "attrs": { "color": "blue-deep" } },
+            { "type": "underline" }
+          ],
+          "text": "deep blue"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "type": "text",
+          "marks": [
+            { "type": "font_family", "attrs": { "font": "georgia" } },
+            { "type": "font_size", "attrs": { "size": 14.5 } }
+          ],
+          "text": "Georgia, 14.5 points"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "H" },
+        { "type": "text", "marks": [{ "type": "subscript" }], "text": "2" },
+        { "type": "text", "text": "O, x" },
+        { "type": "text", "marks": [{ "type": "superscript" }], "text": "2" },
+        { "type": "text", "text": ", " },
+        { "type": "text", "marks": [{ "type": "small" }], "text": "small" }
+      ]
+    }
+  ]
+}

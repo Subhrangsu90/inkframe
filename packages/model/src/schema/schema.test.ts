@@ -14,7 +14,21 @@ describe('schema', () => {
       'list',
       'list_item',
     ]);
-    expect(Object.keys(schema.marks)).toEqual(['bold', 'italic', 'underline', 'strike', 'code']);
+    expect(Object.keys(schema.marks)).toEqual([
+      'link',
+      'font_family',
+      'font_size',
+      'highlight',
+      'text_color',
+      'bold',
+      'italic',
+      'underline',
+      'strike',
+      'small',
+      'subscript',
+      'superscript',
+      'code',
+    ]);
   });
 
   test('the smallest document is one empty paragraph', () => {

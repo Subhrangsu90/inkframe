@@ -68,7 +68,7 @@ describe('FloatingMenu', () => {
     expect(shown()).toBe(true);
     // The text runs from 110 to 210. 8 px stay free above it.
     expect([host.style.left, host.style.top]).toEqual(['130px', '252px']);
-    expect(host.querySelectorAll('button').length).toBe(5);
+    expect(host.querySelectorAll('button').length).toBe(8);
     expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe(
       'Selected text',
     );

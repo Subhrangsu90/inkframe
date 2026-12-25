@@ -86,3 +86,190 @@
   font-style: italic;
   font-display: swap;
 }
+
+/*
+ * Open fonts with the same letter widths as the Word fonts a writer can choose
+ * (fonts/word/LICENSE.txt). They always show, also where the Word font is installed,
+ * so that lines break the same on every computer.
+ */
+@font-face {
+  font-family: 'Arimo';
+  src: url('./fonts/word/Arimo-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Arimo';
+  src: url('./fonts/word/Arimo-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Arimo';
+  src: url('./fonts/word/Arimo-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Arimo';
+  src: url('./fonts/word/Arimo-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Carlito';
+  src: url('./fonts/word/Carlito-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Carlito';
+  src: url('./fonts/word/Carlito-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Carlito';
+  src: url('./fonts/word/Carlito-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Carlito';
+  src: url('./fonts/word/Carlito-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./fonts/word/Caladea-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./fonts/word/Caladea-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./fonts/word/Caladea-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caladea';
+  src: url('./fonts/word/Caladea-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gelasio';
+  src: url('./fonts/word/Gelasio-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gelasio';
+  src: url('./fonts/word/Gelasio-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gelasio';
+  src: url('./fonts/word/Gelasio-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Gelasio';
+  src: url('./fonts/word/Gelasio-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tinos';
+  src: url('./fonts/word/Tinos-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tinos';
+  src: url('./fonts/word/Tinos-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tinos';
+  src: url('./fonts/word/Tinos-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Tinos';
+  src: url('./fonts/word/Tinos-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cousine';
+  src: url('./fonts/word/Cousine-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cousine';
+  src: url('./fonts/word/Cousine-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cousine';
+  src: url('./fonts/word/Cousine-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Cousine';
+  src: url('./fonts/word/Cousine-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* The fonts a writer can choose, by the names the document stores. */
+:root {
+  --nib-font-plex-sans: var(--font-sans);
+  --nib-font-plex-serif: var(--font-serif);
+  --nib-font-plex-mono: var(--font-mono);
+  --nib-font-arial: 'Arimo', sans-serif;
+  --nib-font-calibri: 'Carlito', sans-serif;
+  --nib-font-cambria: 'Caladea', serif;
+  --nib-font-courier-new: 'Cousine', monospace;
+  --nib-font-georgia: 'Gelasio', serif;
+  --nib-font-times-new-roman: 'Tinos', serif;
+}

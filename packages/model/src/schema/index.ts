@@ -1,5 +1,15 @@
 import { Schema } from 'prosemirror-model';
 import { bold, code, italic, strike, underline } from './marks/formatting';
+import { link } from './marks/link';
+import {
+  fontFamily,
+  fontSize,
+  highlight,
+  small,
+  subscript,
+  superscript,
+  textColor,
+} from './marks/styles';
 import { blockquote } from './nodes/blockquote';
 import { divider } from './nodes/divider';
 import { doc } from './nodes/doc';
@@ -9,6 +19,15 @@ import { list, listItem } from './nodes/list';
 import { paragraph } from './nodes/paragraph';
 import { text } from './nodes/text';
 
+export {
+  HIGHLIGHT_COLORS,
+  TEXT_COLOR_VALUES,
+  TEXT_COLORS,
+  type HighlightColor,
+  type TextColor,
+} from './marks/colors';
+export { isSafeHref, toSafeHref } from './marks/link';
+export { FONT_SIZES, FONTS, isFontSize, type Font } from './marks/styles';
 export { HEADING_LEVELS, type HeadingLevel } from './nodes/heading';
 export { LIST_KINDS, type ListKind } from './nodes/list';
 
@@ -30,5 +49,22 @@ export const schema = new Schema({
     list,
     list_item: listItem,
   },
-  marks: { bold, italic, underline, strike, code },
+  marks: {
+    // Outermost, so that a link with some bold words is one link.
+    link,
+    font_family: fontFamily,
+    // Around the highlight, which is only as high as its own text size.
+    font_size: fontSize,
+    highlight,
+    // Inside the highlight and around the lines, which take its color.
+    text_color: textColor,
+    bold,
+    italic,
+    underline,
+    strike,
+    small,
+    subscript,
+    superscript,
+    code,
+  },
 });

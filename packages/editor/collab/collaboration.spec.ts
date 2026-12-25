@@ -22,6 +22,17 @@ import {
   toggleUnderline,
   type EditorExtension,
   type ToolbarButton,
+  clearFormatting,
+  makeTextLarger,
+  removeLink,
+  setFont,
+  setFontSize,
+  setHighlight,
+  setLink,
+  setTextColor,
+  toggleHighlight,
+  toggleSubscript,
+  toggleSuperscript,
 } from '@nib0-ui/editor/core';
 import { schema, validateDocument } from '@nib0-ui/model';
 import { createYDoc, getBody, type YDoc } from '@nib0-ui/model/ydoc';
@@ -238,12 +249,33 @@ describe('collaboration', () => {
     const b = open(createYDoc(), DEFAULT_EXTENSIONS);
     typeAtStart(a.view, 'Hello world');
     sync(a.ydoc, b.ydoc);
-    const toggles = [toggleBold, toggleItalic, toggleUnderline, toggleStrike, toggleCode];
+    const toggles = [
+      toggleBold,
+      toggleItalic,
+      toggleUnderline,
+      toggleStrike,
+      toggleCode,
+      toggleSubscript,
+      toggleSuperscript,
+      toggleHighlight,
+      setHighlight('blue'),
+      setTextColor('red'),
+      setTextColor('green-deep'),
+      setTextColor(null),
+      setFont('georgia'),
+      setFont('arial'),
+      setFontSize(20),
+      makeTextLarger,
+      setLink('https://a.example'),
+      setLink('https://b.example'),
+      removeLink,
+      clearFormatting,
+    ];
 
     // The same "random" steps each time, so a failure can be repeated.
     let seed = 1;
     const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
-    for (let round = 0; round < 60; round++) {
+    for (let round = 0; round < 120; round++) {
       for (const { view } of [a, b]) {
         const { size } = view.state.doc.content;
         const [from, to] = [1 + random(size - 1), 1 + random(size - 1)];
@@ -257,6 +289,43 @@ describe('collaboration', () => {
       expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
     }
     expect(a.stops).toEqual([]);
+  });
+
+  it('words that two people color at the same moment get one color at most', () => {
+    const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+    const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+    typeAtStart(a.view, 'Hello world');
+    sync(a.ydoc, b.ydoc);
+    const choose = (view: EditorView, from: number, to: number, command: Command) => {
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+      command(view.state, view.dispatch, view);
+    };
+    choose(a.view, 1, 9, setTextColor('red'));
+    choose(b.view, 4, 12, setTextColor('blue'));
+    sync(a.ydoc, b.ydoc);
+    expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+    // Yjs can leave a part of overlapping words without a color, never with two.
+    a.view.state.doc.descendants((node) => {
+      if (node.isText) expect(node.marks.length).toBeLessThanOrEqual(1);
+    });
+    expect(a.view.state.doc.textContent).toBe('Hello world');
+    expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
+    expect(a.stops).toEqual([]);
+  });
+
+  it('a color or an address that this version does not know stops the editor', () => {
+    for (const [name, attrs] of [
+      ['text_color', { color: 'mauve' }],
+      ['link', { href: 'javascript:alert(1)' }],
+    ] as const) {
+      const ydoc = createYDoc();
+      const paragraph = new XmlElement('paragraph');
+      const text = new XmlText();
+      text.applyDelta([{ insert: 'New', attributes: { [name]: attrs } }]);
+      paragraph.insert(0, [text]);
+      getBody(ydoc).insert(0, [paragraph]);
+      expect(open(ydoc, DEFAULT_EXTENSIONS).stops).toEqual([false]);
+    }
   });
 
   describe('blocks', () => {
@@ -562,11 +631,14 @@ describe('collaboration', () => {
       const b = open(createYDoc(), DEFAULT_EXTENSIONS);
       typeAtStart(a.view, 'Hello');
       const { tr } = a.view.state;
-      for (const mark of Object.values(schema.marks)) tr.addMark(1, 6, mark.create());
+      for (const mark of Object.values(schema.marks)) {
+        const attrs = mark.name === 'link' ? { href: 'https://a.example' } : null;
+        tr.addMark(1, 6, mark.create(attrs));
+      }
       a.view.dispatch(tr);
       sync(a.ydoc, b.ydoc);
       expect(b.stops).toEqual([]);
-      expect(b.view.state.doc.firstChild?.firstChild?.marks.length).toBe(5);
+      expect(b.view.state.doc.firstChild?.firstChild?.marks.length).toBe(13);
     });
   });
 });

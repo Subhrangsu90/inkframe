@@ -1,3 +1,4 @@
+import { TEXT_COLOR_VALUES } from '@nib0-ui/model';
 import { readFileSync } from 'node:fs';
 
 type Theme = 'light' | 'dark';
@@ -96,5 +97,21 @@ describe.each(['light', 'dark'] as const)('design tokens, %s', (theme) => {
     expect(inks).toHaveLength(20);
     expect(papers).toHaveLength(6);
     expectContrast(inks, ['--nib-page', ...papers], 4.6);
+  });
+
+  it('keeps text and the stronger text colors readable on every highlight', () => {
+    const highlights = names.filter((name) => name.startsWith('--nib-highlight-'));
+    expect(highlights).toHaveLength(8);
+    const strong = inks.filter((name) => name.endsWith('-deep') === (theme === 'light'));
+    expect(strong).toHaveLength(10);
+    expectContrast(strong, [...highlights, '--nib-selection'], 4.5);
+    expectContrast(['--nib-text'], highlights, 4.5);
+  });
+
+  it('knows the values that pasted colors are compared with', () => {
+    if (theme === 'dark') return;
+    expect(Object.fromEntries(inks.map((name) => [name.slice(10), tokens.get(name)]))).toEqual(
+      TEXT_COLOR_VALUES,
+    );
   });
 });

@@ -69,14 +69,18 @@ describe('Toolbar', () => {
       dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
       return true;
     };
-  const marks = ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Inline code'];
+  const marks = [
+    ...['Bold', 'Italic', 'Underline', 'Strikethrough', 'Inline code', 'Text color', 'Highlight'],
+    ...['Small text', 'Subscript', 'Superscript', 'Clear formatting'],
+  ];
   const lists = ['Bullet list', 'Numbered list', 'Task list'];
-  const all = ['Undo', 'Redo', 'Style', ...marks, 'Quote', ...lists, 'Divider'];
+  const fonts = ['Font', 'Smaller text', 'Larger text'];
+  const all = ['Undo', 'Redo', 'Style', ...fonts, ...marks, 'Quote', ...lists, 'Link', 'Divider'];
 
   it('shows the buttons of the extensions, grouped, with their shortcuts', async () => {
     const { host, buttons, button } = await open();
     expect(labels(buttons())).toEqual(all);
-    expect(host.querySelectorAll('[role="separator"]').length).toBe(5);
+    expect(host.querySelectorAll('[role="separator"]').length).toBe(8);
     expect(button('Strikethrough').title).toBe('Strikethrough (Ctrl+Shift+S)');
     expect(button('Bold').getAttribute('aria-keyshortcuts')).toBe('Control+B');
     expect(button('Undo').hasAttribute('aria-pressed')).toBe(false);
@@ -171,6 +175,11 @@ describe('Toolbar', () => {
     await press('ArrowRight');
     await press('ArrowRight');
     expect(stops()).toEqual(['Style']);
+    expect(await press('ArrowRight')).toBe('Font');
+    await press('ArrowRight');
+    // The size is a field, and the arrow keys pass it like a button.
+    expect(await press('ArrowRight')).toBe('Font size in points');
+    expect(await press('ArrowRight')).toBe('Larger text');
     expect(await press('ArrowRight')).toBe('Bold');
   });
 
@@ -287,6 +296,146 @@ describe('Toolbar', () => {
       expect(style.getAttribute('aria-disabled')).toBe('true');
       await click('Style');
       expect(isOpen()).toBe(false);
+    });
+  });
+
+  describe('the color lists', () => {
+    async function openColors(label: string) {
+      const editor = await open();
+      const { host, run, click, fixture, button } = editor;
+      await run(write('one'));
+      await run(select(1, 4));
+      await click(label);
+      const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+      const name = (option?: HTMLElement | null) =>
+        option?.getAttribute('aria-label') ?? option?.textContent?.trim();
+      const at = () =>
+        name(document.getElementById(button(label).getAttribute('aria-activedescendant')!));
+      const key = async (key: string) => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        await fixture.whenStable();
+        return at();
+      };
+      return { ...editor, options, name, at, key };
+    }
+
+    it('gives every color a name, and marks the current one', async () => {
+      const { options, name, html, click, fixture, button } = await openColors('Text color');
+      expect(options().length).toBe(21);
+      const names = options().map(name);
+      expect(names.slice(0, 7)).toEqual([
+        ...['Automatic', 'Gray', 'Red', 'Orange', 'Brown', 'Olive', 'Dark gray'],
+      ]);
+      expect(new Set(names).size).toBe(21);
+      options()[2].dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+      await fixture.whenStable();
+      expect(html()).toBe('<p><span data-color="red">one</span></p>');
+      expect(button('Text color').textContent).toContain('Red');
+      await click('Text color');
+      const selected = options().filter((o) => o.getAttribute('aria-selected') === 'true');
+      expect(selected.map(name)).toEqual(['Red']);
+    });
+
+    it('moves through the rows with the arrow keys', async () => {
+      const { at, key, html, button } = await openColors('Text color');
+      expect(at()).toBe('Automatic');
+      expect(await key('ArrowDown')).toBe('Gray');
+      expect(await key('ArrowRight')).toBe('Red');
+      expect(await key('ArrowDown')).toBe('Dark red');
+      expect(await key('ArrowDown')).toBe('Teal');
+      expect(await key('ArrowDown')).toBe('Dark teal');
+      expect(await key('ArrowDown')).toBe('Dark teal');
+      expect(await key('ArrowUp')).toBe('Teal');
+      expect(await key('ArrowLeft')).toBe('Green');
+      await key('Enter');
+      expect(html()).toBe('<p><span data-color="green">one</span></p>');
+      expect(button('Text color').getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('goes back up to the first row', async () => {
+      const { key, button } = await openColors('Highlight');
+      expect(button('Highlight').title).toBe('Highlight (Ctrl+Alt+H)');
+      await key('ArrowDown');
+      await key('ArrowRight');
+      expect(await key('ArrowUp')).toBe('No highlight');
+    });
+  });
+
+  describe('the size field', () => {
+    async function openSize() {
+      const editor = await open();
+      const { host, run, fixture } = editor;
+      await run(write('one two'));
+      await run(select(1, 4));
+      const field = host.querySelector('input')!;
+      const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+      const key = async (key: string) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        field.dispatchEvent(event);
+        await fixture.whenStable();
+      };
+      const type = async (value: string) => {
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        await key('Enter');
+      };
+      return { ...editor, field, options, key, type };
+    }
+    const sized = (size: string) => `<span data-size="${size}" style="font-size: ${size}pt;">`;
+
+    it('shows the size of the text, and nothing when it differs', async () => {
+      const { field, type, html, run } = await openSize();
+      expect(field.value).toBe('11');
+      field.focus();
+      await type('14,5');
+      expect(html()).toBe(`<p>${sized('14.5')}one</span> two</p>`);
+      // With the keyboard the focus stays here.
+      expect(document.activeElement).toBe(field);
+      await run(select(1, 8));
+      expect(field.value).toBe('');
+    });
+
+    it('takes the closest size it can, and ignores what is not a number', async () => {
+      const { field, type } = await openSize();
+      field.focus();
+      await type('500');
+      expect(field.value).toBe('96');
+      await type('big');
+      expect(field.value).toBe('96');
+    });
+
+    it('opens a list with the mouse, and gives the focus back to the text', async () => {
+      const { field, options, fixture, html, view } = await openSize();
+      field.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      field.focus();
+      field.click();
+      await fixture.whenStable();
+      expect(field.getAttribute('aria-expanded')).toBe('true');
+      const eighteen = options().find((option) => option.textContent!.trim() === '18')!;
+      eighteen.click();
+      await fixture.whenStable();
+      expect(html()).toContain(sized('18'));
+      expect(document.activeElement).toBe(view.dom);
+      expect(options()).toEqual([]);
+    });
+
+    it('chooses with the arrow keys, and leaves without a change on Esc', async () => {
+      const { field, key, html, view, options } = await openSize();
+      field.focus();
+      await key('ArrowDown');
+      await key('ArrowDown');
+      await key('Enter');
+      expect(html()).toContain(sized('12'));
+      field.value = '40';
+      await key('Escape');
+      expect(field.value).toBe('12');
+      expect(options()).toEqual([]);
+      expect(document.activeElement).toBe(view.dom);
+      field.focus();
+      field.value = '40';
+      field.blur();
+      expect(field.value).toBe('12');
+      expect(html()).not.toContain('40');
     });
   });
 });

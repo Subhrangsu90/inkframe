@@ -6,6 +6,7 @@ import { Node, Schema } from 'prosemirror-model';
 import { EditorState, Plugin, Selection } from 'prosemirror-state';
 import type { NodeViewConstructor } from 'prosemirror-view';
 import type { EditorExtension } from './extension';
+import { keepingFormat } from './text-style';
 import { typeOverAll } from './type-over-all';
 
 /** What a list of extensions adds up to, for one editor. */
@@ -36,7 +37,7 @@ export function createSetup(
     ...nodeViewPlugins(used),
     typeOverAll(),
     // Last, so every extension can handle Enter and the other plain keys first.
-    keymap(baseKeymap),
+    keymap({ ...baseKeymap, Enter: keepingFormat(baseKeymap['Enter']) }),
   ];
   return { extensions, schema, plugins, made };
 }

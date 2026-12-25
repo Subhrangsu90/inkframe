@@ -28,6 +28,11 @@
                 "glob": "LICENSE.txt",
                 "input": "packages/editor/styles/fonts",
                 "output": "licenses/ibm-plex"
+              },
+              {
+                "glob": "LICENSE.txt",
+                "input": "packages/editor/styles/fonts/word",
+                "output": "licenses/word-fonts"
               }
             ],
             "styles": ["apps/web/src/styles.css"],

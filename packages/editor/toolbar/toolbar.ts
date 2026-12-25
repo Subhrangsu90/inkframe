@@ -6,6 +6,7 @@ import {
   type ToolbarGroup,
 } from '@nib0-ui/editor/core';
 import { ToolbarDropdown } from './dropdown';
+import { ToolbarNumberField } from './number-field';
 import { ariaShortcut, shortcutText } from './shortcut';
 
 /**
@@ -14,7 +15,7 @@ import { ariaShortcut, shortcutText } from './shortcut';
  */
 @Component({
   selector: 'nib-toolbar',
-  imports: [ToolbarDropdown],
+  imports: [ToolbarDropdown, ToolbarNumberField],
   template: `
     @for (group of sections(); track group[0].name; let first = $first) {
       @if (!first) {
@@ -24,6 +25,13 @@ import { ariaShortcut, shortcutText } from './shortcut';
         @if (item.select; as select) {
           <nib-toolbar-dropdown
             [select]="select"
+            [service]="service()"
+            [tabStop]="item.name === tabStop()"
+            (focusin)="focused.set(item.name)"
+          />
+        } @else if (item.number; as number) {
+          <nib-toolbar-number
+            [number]="number"
             [service]="service()"
             [tabStop]="item.name === tabStop()"
             (focusin)="focused.set(item.name)"
@@ -144,7 +152,8 @@ export class Toolbar {
         name: item.name,
         group: item.group,
         select: 'options' in item ? item : null,
-        button: 'options' in item ? null : described(item),
+        number: 'choices' in item ? item : null,
+        button: 'command' in item ? described(item) : null,
       }));
     return this.groups()
       .map((group) => items.filter((item) => item.group === group))
@@ -172,7 +181,7 @@ export class Toolbar {
 
   protected move(event: KeyboardEvent): void {
     if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-    const buttons = [...this.host.nativeElement.querySelectorAll('button')];
+    const buttons = [...this.host.nativeElement.querySelectorAll<HTMLElement>('button, input')];
     const at = buttons.findIndex((button) => button === event.target);
     const next = {
       ArrowRight: (at + 1) % buttons.length,

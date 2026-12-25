@@ -43,6 +43,10 @@ import { EditorView } from 'prosemirror-view';
     nib-editor ::selection {
       background: var(--nib-selection);
     }
+    /* The same, drawn by the toolbar while one of its fields has the focus. */
+    ::highlight(nib-selection) {
+      background-color: var(--nib-selection);
+    }
   `,
 })
 export class Editor {

@@ -16,7 +16,9 @@ const GAP = 8;
 @Component({
   selector: 'nib-floating-menu',
   imports: [Toolbar],
-  template: ` <nib-toolbar label="Selected text" [groups]="['marks']" [service]="service()" /> `,
+  template: `
+    <nib-toolbar label="Selected text" [groups]="['marks', 'link']" [service]="service()" />
+  `,
   styles: `
     /* Always there, so that its size is known before it is shown. */
     :host {

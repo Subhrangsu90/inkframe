@@ -1,9 +1,9 @@
 import { toggleMark } from 'prosemirror-commands';
 import { InputRule } from 'prosemirror-inputrules';
 import type { MarkType, Schema } from 'prosemirror-model';
-import type { Command, EditorState } from 'prosemirror-state';
+import type { Command, EditorState, Transaction } from 'prosemirror-state';
 import { createExtension } from '../../extension';
-import type { ToolbarButton } from '../../toolbar-button';
+import type { ToolbarButton, ToolbarGroup } from '../../toolbar-button';
 
 /** Removes the format only when all the selected text has it, as in Word and Google Docs. */
 const toggle =
@@ -16,6 +16,26 @@ export const toggleItalic = toggle('italic');
 export const toggleUnderline = toggle('underline');
 export const toggleStrike = toggle('strike');
 export const toggleCode = toggle('code');
+export const toggleSmall = toggle('small');
+
+/** Text is raised or lowered, never both. */
+const toggleScript =
+  (name: string, other: string): Command =>
+  (state, dispatch, view) =>
+    toggle(name)(
+      state,
+      dispatch &&
+        ((tr: Transaction) => {
+          const type = state.schema.marks[other];
+          const { empty, ranges } = state.selection;
+          if (empty) tr.removeStoredMark(type);
+          else for (const { $from, $to } of ranges) tr.removeMark($from.pos, $to.pos, type);
+          dispatch(tr);
+        }),
+      view,
+    );
+export const toggleSubscript = toggleScript('subscript', 'superscript');
+export const toggleSuperscript = toggleScript('superscript', 'subscript');
 
 /**
  * Whether the toggle would remove the format: all the selected text has it. Like
@@ -45,8 +65,10 @@ const button = (
   label: string,
   shortcut: string,
   icon: string,
+  command = toggle(name),
+  group: ToolbarGroup = 'marks',
 ): readonly ToolbarButton[] => [
-  { name, label, icon, group: 'marks', shortcut, command: toggle(name), isActive: isActive(name) },
+  { name, label, icon, group, shortcut, command, isActive: isActive(name) },
 ];
 
 /**
@@ -113,4 +135,43 @@ export const code = createExtension({
   shortcuts: { 'Mod-Shift-m': toggleCode },
   toolbar: button('code', 'Inline code', 'Mod-Shift-m', 'M16 18l6-6-6-6M8 6l-6 6 6 6'),
   inputRules: rule(/(?<!`)`(?![\s`])([^`]*[^\s`])`$/, '`', 'code'),
+});
+export const small = createExtension({
+  name: 'small',
+  shortcuts: { 'Mod-Alt-7': toggleSmall },
+  toolbar: button(
+    'small',
+    'Small text',
+    'Mod-Alt-7',
+    'M14 12l4 4 4-4M18 16V7M2 16l4.04-9.69a.5.5 0 0 1 .92 0L11 16M3.3 13h6.4',
+    toggleSmall,
+    'moreMarks',
+  ),
+});
+// One word with a letter or a digit in it, so "~5 to ~6" and "^_^" stay as they are.
+export const subscript = createExtension({
+  name: 'subscript',
+  shortcuts: { 'Mod-Shift-,': toggleSubscript },
+  toolbar: button(
+    'subscript',
+    'Subscript',
+    'Mod-Shift-,',
+    'M4 5l8 8M12 5l-8 8M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07',
+    toggleSubscript,
+    'moreMarks',
+  ),
+  inputRules: rule(/(?<!~)~(?=[^~]*[\p{L}\p{N}])([^~\s]+)~$/u, '~', 'subscript'),
+});
+export const superscript = createExtension({
+  name: 'superscript',
+  shortcuts: { 'Mod-Shift-.': toggleSuperscript },
+  toolbar: button(
+    'superscript',
+    'Superscript',
+    'Mod-Shift-.',
+    'M4 19l8-8M12 19l-8-8M20 12h-4c0-1.5.44-2 1.5-2.5S20 8.33 20 7c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07',
+    toggleSuperscript,
+    'moreMarks',
+  ),
+  inputRules: rule(/(?<!\^)\^(?=[^^]*[\p{L}\p{N}])([^^\s]+)\^$/u, '^', 'superscript'),
 });

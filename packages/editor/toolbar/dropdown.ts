@@ -10,10 +10,9 @@ import {
 } from '@angular/core';
 import type { EditorService, ToolbarOption, ToolbarSelect } from '@nib0-ui/editor/core';
 import { MENU_STYLES } from './menu-styles';
-import { shortcutText } from './shortcut';
+import { Popup } from './popup';
+import { ariaShortcut, shortcutText } from './shortcut';
 
-/** Between the list and the edges of the window. */
-const GAP = 8;
 let lists = 0;
 
 /**
@@ -29,23 +28,32 @@ let lists = 0;
       role="combobox"
       aria-haspopup="listbox"
       [tabIndex]="tabStop() ? 0 : -1"
-      [title]="select().label"
+      [title]="title()"
+      [class.icon]="select().icon"
       [attr.aria-label]="select().label"
-      [attr.aria-expanded]="place() !== null"
-      [attr.aria-controls]="place() ? id : null"
-      [attr.aria-activedescendant]="place() ? id + '-' + at() : null"
+      [attr.aria-keyshortcuts]="ariaKeys()"
+      [attr.aria-expanded]="popup.place() !== null"
+      [attr.aria-controls]="popup.place() ? id : null"
+      [attr.aria-activedescendant]="popup.place() ? id + '-' + at() : null"
       [attr.aria-disabled]="applies() ? null : true"
       (mousedown)="$event.preventDefault()"
       (click)="press($event)"
       (keydown.arrowDown)="open($event)"
       (keydown.arrowUp)="open($event)"
     >
-      <span>{{ active()?.label ?? select().label }}</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      @if (select().icon; as icon) {
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icon" /></svg>
+        <span class="hidden">{{ active()?.label }}</span>
+      } @else {
+        <span>{{ active()?.label ?? select().label }}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      }
     </button>
-    @if (place(); as place) {
+    @if (popup.place(); as place) {
       <div
         class="list"
+        [class.swatches]="select().columns"
+        [style.--columns]="select().columns"
         role="listbox"
         [id]="id"
         [attr.aria-label]="select().label"
@@ -61,15 +69,27 @@ let lists = 0;
             role="option"
             [id]="id + '-' + index"
             [class.at]="index === at()"
+            [class.swatch]="option.swatch"
+            [style.font-family]="option.font"
+            [attr.title]="option.swatch ? option.label : null"
+            [attr.aria-label]="option.swatch ? option.label : null"
             [attr.aria-selected]="option === active()"
             (pointermove)="at.set(index)"
             (click)="choose(option, $event.detail > 0)"
           >
-            {{ option.label }}
+            @if (option.swatch) {
+              <i [style.background]="option.swatch"></i>
+            } @else {
+              {{ option.label }}
+            }
             @if (option.shortcut) {
               <kbd aria-hidden="true">{{ keys(option.shortcut) }}</kbd>
             }
           </div>
+        }
+        @if (select().columns) {
+          <!-- A color never stands without its name. -->
+          <p aria-hidden="true">{{ select().options[at()].label }}</p>
         }
       </div>
     }
@@ -96,6 +116,25 @@ let lists = 0;
         font: var(--text-ui-body);
         white-space: nowrap;
         cursor: pointer;
+      }
+      button > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .icon {
+        justify-content: center;
+        width: var(--nib-size-control);
+        padding: 0;
+      }
+      .icon svg {
+        width: 18px;
+        height: 18px;
+      }
+      .hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
       }
       button:hover {
         background: var(--nib-hover);
@@ -126,6 +165,38 @@ let lists = 0;
       .list {
         width: 240px;
       }
+      .swatches {
+        --cell: 40px;
+        display: grid;
+        grid-template-columns: repeat(var(--columns), var(--cell));
+        width: auto;
+      }
+      .swatches > :not(.swatch) {
+        grid-column: 1 / -1;
+      }
+      .swatch {
+        justify-content: center;
+        width: var(--cell);
+        height: var(--cell);
+        padding: 0;
+      }
+      i {
+        box-sizing: border-box;
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--nib-control);
+        border-radius: var(--nib-radius-control);
+      }
+      [aria-selected='true'] > i {
+        outline: 2px solid var(--nib-accent-text);
+        outline-offset: 2px;
+      }
+      p {
+        margin: 0;
+        padding: var(--nib-space-1) var(--nib-space-2);
+        color: var(--nib-muted);
+        font: var(--text-ui-caption);
+      }
       [aria-selected='true'] {
         color: var(--nib-accent-text);
         font-weight: 600;
@@ -138,6 +209,12 @@ let lists = 0;
       @media (pointer: coarse), (width < 768px) {
         button {
           height: var(--nib-size-touch);
+        }
+        .icon {
+          width: var(--nib-size-touch);
+        }
+        .swatches {
+          --cell: var(--nib-size-touch);
         }
         kbd {
           display: none;
@@ -153,8 +230,6 @@ export class ToolbarDropdown {
   readonly tabStop = input(false);
 
   protected readonly id = `nib-toolbar-list-${++lists}`;
-  /** Where the open list is, or null while it is closed. */
-  protected readonly place = signal<{ top: number; left: number; height: number } | null>(null);
   /** The option that Enter chooses. */
   protected readonly at = signal(0);
 
@@ -166,12 +241,22 @@ export class ToolbarDropdown {
     this.select().options.some((option) => this.service()?.can(option.command)),
   );
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly title = computed(() => {
+    const { label, shortcut } = this.select();
+    return shortcut ? `${label} (${shortcutText(shortcut)})` : label;
+  });
+  protected readonly ariaKeys = computed(() => {
+    const { shortcut } = this.select();
+    return shortcut ? ariaShortcut(shortcut) : null;
+  });
+
+  protected readonly popup = new Popup(
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement as HTMLElement,
+  );
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
-  private opened?: AbortController;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.opened?.abort());
+    inject(DestroyRef).onDestroy(() => this.popup.close());
   }
 
   protected keys(shortcut: string): string {
@@ -179,48 +264,42 @@ export class ToolbarDropdown {
   }
 
   protected press(event: MouseEvent): void {
-    if (!this.place()) this.open();
+    if (!this.popup.place()) this.open();
     // Enter and Space on the button also arrive as a click, but without a count.
     else if (event.detail === 0) this.choose(this.select().options[this.at()], false);
-    else this.close();
+    else this.popup.close();
   }
 
   protected open(event?: Event): void {
     event?.preventDefault();
-    if (this.place() || !this.applies()) return;
+    if (this.popup.place() || !this.applies()) return;
     const { options } = this.select();
     this.at.set(Math.max(0, options.indexOf(this.active()!)));
-    const { left, bottom } = this.trigger().nativeElement.getBoundingClientRect();
-    const top = bottom + GAP / 2;
-    this.place.set({
-      top,
-      left: Math.max(GAP, Math.min(left, innerWidth - 240 - GAP)),
-      height: Math.max(120, innerHeight - top - GAP),
-    });
-
-    this.opened = new AbortController();
-    const { signal } = this.opened;
-    const outside = ({ target }: Event) => {
-      if (!this.host.contains(target as Node)) this.close();
-    };
-    // On the way down, before the editor sees them.
-    document.addEventListener('keydown', (key) => this.move(key), { signal, capture: true });
-    document.addEventListener('pointerdown', outside, { signal, capture: true });
-    window.addEventListener('scroll', outside, { signal, capture: true });
-    window.addEventListener('resize', () => this.close(), { signal });
+    // On the way down, before the editor sees the keys.
+    this.popup.open(this.trigger().nativeElement, 240, (event) => this.move(event));
   }
 
   /** With the mouse the focus goes back to the text. With the keyboard it stays here. */
   protected choose(option: ToolbarOption, byMouse: boolean): void {
-    this.close();
+    this.popup.close();
     const service = this.service();
     service?.run(option.command);
     if (byMouse) service?.focus();
   }
 
-  private close(): void {
-    this.opened?.abort();
-    this.place.set(null);
+  /** Where the arrow keys lead. Swatches are in rows, below one full row. */
+  private neighbours(): Partial<Record<string, number>> {
+    const last = this.select().options.length - 1;
+    const { columns } = this.select();
+    const at = this.at();
+    const step = (by: number) => Math.max(0, Math.min(at + by, last));
+    if (!columns) return { ArrowDown: step(1), ArrowUp: step(-1) };
+    return {
+      ArrowRight: step(1),
+      ArrowLeft: step(-1),
+      ArrowDown: at === 0 ? 1 : at + columns > last ? at : at + columns,
+      ArrowUp: at <= columns ? 0 : at - columns,
+    };
   }
 
   private move(event: KeyboardEvent): void {
@@ -230,8 +309,7 @@ export class ToolbarDropdown {
     if (onButton && (event.key === 'Enter' || event.key === ' ')) return;
 
     const next = {
-      ArrowDown: Math.min(this.at() + 1, options.length - 1),
-      ArrowUp: Math.max(this.at() - 1, 0),
+      ...this.neighbours(),
       Home: 0,
       End: options.length - 1,
     }[event.key];
@@ -241,7 +319,7 @@ export class ToolbarDropdown {
     } else if (event.key === 'Enter') {
       this.choose(options[this.at()], false);
     } else {
-      this.close();
+      this.popup.close();
       // Any other key does what it always does, such as typing.
       if (event.key !== 'Escape') return;
     }

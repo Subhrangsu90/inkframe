@@ -109,7 +109,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Extension system: content, shortcuts, input rules, plugins and node views, also with two people editing ([decision 0010](decisions/0010-editor-extensions.md)). Slash menu items are part of it too
 - [x] The third version guard: an editor that meets content it doesn't know stops and leaves it untouched ([decision 0011](decisions/0011-unknown-content.md))
 - [x] Toolbar with undo, redo and the five text formats; one row that scrolls when it is too narrow
-- [ ] "More tools" menu for toolbar items that don't fit, once there are enough items
+- [ ] "More tools" menu for toolbar items that don't fit. Needed now: below about 1,080 px the last buttons are out of sight until the bar is scrolled
 - [x] Floating menu above selected text, with the text formats; not on touch screens
 - [x] Slash menu: headings, lists, quote and divider, searched as you type (EDT-01), and the hint "Type / for commands…" in an empty document (EDT-04)
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
@@ -117,8 +117,10 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Headings 1 to 6, quotes, dividers and line breaks inside a paragraph, with shortcuts, Markdown and a style list in the toolbar (BLK-01); document format version 3 ([decision 0013](decisions/0013-headings-quotes-dividers.md))
 - [ ] Changing a paragraph's style while someone else types in it can lose what they type at that moment. Solve before sharing (Phase 3)
 - [x] Typing over the whole document after Ctrl+A keeps the format and the style, as in Word
-- [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 3.7 s, mostly the editor's own code. The library is just at the limit
-- [ ] The rest of text and paragraph formatting (TXT-02 to TXT-09, PAR-01 to PAR-03)
+- [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 4.0 s, mostly the editor's own code. The library is just over it, at 2.6 s
+- [x] Links, text color, highlight, font, size, small, lowered and raised text, and clear formatting (TXT-02 to TXT-06, TXT-08, TXT-09); document format version 5 ([decision 0015](decisions/0015-text-styles.md))
+- [ ] The font of the whole document (TXT-07), with page setup
+- [ ] Paragraph formatting: alignment, indent and line spacing (PAR-01 to PAR-03)
 - [x] Bullet, numbered and task lists: nesting, shortcuts, Markdown, toolbar, and checklists pasted from Google Docs and GitHub (BLK-02); document format version 4 ([decision 0014](decisions/0014-lists.md))
 - [x] A selected block that someone else deletes no longer stops the live editor
 - [ ] Indent buttons in the toolbar, so phones can nest list items too. With PAR-02

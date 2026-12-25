@@ -4,9 +4,12 @@ import type { Command, EditorState } from 'prosemirror-state';
 export const TOOLBAR_GROUPS = [
   'history',
   'style',
+  'font',
   'marks',
+  'moreMarks',
   'paragraph',
   'lists',
+  'link',
   'insert',
 ] as const;
 export type ToolbarGroup = (typeof TOOLBAR_GROUPS)[number];
@@ -34,6 +37,12 @@ export interface ToolbarSelect {
   /** What is chosen here. Also shown while no option is active. */
   readonly label: string;
   readonly group: ToolbarGroup;
+  /** Shown instead of the current choice. The same kind of path as for a button. */
+  readonly icon?: string;
+  /** Only shown. The extension's `shortcuts` makes it work. */
+  readonly shortcut?: string;
+  /** For options with a swatch: how many are in a row. */
+  readonly columns?: number;
   readonly options: readonly ToolbarOption[];
 }
 
@@ -41,6 +50,10 @@ export interface ToolbarOption {
   /** Unique in its list. */
   readonly name: string;
   readonly label: string;
+  /** The CSS font its label is shown in. */
+  readonly font?: string;
+  /** A CSS color. The option is then a square of it, and the label its name. */
+  readonly swatch?: string;
   /** Only shown. The extension's `shortcuts` makes it work. */
   readonly shortcut?: string;
   /** As for a button: it must change nothing without `dispatch`. */
@@ -48,7 +61,20 @@ export interface ToolbarOption {
   readonly isActive: (state: EditorState) => boolean;
 }
 
-export type ToolbarItem = ToolbarButton | ToolbarSelect;
+/** A number that can be typed or chosen from a list, such as the size of text. */
+export interface ToolbarNumber {
+  /** Unique in one editor. */
+  readonly name: string;
+  readonly label: string;
+  readonly group: ToolbarGroup;
+  readonly choices: readonly number[];
+  /** Undefined when the selected text has several. */
+  readonly value: (state: EditorState) => number | undefined;
+  /** Makes the closest allowed number of what was typed. */
+  readonly setValue: (value: number) => Command;
+}
+
+export type ToolbarItem = ToolbarButton | ToolbarSelect | ToolbarNumber;
 
 /** The two history buttons, for whichever extension keeps the history. Icons: Lucide, ISC licence. */
 export const historyButtons = (undo: Command, redo: Command): readonly ToolbarButton[] => [

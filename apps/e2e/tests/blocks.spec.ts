@@ -120,7 +120,7 @@ for (const choose of ['Enter', 'Space']) {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('listbox')).toHaveCount(0);
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('button', { name: 'Bold' })).toBeFocused();
+    await expect(page.getByRole('combobox', { name: 'Font', exact: true })).toBeFocused();
   });
 }
 

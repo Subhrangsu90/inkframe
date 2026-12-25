@@ -6,16 +6,48 @@ export { DEFAULT_EXTENSIONS } from './default-extensions';
 export { EditorService } from './editor-service';
 export { createExtension, type EditorExtension } from './extension';
 export { blockquote, toggleBlockquote } from './extensions/blockquote/blockquote';
+export { clearFormats, clearFormatting } from './extensions/clear-formatting/clear-formatting';
+export {
+  highlight,
+  setHighlight,
+  setTextColor,
+  textColor,
+  toggleHighlight,
+} from './extensions/colors/colors';
+export {
+  fontFamily,
+  fontSize,
+  makeTextLarger,
+  makeTextSmaller,
+  setFont,
+  setFontSize,
+} from './extensions/font/font';
+export {
+  editLink,
+  isEditingLink,
+  link,
+  linkAt,
+  removeLink,
+  setLink,
+  stopEditingLink,
+  type LinkRange,
+} from './extensions/link/link';
 export { divider, insertDivider } from './extensions/divider/divider';
 export {
   bold,
   code,
   italic,
+  small,
   strike,
+  subscript,
+  superscript,
   toggleBold,
   toggleCode,
   toggleItalic,
+  toggleSmall,
   toggleStrike,
+  toggleSubscript,
+  toggleSuperscript,
   toggleUnderline,
   underline,
 } from './extensions/formatting/formatting';
@@ -39,6 +71,7 @@ export {
   type ToolbarButton,
   type ToolbarGroup,
   type ToolbarItem,
+  type ToolbarNumber,
   type ToolbarOption,
   type ToolbarSelect,
 } from './toolbar-button';
