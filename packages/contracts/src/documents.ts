@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /** One line of text. Control characters are refused; Postgres can't store all of them. */
 const Title = z

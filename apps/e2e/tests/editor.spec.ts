@@ -267,3 +267,24 @@ test('on a phone the page fills the width, and the status stays visible', async 
   expect((await editor.boundingBox())?.width).toBe(375);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
+
+test('asks for access while the connection opens, not after', async ({ page }) => {
+  const id = await newDocument(page);
+  // Connections that never open.
+  await page.addInitScript(() => {
+    window.WebSocket = class extends EventTarget {
+      readyState = 0;
+      close() {}
+      send() {}
+    } as unknown as typeof WebSocket;
+  });
+  const asked = page.waitForRequest(`**/v1/documents/${id}/collab-token`);
+  await page.goto(`/doc/${id}`);
+  await asked;
+});
+
+test('opens a document when the first request for access fails', async ({ page }) => {
+  const id = await newDocument(page);
+  await page.route(`**/v1/documents/${id}/collab-token`, (route) => route.abort(), { times: 1 });
+  await openDocument(page, id);
+});

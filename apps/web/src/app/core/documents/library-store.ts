@@ -2,7 +2,7 @@ import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Document, DocumentList } from '@nib0/contracts';
 import { ApiError, callApi } from '../api';
-import { Session } from '../session';
+import { Session, type Person } from '../session';
 
 export type Place = 'all' | 'trash';
 
@@ -44,17 +44,24 @@ export class LibraryStore {
   async refresh(place: Place): Promise<void> {
     try {
       const before = this.session.person();
-      const person = await this.session.load();
-      if (!person) return this.signIn();
-      // Someone else signed in, in another tab.
-      if (before && before.email !== person.email) this.clear();
+      const session = this.session.load().then((person) => {
+        // Someone else signed in, in another tab. Clearing also asks for the list again.
+        if (before && before.email !== person?.email) this.clear();
+        return person;
+      });
 
+      let person: Person | null;
       let changes: number;
       let answer: List;
       do {
         changes = this.changes;
         const shown = this.lists[place]()?.items.length ?? 0;
-        answer = await this.fetch(place, Math.min(Math.max(PAGE, shown), MOST));
+        // Both at once: each takes a trip to the server.
+        [person, answer] = await Promise.all([
+          session,
+          this.fetch(place, Math.min(Math.max(PAGE, shown), MOST)),
+        ]);
+        if (!person) return this.signIn();
       } while (changes !== this.changes);
       this.lists[place].set(answer);
       this.failed.set(false);

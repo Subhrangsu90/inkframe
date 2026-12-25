@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 
 /** The body of every error response (product plan, section 4.14). */
 export const ErrorBody = z.object({

@@ -36,10 +36,14 @@ const valkeyUrl = serviceUrl('VALKEY_URL');
 const NEXT = SCHEMA_VERSION + 1;
 const ORIGIN = 'http://localhost:4200';
 
-/** Browsers send `Origin` by themselves. */
+/**
+ * Browsers send `Origin` by themselves, and never throw when a connection is closed
+ * while it opens. Without the listener, that stops the whole test run.
+ */
 class BrowserSocket extends WebSocket {
   constructor(url: string) {
     super(url, { origin: ORIGIN });
+    this.on('error', () => undefined);
   }
 }
 

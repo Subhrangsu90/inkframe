@@ -130,16 +130,21 @@ test('signing out leaves no list behind', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL('/signin');
 
-  await page.route('**/api/auth/get-session', (route) => route.fulfill({ json: null }));
-  let asked = false;
-  await page.route('**/v1/documents?*', (route) => {
-    asked = true;
-    return route.continue();
+  // Both are asked for at once. The worst order: the list arrives first.
+  let end = () => undefined as void;
+  const ended = new Promise<void>((resolve) => (end = resolve));
+  await page.route('**/api/auth/get-session', async (route) => {
+    await ended;
+    await route.fulfill({ json: null });
   });
+  const list = page.waitForResponse('**/v1/documents?*');
   await page.goBack();
+  await (await list).finished();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All documents');
+  await expect(page.getByText(name)).toHaveCount(0);
+  end();
   await expect(page).toHaveURL('/signin?next=%2Fdocs');
   await expect(page.getByText(name)).toHaveCount(0);
-  expect(asked).toBe(false);
 });
 
 test.describe('on a phone', () => {

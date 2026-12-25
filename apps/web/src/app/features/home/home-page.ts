@@ -7,13 +7,16 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-home-page',
   template: `
-    <h1 class="ui-display">nib0</h1>
-    <p>Start from zero. Write together.</p>
-    <p class="flex gap-4">
-      <a class="link" href="/signin">Sign in</a>
-      <a class="link" href="/signup">Create an account</a>
-    </p>
+    <main class="mx-auto grid max-w-3xl gap-4 px-4 py-16">
+      <h1 class="ui-display">nib0</h1>
+      <p>Start from zero. Write together.</p>
+      <p
+        class="flex gap-4 *:inline-flex *:items-center max-md:*:min-h-(--nib-size-touch) pointer-coarse:*:min-h-(--nib-size-touch)"
+      >
+        <a class="link" href="/signin">Sign in</a>
+        <a class="link" href="/signup">Create an account</a>
+      </p>
+    </main>
   `,
-  host: { class: 'mx-auto grid max-w-3xl gap-4 px-4 py-16' },
 })
 export class HomePage {}

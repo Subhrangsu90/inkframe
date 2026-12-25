@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import type { Document } from '@nib0/contracts';
 import { LibraryStore } from './library-store';
 
@@ -14,6 +14,7 @@ const newDocument = (title: string, minute: number): Document => ({
 
 describe('LibraryStore', () => {
   let email: string;
+  let sessionAnswers: Promise<void> | undefined;
   let answers: (() => object | Promise<object>)[];
   let store: LibraryStore;
   const titles = () => store.list('all')?.items.map(({ title }) => title);
@@ -22,8 +23,12 @@ describe('LibraryStore', () => {
   beforeEach(() => {
     email = 'asha@example.test';
     answers = [];
+    sessionAnswers = undefined;
     vi.stubGlobal('fetch', async (path: string) => {
-      if (path === '/api/auth/get-session') return Response.json({ user: { name: 'A', email } });
+      if (path === '/api/auth/get-session') {
+        await sessionAnswers;
+        return Response.json(email ? { user: { name: 'A', email } } : null);
+      }
       return Response.json(await answers.shift()!());
     });
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -87,6 +92,8 @@ describe('LibraryStore', () => {
     let shownMeanwhile: unknown;
     answers = [
       () => page(newDocument('Private', 1)),
+      // Asked for before it is known who is signed in now, so it isn't used.
+      () => page(newDocument('Private', 1)),
       () => {
         shownMeanwhile = store.list('all');
         return page();
@@ -97,5 +104,27 @@ describe('LibraryStore', () => {
     await store.refresh('all');
     expect(shownMeanwhile).toBeNull();
     expect(titles()).toEqual([]);
+    expect(answers).toHaveLength(0);
+  });
+
+  it('asks for the list without waiting for the session, but shows it only after', async () => {
+    let answerSession = () => undefined as void;
+    sessionAnswers = new Promise((resolve) => (answerSession = resolve));
+    answers = [() => page(newDocument('Letter', 1))];
+    const refreshing = store.refresh('all');
+    await vi.waitFor(() => expect(answers).toHaveLength(0));
+    expect(store.list('all')).toBeNull();
+    answerSession();
+    await refreshing;
+    expect(titles()).toEqual(['Letter']);
+  });
+
+  it('shows nothing when the session has ended', async () => {
+    email = '';
+    answers = [() => page(newDocument('Private', 1))];
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    await store.refresh('all');
+    expect(store.list('all')).toBeNull();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/signin'], expect.anything());
   });
 });

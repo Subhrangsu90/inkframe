@@ -117,6 +117,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Headings 1 to 6, quotes, dividers and line breaks inside a paragraph, with shortcuts, Markdown and a style list in the toolbar (BLK-01); document format version 3 ([decision 0013](decisions/0013-headings-quotes-dividers.md))
 - [ ] Changing a paragraph's style while someone else types in it can lose what they type at that moment. Solve before sharing (Phase 3)
 - [x] Typing over the whole document after Ctrl+A keeps the format and the style, as in Word
+- [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 3.7 s, mostly the editor's own code. The library is just at the limit
 - [ ] The rest of text and paragraph formatting (TXT-02 to TXT-09, PAR-01 to PAR-03)
 - [ ] Lists, code, callouts
 - [ ] Tables

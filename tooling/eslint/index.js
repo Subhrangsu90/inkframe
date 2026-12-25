@@ -73,6 +73,21 @@ export default defineConfig(
     ignores: ['**/*.test.ts'],
     rules: { 'no-console': 'error' },
   },
+  // The app loads these schemas. The bundler can leave out unused parts of zod only
+  // with `* as z`; with `{ z }` it adds everything, about 50 kB more on every page.
+  {
+    files: ['packages/contracts/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ImportDeclaration[source.value="zod"] > :matches(ImportSpecifier, ImportDefaultSpecifier)',
+          message: "Use `import * as z from 'zod'`, or the app loads all of zod.",
+        },
+      ],
+    },
+  },
   ...importRules,
   noRelativePackages,
 );

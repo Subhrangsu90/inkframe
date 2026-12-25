@@ -91,6 +91,8 @@ export class LiveDocument {
   });
   private readonly socket: HocuspocusProviderWebsocket;
   private readonly provider: HocuspocusProvider;
+  /** Asked for while the connection opens, so that opening waits for one of them only. */
+  private firstToken?: Promise<string>;
   private failures = 0;
   private retryTimer?: ReturnType<typeof setTimeout>;
   private readonly onOnline = () => {
@@ -99,6 +101,9 @@ export class LiveDocument {
   };
 
   constructor(private readonly id: string) {
+    this.firstToken = this.fetchToken();
+    // It failed, so the connection asks for another when it opens.
+    this.firstToken.catch(() => (this.firstToken = undefined));
     this.socket = new HocuspocusProviderWebsocket({
       url: new URL('/collab', LIVE_SERVER || location.href.replace(/^http/, 'ws')).href,
       maxDelay: MAX_RETRY_MS,
@@ -107,7 +112,12 @@ export class LiveDocument {
       name: id,
       document: this.ydoc,
       websocketProvider: this.socket,
-      token: () => this.fetchToken(),
+      token: () => {
+        // Works once. If it is too old by now, the server says so and the next one is new.
+        const token = this.firstToken ?? this.fetchToken();
+        this.firstToken = undefined;
+        return token;
+      },
       onAuthenticated: () => {
         this.isViewOnly.set(this.provider.authorizedScope === 'readonly');
       },
