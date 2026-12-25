@@ -108,3 +108,26 @@ test('a forgotten password is replaced through the email', async ({ page }) => {
   await press(page, 'Change password');
   await expect(heading(page)).toHaveText("This link doesn't work any more");
 });
+
+test('goes to Google and back, and says so when the person cancels there', async ({ page }) => {
+  let asked: URL | undefined;
+  await page.route('https://accounts.google.com/**', (route) => {
+    asked = new URL(route.request().url());
+    const back = new URL(asked.searchParams.get('redirect_uri')!);
+    back.searchParams.set('state', asked.searchParams.get('state')!);
+    back.searchParams.set('error', 'access_denied');
+    return route.fulfill({
+      contentType: 'text/html',
+      body: `<script>location.replace(${JSON.stringify(back.href)})</script>`,
+    });
+  });
+  const path = `/doc/${randomUUID()}`;
+  await page.goto(`/signup?next=${path}`);
+  await press(page, 'Continue with Google');
+
+  await expect(page.getByRole('status')).toHaveText('You cancelled signing in with Google.');
+  expect(asked?.searchParams.get('client_id')).toBe('e2e');
+  const address = new URL(page.url());
+  expect(address.pathname).toBe('/signin');
+  expect(address.searchParams.get('next')).toBe(path);
+});

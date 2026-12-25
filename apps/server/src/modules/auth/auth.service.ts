@@ -12,10 +12,22 @@ import { existingAccountEmail, resetPasswordEmail, verificationEmail } from './a
 import * as tables from './auth.tables';
 
 interface AuthOptions {
-  config: Pick<Config, 'APP_ORIGIN' | 'AUTH_SECRET'>;
+  config: Pick<Config, 'APP_ORIGIN' | 'AUTH_SECRET' | 'GOOGLE_CLIENT_ID' | 'GOOGLE_CLIENT_SECRET'>;
   db: Db;
   sendMail: SendMail;
 }
+
+/** Google's tokens open the person's Google data. Inkframe needs none, so it keeps none. */
+const withoutTokens = async <Account extends object>(account: Account) => ({
+  data: {
+    ...account,
+    accessToken: null,
+    refreshToken: null,
+    idToken: null,
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+  },
+});
 
 /** Sign-up, sign-in, verification, password reset and sessions (product plan, 9.3). */
 const createAuth = ({ config, db, sendMail }: AuthOptions) => {
@@ -25,6 +37,20 @@ const createAuth = ({ config, db, sendMail }: AuthOptions) => {
   const sendLater = (mail: Mail) => {
     sendMail(mail).catch((error: unknown) => log.error('email could not be sent', { error }));
   };
+
+  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = config;
+  const google = clientId &&
+    clientSecret && {
+      clientId,
+      clientSecret,
+      // On a shared computer Google would otherwise pick the last person.
+      prompt: 'select_account' as const,
+      includeGrantedScopes: false,
+      disableIdTokenSignIn: true,
+      requireEmailVerification: true,
+      // The picture's address would tell Google who looks at it, and when.
+      mapProfileToUser: () => ({ image: undefined }),
+    };
 
   return betterAuth({
     appName: 'Inkframe',
@@ -70,6 +96,20 @@ const createAuth = ({ config, db, sendMail }: AuthOptions) => {
     // A reset token is only useful to whoever got the email, not to someone who
     // reads the database.
     verification: { storeIdentifier: 'hashed' },
+
+    socialProviders: google ? { google } : {},
+    account: {
+      updateAccountOnSignIn: false,
+      // Google joins an account only when that account's email is verified. Otherwise
+      // someone could sign up with another person's address, wait until they come
+      // with Google, and share their account.
+      accountLinking: { requireLocalEmailVerified: true },
+    },
+    databaseHooks: {
+      account: { create: { before: withoutTokens }, update: { before: withoutTokens } },
+    },
+    // For a Google sign-in that can't be traced to where it began.
+    onAPIError: { errorURL: `${config.APP_ORIGIN}/signin?google=1` },
 
     // Refuses known breached passwords. Only five characters of a hash leave the
     // server. If the service is down, choosing a password fails; signing in works.

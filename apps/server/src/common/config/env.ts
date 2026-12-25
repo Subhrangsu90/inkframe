@@ -25,6 +25,13 @@ const Env = z
     /** The mail server. */
     SMTP_URL: z.url({ protocol: /^smtps?$/ }),
     MAIL_FROM: z.string().min(1),
+    /** Signing in with Google. Without both, or with both empty, that button answers that it isn't set up. */
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
+  })
+  .refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
+    path: ['GOOGLE_CLIENT_SECRET'],
+    error: 'GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET belong together: set both or neither',
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.AUTH_SECRET !== DEV_AUTH_SECRET, {
     path: ['AUTH_SECRET'],

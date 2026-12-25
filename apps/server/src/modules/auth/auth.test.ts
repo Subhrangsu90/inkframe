@@ -44,7 +44,12 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
 
   const appDb = connect(appUrl ?? '');
   const auth = createAuth({
-    config: { APP_ORIGIN: ORIGIN, AUTH_SECRET: 'a-secret-used-only-by-these-tests' },
+    config: {
+      APP_ORIGIN: ORIGIN,
+      AUTH_SECRET: 'a-secret-used-only-by-these-tests',
+      GOOGLE_CLIENT_ID: 'google-id',
+      GOOGLE_CLIENT_SECRET: 'google-secret',
+    },
     db: appDb,
     sendMail: (mail) => sendMail(mail),
   });
@@ -78,11 +83,14 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
 
   // The breached password service is replaced, so tests never call it.
   let breachService: () => Response;
+  // Google's answer to a code. It is also replaced.
+  let googleTokens: () => Response;
   const realFetch = globalThis.fetch;
   beforeEach(() => {
     breachService = () => new Response('0000000000000000000000000000000000A:1');
     vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : String(input);
+      if (url.startsWith('https://oauth2.googleapis.com/')) return googleTokens();
       return url.startsWith('https://api.pwnedpasswords.com/')
         ? breachService()
         : realFetch(input, init);
@@ -334,6 +342,138 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
     expect(text).toContain('ECONNREFUSED');
     expect(text).not.toContain(email);
     log.mockRestore();
+  });
+
+  describe('with Google', () => {
+    const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    /** Google knows this person from now on, and sends their profile. */
+    const googleIs = (profile: { sub: string; email: string; email_verified?: boolean }) => {
+      const claims = { name: 'Asha', picture: 'https://google.test/a.png', email_verified: true };
+      const idToken = `${encode({ alg: 'RS256' })}.${encode({ ...claims, ...profile })}.signature`;
+      googleTokens = () =>
+        Response.json({
+          access_token: 'google-access-token',
+          refresh_token: 'google-refresh-token',
+          id_token: idToken,
+          expires_in: 3600,
+          scope: 'openid email profile',
+          token_type: 'Bearer',
+        });
+    };
+    const start = async () => {
+      const res = await post('/sign-in/social', {
+        provider: 'google',
+        callbackURL: '/doc/1',
+        errorCallbackURL: '/signin?google=1',
+      });
+      expect(res.status).toBe(200);
+      const { url } = (await res.json()) as { url: string };
+      return { google: new URL(url), cookie: cookieOf(res) };
+    };
+    const comeBack = (state: string, cookie: string, answer = 'code=a-code') =>
+      fetch(`${base}/api/auth/callback/google?state=${state}&${answer}`, {
+        headers: { cookie },
+        redirect: 'manual',
+      });
+    const continueWithGoogle = async () => {
+      const { google, cookie } = await start();
+      return comeBack(google.searchParams.get('state')!, cookie);
+    };
+    const accountsOf = (email: string) =>
+      tableOwner
+        .select({ account, user })
+        .from(account)
+        .innerJoin(user, eq(user.id, account.userId))
+        .where(eq(user.email, email));
+
+    it('creates an account, then signs in to the same one, and keeps no Google token', async () => {
+      const email = newEmail();
+      googleIs({ sub: randomUUID(), email });
+      const first = await continueWithGoogle();
+      expect(first.status).toBe(302);
+      expect(first.headers.get('location')).toBe('/doc/1');
+      const person = await (await me(cookieOf(first))).json();
+      expect(person).toMatchObject({ email, name: 'Asha' });
+
+      const second = await continueWithGoogle();
+      expect(await (await me(cookieOf(second))).json()).toEqual(person);
+      const rows = await accountsOf(email);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]!.user.image).toBeNull();
+      expect(rows[0]!.account).toMatchObject({
+        providerId: 'google',
+        accessToken: null,
+        refreshToken: null,
+        idToken: null,
+      });
+    });
+
+    it('asks Google only for the name and email, and to choose an account', async () => {
+      const { google } = await start();
+      expect(google.origin).toBe('https://accounts.google.com');
+      expect(google.searchParams.get('scope')).toBe('email profile openid');
+      expect(google.searchParams.get('prompt')).toBe('select_account');
+      expect(google.searchParams.get('redirect_uri')).toBe(`${ORIGIN}/api/auth/callback/google`);
+    });
+
+    it('joins an account whose email is verified, and its password still works', async () => {
+      const { email } = await register();
+      googleIs({ sub: randomUUID(), email });
+      const res = await continueWithGoogle();
+      expect(await (await me(cookieOf(res))).json()).toMatchObject({ email, name: 'Test' });
+      expect((await accountsOf(email)).map((row) => row.account.providerId).sort()).toEqual([
+        'credential',
+        'google',
+      ]);
+      expect((await signIn(email)).status).toBe(200);
+    });
+
+    it('does not join an account whose email is not verified', async () => {
+      const email = newEmail();
+      await signUp(email);
+      googleIs({ sub: randomUUID(), email });
+      const res = await continueWithGoogle();
+      expect(res.headers.get('location')).toBe('/signin?google=1&error=account_not_linked');
+      expect(cookieOf(res)).not.toContain('session_token');
+      expect((await accountsOf(email)).map((row) => row.account.providerId)).toEqual([
+        'credential',
+      ]);
+    });
+
+    it('gives no session for an email Google has not verified', async () => {
+      const { email } = await register();
+      googleIs({ sub: randomUUID(), email, email_verified: false });
+      const taken = await continueWithGoogle();
+      expect(taken.headers.get('location')).toContain('error=account_not_linked');
+      googleIs({ sub: randomUUID(), email: newEmail(), email_verified: false });
+      const fresh = await continueWithGoogle();
+      expect(fresh.headers.get('location')).toContain('error=email_not_verified');
+      for (const res of [taken, fresh]) expect(cookieOf(res)).not.toContain('session_token');
+    });
+
+    it('refuses an answer that this browser did not ask for, or a second time', async () => {
+      googleIs({ sub: randomUUID(), email: newEmail() });
+      const { google, cookie } = await start();
+      const state = google.searchParams.get('state')!;
+      const elsewhere = await comeBack(state, '');
+      expect(elsewhere.headers.get('location')).toContain('/signin?google=1&error=');
+      expect(cookieOf(elsewhere)).not.toContain('session_token');
+
+      expect(cookieOf(await comeBack(state, cookie))).toContain('session_token');
+      const again = await comeBack(state, cookie);
+      expect(again.headers.get('location')).toBe(`${ORIGIN}/signin?google=1&error=state_mismatch`);
+    });
+
+    it('goes back to the sign-in page when the person cancels', async () => {
+      const { google, cookie } = await start();
+      const res = await comeBack(google.searchParams.get('state')!, cookie, 'error=access_denied');
+      expect(res.headers.get('location')).toBe('/signin?google=1&error=access_denied');
+    });
+
+    it('never leads to another website', async () => {
+      const social = { provider: 'google', callbackURL: 'https://evil.test' };
+      expect((await post('/sign-in/social', social)).status).toBe(403);
+    });
   });
 
   it('gives inkframe_system no access to any sign-in table', async () => {

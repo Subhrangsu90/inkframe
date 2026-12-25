@@ -23,6 +23,14 @@ export const newPasswordRules = (path: SchemaPath<string>): void => {
   });
 };
 
+/** What to say when Better Auth can't answer. */
+export const authProblem = (error: unknown): string => {
+  if (!(error instanceof ApiError)) return UNREACHABLE;
+  return error.status === 429
+    ? 'Too many attempts. Wait a few seconds, then try again.'
+    : 'Something went wrong on our side. Try again.';
+};
+
 /**
  * Asks Better Auth. The answer is the error to show, or undefined when it worked.
  * `known` are the refusals the page has its own words for.
@@ -36,13 +44,8 @@ export const askAuth = async (
     await callApi('POST', `/api/auth${path}`, body);
     return undefined;
   } catch (error) {
-    if (!(error instanceof ApiError)) {
-      return failure(UNREACHABLE);
-    }
-    if (error.status === 429) {
-      return failure('Too many attempts. Wait a few seconds, then try again.');
-    }
-    return known(error.code) ?? failure('Something went wrong on our side. Try again.');
+    const refusal = error instanceof ApiError ? known(error.code) : undefined;
+    return refusal ?? failure(authProblem(error));
   }
 };
 

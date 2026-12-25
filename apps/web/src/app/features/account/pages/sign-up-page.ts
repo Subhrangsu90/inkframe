@@ -13,12 +13,13 @@ import {
   passwordRefusal,
 } from '../account-form';
 import { AccountFrame } from '../account-frame';
+import { GoogleButton } from '../google-button';
 import { FormError } from '../../../shared/ui/form-error';
 
 /** `/signup` */
 @Component({
   selector: 'if-sign-up-page',
-  imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, RouterLink],
+  imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, GoogleButton, RouterLink],
   template: `
     @if (sent()) {
       <!-- The same for an address that has an account: its owner gets another email. -->
@@ -34,6 +35,7 @@ import { FormError } from '../../../shared/ui/form-error';
       </if-account-frame>
     } @else {
       <if-account-frame heading="Create an account">
+        <if-google-button [next]="next()" />
         <form class="grid gap-4" [formRoot]="form">
           <if-field label="Name" autocomplete="name" [formField]="form.name" />
           <if-field label="Email" type="email" autocomplete="username" [formField]="form.email" />

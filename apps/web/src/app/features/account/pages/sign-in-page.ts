@@ -7,12 +7,13 @@ import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import { askAuth, emailRules } from '../account-form';
 import { AccountFrame } from '../account-frame';
+import { GoogleButton, googleProblem } from '../google-button';
 import { FormError } from '../../../shared/ui/form-error';
 
 /** `/signin`. The inputs come from the address. */
 @Component({
   selector: 'if-sign-in-page',
-  imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, RouterLink],
+  imports: [AccountFrame, Button, Field, FormError, FormField, FormRoot, GoogleButton, RouterLink],
   template: `
     @if (unverified()) {
       <if-account-frame heading="Verify your email first">
@@ -27,6 +28,7 @@ import { FormError } from '../../../shared/ui/form-error';
         @if (notice(); as text) {
           <p class="rounded-surface bg-info-soft p-3" role="status">{{ text }}</p>
         }
+        <if-google-button [next]="next()" />
         <form class="grid gap-4" [formRoot]="form">
           <if-field label="Email" type="email" autocomplete="username" [formField]="form.email" />
           <if-field
@@ -58,6 +60,8 @@ export class SignInPage {
   /** Set by the link in the verification email, together with `error` when it failed. */
   readonly verified = input<string>();
   readonly error = input<string>();
+  /** Set, with `error`, when signing in with Google didn't work. */
+  readonly google = input<string>();
   /** Set after choosing a new password. */
   readonly reset = input<string>();
 
@@ -65,7 +69,9 @@ export class SignInPage {
   protected readonly unverified = signal(false);
 
   protected readonly notice = computed(() => {
-    if (this.error()) {
+    const error = this.error();
+    if (this.google() && error) return googleProblem(error);
+    if (error) {
       return "That link doesn't work any more. Sign in, and we'll send you a new one if you need it.";
     }
     if (this.verified()) return 'Your email is verified. You can sign in now.';

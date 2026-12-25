@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 0, step 8: design. Staging is online ([staging.md](staging.md)). Of step 4, only Google sign-in is open; it needs keys.
+**Now:** the end of Phase 0. Open: one sign-in with the real Google. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -51,7 +51,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 **4. Server**
 
 - [x] Email and password: sign-up, verification, sign-in, reset, sign-out (server only; the screens come with step 8)
-- [ ] Google sign-in (needs keys)
+- [x] Google sign-in: joins an existing account only when its email is verified, and keeps none of Google's tokens. Tested with a stand-in for Google
+- [ ] Signed in once with the real Google, locally and on staging (needs the redirect addresses in Google's console, [staging.md](staging.md))
 - [x] `documents` table, first migration and row-level security
 - [x] `documents` REST routes: create, list, open, rename, trash, restore
 - [x] Access function, with all four roles; only the owner can hold one until sharing (Phase 3)
@@ -82,13 +83,13 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 - [x] Design tokens in the app: light and dark, fonts, Tailwind ([decision 0009](decisions/0009-design-tokens-in-code.md))
 - [ ] Tokens mapped to Angular Material, with the first screen that uses it
-- [ ] Six key screens in both themes
-  - [x] Sign-in: create an account, verify, sign in, reset the password (Google follows with its keys, the email link in Phase 2)
+- [x] Six key screens in both themes: three built, three designed in `docs/design-system` and built with their features
+  - [x] Sign-in: create an account, verify, sign in, reset the password (the email link follows in Phase 2)
   - [x] Library: all documents, trash, new, rename, restore, grid and list, phone layout. Typing in a document updates its "Edited" time. Search, sorting, folders, templates and deleting for good follow in Phase 2
   - [x] Editor: the page on the desk, a name that can be changed, save status, messages, and the way back to the library. The toolbar, ruler, outline and status bar come with their features in Phase 1, Share with its dialog
-  - [ ] Share dialog
-  - [ ] Page setup
-  - [ ] Phone editor
+  - [x] Share dialog: designed; built with sharing in Phase 3
+  - [x] Page setup: designed; built with pages in Phase 1
+  - [x] Phone editor: designed, and the page already fits a phone; the toolbar above the keyboard comes in Phase 1
 
 **Gate**
 

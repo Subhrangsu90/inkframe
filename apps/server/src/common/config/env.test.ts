@@ -34,6 +34,15 @@ describe('loadConfig', () => {
     expect(() => loadConfig({})).toThrow(/DATABASE_URL[\s\S]*DATABASE_SYSTEM_URL[\s\S]*VALKEY_URL/);
   });
 
+  it('takes the Google keys only as a pair', () => {
+    const keys = { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret' };
+    expect(loadConfig({ ...required, ...keys })).toMatchObject(keys);
+    const empty = { GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '' };
+    expect(loadConfig({ ...required, ...empty })).toMatchObject(empty);
+    expect(() => loadConfig({ ...required, GOOGLE_CLIENT_ID: 'id' })).toThrow(/GOOGLE_CLIENT/);
+    expect(() => loadConfig({ ...required, GOOGLE_CLIENT_SECRET: 's' })).toThrow(/GOOGLE_CLIENT/);
+  });
+
   it('refuses a short secret', () => {
     expect(() => loadConfig({ ...required, AUTH_SECRET: 'short' })).toThrow(/AUTH_SECRET/);
   });

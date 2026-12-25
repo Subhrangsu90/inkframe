@@ -46,7 +46,7 @@ const session = pgTable(
   (table) => [index('session_user_idx').on(table.userId), openToApp('session')],
 );
 
-/** One way to sign in: a password, or later Google or GitHub. */
+/** One way to sign in: a password or Google, later GitHub. The token columns stay empty. */
 const account = pgTable(
   'account',
   {

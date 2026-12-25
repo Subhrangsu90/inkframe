@@ -50,8 +50,18 @@ Don't create the roles in Neon's console: roles made there can bypass row-level 
 | `AUTH_SECRET`, `ORIGIN_SECRET` | From `.env.staging` |
 | `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:2465`. Not port 465: free Render services can't reach it |
 | `MAIL_FROM` | `Inkframe <onboarding@resend.dev>` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From step 7. Until then, only "Continue with Google" doesn't work |
 
 **6. Vercel, second half.** Set `SERVER_URL` to the address Render shows, and deploy again.
+
+**7. Google.** In [Google's console](https://console.cloud.google.com/auth/clients), open the project's "Web application" client and add these under "Authorized redirect URIs":
+
+```text
+http://localhost:4200/api/auth/callback/google
+https://YOUR-APP.vercel.app/api/auth/callback/google
+```
+
+Put the client's id and secret in Render's Environment page, and in `apps/server/.env` for local use. While the project's audience is "Testing", only the test users listed there can sign in.
 
 ## Check it
 

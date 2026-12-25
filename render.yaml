@@ -40,6 +40,10 @@ services:
         sync: false
       - key: MAIL_FROM
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
 
   # Loses its jobs in a restart. The worker finds unmerged edits again by itself.
   - type: keyvalue

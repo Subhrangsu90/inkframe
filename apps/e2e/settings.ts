@@ -38,6 +38,9 @@ export const serverEnv = {
   NODE_ENV: 'development',
   PORT: String(SERVER_PORT),
   APP_ORIGIN: webUrl,
+  // Made up: the tests answer in Google's place.
+  GOOGLE_CLIENT_ID: 'e2e',
+  GOOGLE_CLIENT_SECRET: 'e2e',
   DATABASE_URL: testDatabase('DATABASE_URL'),
   DATABASE_SYSTEM_URL: testDatabase('DATABASE_SYSTEM_URL'),
   DATABASE_OWNER_URL: ownerUrl,
