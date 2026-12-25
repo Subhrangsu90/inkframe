@@ -22,6 +22,7 @@ export {
 export { hardBreak, insertHardBreak } from './extensions/hard-break/hard-break';
 export { heading, setHeading, setParagraph } from './extensions/heading/heading';
 export { history } from './extensions/history/history';
+export { indentItem, list, outdentItem, toggleList, toggleTask } from './extensions/list/list';
 export { changeSetup, createSetup, type EditorSetup } from './setup';
 export {
   historyButtons,

@@ -32,6 +32,80 @@
   font-family: var(--font-serif);
   font-style: italic;
 }
+.nib-document :is(ul, ol) {
+  padding-left: 24px;
+}
+.nib-document ul {
+  list-style: disc;
+}
+.nib-document ul ul {
+  list-style: circle;
+}
+.nib-document ul ul ul {
+  list-style: square;
+}
+.nib-document ol {
+  list-style: decimal;
+}
+.nib-document ol ol {
+  list-style: lower-alpha;
+}
+.nib-document ol ol ol {
+  list-style: lower-roman;
+}
+.nib-document li + li,
+.nib-document li > div > :is(ul, ol):not(:first-child) {
+  margin-top: 4px;
+}
+.nib-document li > div > :not(:first-child, ul, ol) {
+  margin-top: 10px;
+}
+.nib-document li > input {
+  display: none;
+}
+.nib-document ul[data-kind='task'] {
+  padding-left: 0;
+  list-style: none;
+}
+.nib-document ul[data-kind='task'] > li {
+  display: flex;
+  gap: var(--nib-space-2);
+}
+.nib-document ul[data-kind='task'] > li > div {
+  flex: 1;
+  min-width: 0;
+}
+.nib-document ul[data-kind='task'] > li > input {
+  display: block;
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  /* In the middle of the first line. */
+  margin: calc((1lh - 18px) / 2) 0 0;
+  border: 1.5px solid var(--nib-control);
+  border-radius: 3px;
+  background: var(--nib-page) center / 14px no-repeat;
+  line-height: inherit;
+  cursor: pointer;
+}
+.nib-document ul[data-kind='task'] > li > input:checked {
+  border-color: var(--nib-accent-text);
+  background-color: var(--nib-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+.nib-document[aria-readonly='true'] ul[data-kind='task'] > li > input {
+  cursor: default;
+}
+/* A larger area to tap. It reaches into the margin, and stops at the items above and below. */
+@media (pointer: coarse) {
+  .nib-document ul[data-kind='task'] > li > input::before {
+    content: '';
+    position: absolute;
+    inset: -4px -6px -4px -20px;
+  }
+}
 /* The space above and below belongs to it, so that it is easy to click. */
 .nib-document hr {
   height: auto;

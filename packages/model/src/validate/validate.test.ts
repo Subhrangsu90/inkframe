@@ -4,6 +4,8 @@ import { DEFAULT_LIMITS, validateDocument, type DocumentLimits } from './index';
 
 const text = (value: string, extra: object = {}) => ({ type: 'text', text: value, ...extra });
 const paragraph = (...content: unknown[]) => ({ type: 'paragraph', content });
+const item = () => ({ type: 'list_item', content: [paragraph()] });
+const list = (attrs: object, ...content: unknown[]) => ({ type: 'list', attrs, content });
 const doc = (...content: unknown[]) => ({ type: 'doc', content });
 
 function code(input: unknown, limits?: DocumentLimits): string {
@@ -68,6 +70,17 @@ describe('refused documents', () => {
     ['a paragraph in a heading', doc({ type: 'heading', content: [paragraph()] })],
     ['text in a divider', doc({ type: 'divider', content: [text('a')] })],
     ['a hard break outside a paragraph', doc({ type: 'hard_break' })],
+    ['a list without an item', doc({ type: 'list' })],
+    ['an item without a block', doc(list({}, { type: 'list_item' }))],
+    ['a paragraph directly in a list', doc(list({}, paragraph()))],
+    ['an item outside a list', doc(item())],
+    ...[{ kind: 'dots' }, { kind: null }, { start: -1 }, { start: 1.5 }, { start: 40_000 }].map(
+      (attrs): [string, unknown] => [
+        `a list with ${JSON.stringify(attrs)}`,
+        doc(list(attrs, item())),
+      ],
+    ),
+    ['an item that is half checked', doc(list({}, { ...item(), attrs: { checked: 'mixed' } }))],
     ...[0, 7, 1.5, '1', null].map((level): [string, unknown] => [
       `a heading of level ${JSON.stringify(level)}`,
       doc({ type: 'heading', attrs: { level } }),

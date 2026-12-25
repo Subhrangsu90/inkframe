@@ -1,7 +1,14 @@
 import type { Command, EditorState } from 'prosemirror-state';
 
 /** From left to right. Inside a group, items keep the order of their extensions. */
-export const TOOLBAR_GROUPS = ['history', 'style', 'marks', 'paragraph', 'insert'] as const;
+export const TOOLBAR_GROUPS = [
+  'history',
+  'style',
+  'marks',
+  'paragraph',
+  'lists',
+  'insert',
+] as const;
 export type ToolbarGroup = (typeof TOOLBAR_GROUPS)[number];
 
 /** A button that an extension puts in the toolbar. */

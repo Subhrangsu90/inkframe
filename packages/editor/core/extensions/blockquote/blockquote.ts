@@ -1,23 +1,30 @@
-import { lift } from 'prosemirror-commands';
 import { wrappingInputRule } from 'prosemirror-inputrules';
 import { NodeRange } from 'prosemirror-model';
 import type { Command, EditorState } from 'prosemirror-state';
+import { liftTarget } from 'prosemirror-transform';
 import { createExtension } from '../../extension';
 
-/** Whether the whole selection is inside one quote. */
-const isQuoted = ({ schema, selection: { $from, $to } }: EditorState): boolean => {
-  for (let depth = $from.sharedDepth($to.pos); depth > 0; depth--) {
-    if ($from.node(depth).type === schema.nodes['blockquote']) return true;
-  }
-  return false;
-};
+/** The selected blocks of the innermost quote that holds the whole selection. */
+const quotedBlocks = ({ schema, selection: { $from, $to } }: EditorState): NodeRange | null =>
+  $from.blockRange($to, ({ type }) => type === schema.nodes['blockquote']);
 
 /** Puts the selected blocks in a quote, or takes them out of it. */
 export const toggleBlockquote: Command = (state, dispatch) => {
-  if (isQuoted(state)) return lift(state, dispatch);
-  const type = state.schema.nodes['blockquote'];
-  const { tr, selection } = state;
-  const range = selection.$from.blockRange(selection.$to);
+  const { tr, selection, schema } = state;
+  const quoted = quotedBlocks(state);
+  if (quoted) {
+    const target = liftTarget(quoted);
+    if (target === null) return false;
+    dispatch?.(tr.lift(quoted, target).scrollIntoView());
+    return true;
+  }
+
+  const type = schema.nodes['blockquote'];
+  // Several items of a list can't be in a quote, but the list they are in can.
+  const range = selection.$from.blockRange(
+    selection.$to,
+    (node) => node.type !== schema.nodes['list'],
+  );
   if (!range) return false;
   const { parent, startIndex, endIndex, depth } = range;
   if (!parent.canReplaceWith(startIndex, endIndex, type)) return false;
@@ -50,7 +57,7 @@ export const blockquote = createExtension({
       icon: 'M17 5H3M21 12H8M21 19H8M3 12v7',
       group: 'paragraph',
       command: toggleBlockquote,
-      isActive: isQuoted,
+      isActive: (state) => quotedBlocks(state) !== null,
     },
   ],
 });

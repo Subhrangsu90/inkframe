@@ -1,11 +1,15 @@
 import {
   createSetup,
+  indentItem,
   DEFAULT_EXTENSIONS,
   insertDivider,
   insertHardBreak,
+  outdentItem,
   setHeading,
   setParagraph,
   toggleBlockquote,
+  toggleList,
+  toggleTask,
   type ToolbarSelect,
 } from '@nib0-ui/editor/core';
 import { schema } from '@nib0-ui/model';
@@ -180,6 +184,225 @@ describe('blocks', () => {
       expect(press(open('<p>a</p><blockquote><p>|b</p></blockquote>'), 'Backspace')).toBe(
         '<p>a</p><p>|b</p>',
       );
+    });
+  });
+
+  describe('lists', () => {
+    const li = (text: string, checked = false) =>
+      `<li${checked ? ' data-checked="true"' : ''}><p>${text}</p></li>`;
+    const ul = (...items: string[]) => `<ul>${items.join('')}</ul>`;
+    const ol = (...items: string[]) => `<ol>${items.join('')}</ol>`;
+    const tasks = (...items: string[]) => `<ul data-kind="task">${items.join('')}</ul>`;
+    const nested = (text: string, inner: string) => `<li><p>${text}</p>${inner}</li>`;
+    const all = (view: EditorView) =>
+      view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc)));
+
+    it('each selected block becomes an item, and goes back', () => {
+      const plain = '<p>|a</p><h2>b</h2><p>c|</p><p>d</p>';
+      const made = '<ul><li><p>a</p></li><li><h2>b</h2></li><li><p>c</p></li></ul><p>d</p>';
+      const view = open(plain);
+      expect(toggleList('bullet')(view.state, view.dispatch)).toBe(true);
+      expect(html(view)).toBe(made);
+      toggleList('bullet')(view.state, view.dispatch);
+      expect(html(view)).toBe(plain.replaceAll('|', ''));
+    });
+
+    it('another kind keeps the items, their text and what is checked', () => {
+      expect(run(ul(li('<em>a</em>'), li('b|')), toggleList('ordered'))).toBe(
+        ol(li('<em>a</em>'), li('b|')),
+      );
+      expect(run(tasks(li('a', true), li('b|')), toggleList('bullet'))).toBe(
+        ul(li('a', true), li('b|')),
+      );
+      expect(run(ul(li('x'), nested('a', ol(li('b|')))), toggleList('task'))).toBe(
+        ul(li('x'), nested('a', tasks(li('b|')))),
+      );
+    });
+
+    it('one item leaves the list, also from an inner one', () => {
+      expect(run(ul(li('a'), li('b|'), li('c')), toggleList('bullet'))).toBe(
+        `${ul(li('a'))}<p>b|</p>${ul(li('c'))}`,
+      );
+      expect(run(ul(nested('a', ul(li('b|')))), toggleList('bullet'))).toBe(
+        `${ul(li('a'))}<p>b|</p>`,
+      );
+    });
+
+    it('lists that touch the new one join it, but other kinds do not', () => {
+      expect(run(`${ul(li('a'))}<p>b|</p>${ul(li('c'))}`, toggleList('bullet'))).toBe(
+        ul(li('a'), li('b|'), li('c')),
+      );
+      expect(run(`${ol(li('a'))}<p>b|</p>`, toggleList('bullet'))).toBe(ol(li('a')) + ul(li('b|')));
+      expect(run(`<p>|a</p>${ol(li('b'))}<p>c|</p>`, toggleList('task'))).toBe(
+        tasks(li('a'), li('b'), li('c')),
+      );
+    });
+
+    it('work on the whole document, and leave dividers between them', () => {
+      const view = open('<p>a</p><hr><p>b</p><p>c</p>');
+      all(view);
+      toggleList('ordered')(view.state, view.dispatch);
+      expect(html(view)).toBe(`${ol(li('a'))}<hr>${ol(li('b'), li('c'))}`);
+      all(view);
+      toggleList('ordered')(view.state, view.dispatch);
+      expect(html(view)).toBe('<p>a</p><hr><p>b</p><p>c</p>');
+      const divider = open('<hr>');
+      all(divider);
+      expect(toggleList('bullet')(divider.state, undefined)).toBe(false);
+    });
+
+    it.each([
+      ['- ', ul(li('a|'))],
+      ['* ', ul(li('a|'))],
+      ['1. ', ol(li('a|'))],
+      ['1) ', ol(li('a|'))],
+      ['7. ', `<ol start="7">${li('a|')}</ol>`],
+      ['[ ] ', tasks(li('a|'))],
+      ['[] ', tasks(li('a|'))],
+      ['[x] ', tasks(li('a|', true))],
+      ['- [ ] ', tasks(li('a|'))],
+      ['- [x] ', tasks(li('a|', true))],
+      ['- - ', ul(li('- a|'))],
+    ])('typing "%s" starts one', (signs, result) => {
+      expect(type(open('<p>|</p>'), `${signs}a`)).toBe(result);
+    });
+
+    it('typing continues the list above when the kind and the number fit', () => {
+      expect(type(open(`${ol(li('a'), li('b'))}<p>|</p>`), '3. ')).toBe(
+        ol(li('a'), li('b'), li('|')),
+      );
+      expect(type(open(`${ol(li('a'))}<p>|</p>`), '1. ')).toBe(ol(li('a')) + ol(li('|')));
+      expect(type(open(`${ul(li('a'))}<p>|</p>`), '1. ')).toBe(ul(li('a')) + ol(li('|')));
+    });
+
+    it('signs in a heading, after text or in a longer list stay text', () => {
+      expect(type(open('<h1>|</h1>'), '1. a')).toBe('<h1>1. a|</h1>');
+      expect(type(open('<p>a|</p>'), ' - b')).toBe('<p>a - b|</p>');
+      expect(type(open(ul(li('a'), li('|'))), '[ ] b')).toBe(ul(li('a'), li('[ ] b|')));
+    });
+
+    it('Backspace right after typing takes the list back', () => {
+      const view = open('<p>|</p>');
+      type(view, '1. ');
+      expect(press(view, 'Backspace')).toBe('<p>1. |</p>');
+    });
+
+    it('Enter makes a new item, and leaves the list from an empty one', () => {
+      expect(press(open(ul(li('a|b'))), 'Enter')).toBe(ul(li('a'), li('|b')));
+      expect(press(open(ul(li('a'), li('|'))), 'Enter')).toBe(`${ul(li('a'))}<p>|</p>`);
+      expect(press(open(ul(li('a'), li('|'), li('b'))), 'Enter')).toBe(
+        `${ul(li('a'))}<p>|</p>${ul(li('b'))}`,
+      );
+      expect(press(open(ul(nested('a', ul(li('b'), li('|'))))), 'Enter')).toBe(
+        ul(nested('a', ul(li('b'))), li('|')),
+      );
+      expect(press(open('<ul><li><h2>a|</h2></li></ul>'), 'Enter')).toBe(
+        '<ul><li><h2>a</h2></li><li><p>|</p></li></ul>',
+      );
+      expect(press(open('<ul><li><p>a</p><p>|</p></li></ul>'), 'Enter')).toBe(ul(li('a'), li('|')));
+      expect(press(open(ul(li('a|b'), li('c'), li('d|e'))), 'Enter')).toBe(ul(li('a'), li('|e')));
+    });
+
+    it('a new task is not done, and Enter at the start keeps the check with its text', () => {
+      expect(press(open(tasks(li('a|', true))), 'Enter')).toBe(tasks(li('a', true), li('|')));
+      expect(press(open(tasks(li('a|b', true))), 'Enter')).toBe(tasks(li('a', true), li('|b')));
+      expect(press(open(tasks(li('|a', true))), 'Enter')).toBe(tasks(li(''), li('|a', true)));
+    });
+
+    it('Tab and Shift+Tab nest items, and the inner list has the same kind', () => {
+      const flat = tasks(li('a'), li('b|', true));
+      const deep = tasks(nested('a', tasks(li('b|', true))));
+      expect(run(flat, indentItem)).toBe(deep);
+      const view = open(flat);
+      expect(press(view, 'Tab')).toBe(deep);
+      expect(press(view, 'Tab')).toBe(deep);
+      expect(press(view, 'Tab', { shiftKey: true })).toBe(flat);
+      expect(press(view, ']', { ctrlKey: true })).toBe(deep);
+      expect(press(view, '[', { ctrlKey: true })).toBe(flat);
+      expect(run(ol(nested('a', ul(li('b'))), li('c|')), indentItem)).toBe(
+        ol(nested('a', ul(li('b'), li('c|')))),
+      );
+      expect(run(ul(li('a|')), outdentItem)).toBe('<p>a|</p>');
+      expect(run('<p>a|</p>', indentItem)).toBe(false);
+      expect(run('<p>a|</p>', outdentItem)).toBe(false);
+    });
+
+    it('Tab leaves the editor outside lists, and after Esc', () => {
+      const handled = (view: EditorView, key: string, more: KeyboardEventInit = {}) => {
+        const event = new KeyboardEvent('keydown', { key, cancelable: true, ...more });
+        return view.someProp('handleKeyDown', (handle) => handle(view, event)) ?? false;
+      };
+      expect(handled(open('<p>a|</p>'), 'Tab')).toBe(false);
+      const view = open(ul(li('a'), li('b|')));
+      expect(handled(view, 'Tab')).toBe(true);
+      handled(view, 'Escape');
+      handled(view, 'Shift', { shiftKey: true });
+      expect(handled(view, 'Tab', { shiftKey: true })).toBe(false);
+      expect(handled(view, 'Tab', { shiftKey: true })).toBe(true);
+    });
+
+    it('Backspace takes an item out, and then joins its text to the item above', () => {
+      const view = open(ol(li('a'), li('|b'), li('c')));
+      expect(press(view, 'Backspace')).toBe(`${ol(li('a'))}<p>|b</p>${ol(li('c'))}`);
+      expect(press(view, 'Backspace')).toBe(ol(li('a|b'), li('c')));
+      const empty = open(`${ul(nested('a', ul(li('b'))))}<p>|</p>`);
+      expect(press(empty, 'Backspace')).toBe(ul(nested('a', ul(li('b|')))));
+    });
+
+    it('Delete at the end of an item joins the text of the next', () => {
+      expect(press(open(ul(li('a|'), li('b'), li('c'))), 'Delete')).toBe(ul(li('a|b'), li('c')));
+      expect(press(open(`${ul(li('a|'))}<p>b</p>`), 'Delete')).toBe(ul(li('a|b')));
+    });
+
+    it('Ctrl+Enter checks the selected tasks, and unchecks them when all are', () => {
+      const view = open(tasks(li('a|', true), li('b|'), li('c')));
+      press(view, 'Enter', { ctrlKey: true });
+      expect(html(view)).toBe(tasks(li('a', true), li('b', true), li('c')));
+      press(view, 'Enter', { ctrlKey: true });
+      expect(html(view)).toBe(tasks(li('a'), li('b'), li('c')));
+      expect(run(ul(li('a|')), toggleTask)).toBe(false);
+    });
+
+    it('a checkbox changes its own item, but not in a document that is only read', () => {
+      const view = open(tasks(li('a|'), li('Buy milk')));
+      // Browsers send a change only for a checkbox on the page.
+      document.body.append(view.dom);
+      const box = () => view.dom.querySelectorAll('input')[1];
+      expect([box().ariaLabel, box().checked, box().tabIndex]).toEqual(['Buy milk', false, -1]);
+      box().click();
+      expect(html(view)).toBe(tasks(li('a|'), li('Buy milk', true)));
+      expect(box().checked).toBe(true);
+      view.setProps({ editable: () => false });
+      box().click();
+      expect(box().checked).toBe(true);
+      expect(view.state.doc.child(0).child(1).attrs['checked']).toBe(true);
+    });
+
+    it('a quote goes around a whole list, and away without changing it', () => {
+      const list = ul(li('a|'), li('b|'));
+      const view = open(list);
+      toggleBlockquote(view.state, view.dispatch);
+      expect(html(view)).toBe(`<blockquote>${ul(li('a'), li('b'))}</blockquote>`);
+      toggleBlockquote(view.state, view.dispatch);
+      expect(html(view)).toBe(ul(li('a'), li('b')));
+      expect(run(`<blockquote>${ul(li('a|'))}</blockquote>`, toggleBlockquote)).toBe(ul(li('a|')));
+    });
+
+    it('checklists from Google Docs and GitHub become task lists', () => {
+      const google =
+        '<ul><li role="checkbox" aria-checked="true"><p>a</p></li><li role="checkbox" aria-checked="false"><p>b</p></li></ul>';
+      const github =
+        '<ul><li><input type="checkbox" checked> a</li><li><input type="checkbox"> b</li></ul>';
+      for (const source of [google, github]) {
+        all(open(source));
+        const view = open(source);
+        all(view);
+        expect(html(view)).toBe(tasks(li('a', true), li('b')));
+      }
+      const outer = `<ul><li>a${github}</li></ul>`;
+      const view = open(outer);
+      all(view);
+      expect(html(view)).toBe(ul(nested('a', tasks(li('a', true), li('b')))));
     });
   });
 

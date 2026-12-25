@@ -70,12 +70,13 @@ describe('Toolbar', () => {
       return true;
     };
   const marks = ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Inline code'];
-  const all = ['Undo', 'Redo', 'Style', ...marks, 'Quote', 'Divider'];
+  const lists = ['Bullet list', 'Numbered list', 'Task list'];
+  const all = ['Undo', 'Redo', 'Style', ...marks, 'Quote', ...lists, 'Divider'];
 
   it('shows the buttons of the extensions, grouped, with their shortcuts', async () => {
     const { host, buttons, button } = await open();
     expect(labels(buttons())).toEqual(all);
-    expect(host.querySelectorAll('[role="separator"]').length).toBe(4);
+    expect(host.querySelectorAll('[role="separator"]').length).toBe(5);
     expect(button('Strikethrough').title).toBe('Strikethrough (Ctrl+Shift+S)');
     expect(button('Bold').getAttribute('aria-keyshortcuts')).toBe('Control+B');
     expect(button('Undo').hasAttribute('aria-pressed')).toBe(false);

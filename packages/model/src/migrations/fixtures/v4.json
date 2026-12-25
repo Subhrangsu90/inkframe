@@ -1,0 +1,108 @@
+{
+  "type": "doc",
+  "content": [
+    { "type": "paragraph", "content": [{ "type": "text", "text": "Before" }] },
+    {
+      "type": "list",
+      "attrs": { "kind": "bullet", "start": 1 },
+      "content": [
+        {
+          "type": "list_item",
+          "attrs": { "checked": false },
+          "content": [
+            { "type": "paragraph", "content": [{ "type": "text", "text": "One" }] },
+            {
+              "type": "list",
+              "attrs": { "kind": "ordered", "start": 1 },
+              "content": [
+                {
+                  "type": "list_item",
+                  "attrs": { "checked": false },
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        { "type": "text", "marks": [{ "type": "bold" }], "text": "Nested" }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "list_item",
+                  "attrs": { "checked": false },
+                  "content": [
+                    {
+                      "type": "heading",
+                      "attrs": { "level": 2 },
+                      "content": [{ "type": "text", "text": "Heading" }]
+                    },
+                    { "type": "divider" },
+                    { "type": "paragraph", "content": [{ "type": "text", "text": "More" }] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        { "type": "list_item", "attrs": { "checked": false }, "content": [{ "type": "paragraph" }] }
+      ]
+    },
+    {
+      "type": "list",
+      "attrs": { "kind": "ordered", "start": 3 },
+      "content": [
+        {
+          "type": "list_item",
+          "attrs": { "checked": false },
+          "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Three" }] }]
+        },
+        {
+          "type": "list_item",
+          "attrs": { "checked": true },
+          "content": [
+            {
+              "type": "blockquote",
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "Quoted" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "attrs": { "kind": "task", "start": 1 },
+      "content": [
+        {
+          "type": "list_item",
+          "attrs": { "checked": true },
+          "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Done" }] }]
+        },
+        {
+          "type": "list_item",
+          "attrs": { "checked": false },
+          "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "To do" }] }]
+        }
+      ]
+    },
+    {
+      "type": "blockquote",
+      "content": [
+        {
+          "type": "list",
+          "attrs": { "kind": "task", "start": 1 },
+          "content": [
+            {
+              "type": "list_item",
+              "attrs": { "checked": false },
+              "content": [
+                { "type": "paragraph", "content": [{ "type": "text", "text": "In a quote" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

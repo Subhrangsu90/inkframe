@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: lists and the slash menu, then the rest of the formatting. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: the slash menu, then the rest of the formatting. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -119,7 +119,10 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Typing over the whole document after Ctrl+A keeps the format and the style, as in Word
 - [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 3.7 s, mostly the editor's own code. The library is just at the limit
 - [ ] The rest of text and paragraph formatting (TXT-02 to TXT-09, PAR-01 to PAR-03)
-- [ ] Lists, code, callouts
+- [x] Bullet, numbered and task lists: nesting, shortcuts, Markdown, toolbar, and checklists pasted from Google Docs and GitHub (BLK-02); document format version 4 ([decision 0014](decisions/0014-lists.md))
+- [x] A selected block that someone else deletes no longer stops the live editor
+- [ ] Indent buttons in the toolbar, so phones can nest list items too. With PAR-02
+- [ ] Code, callouts
 - [ ] Tables
 - [ ] Images with upload to storage
 - [ ] Find and replace, paste cleanup, status bar

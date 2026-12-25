@@ -2,6 +2,7 @@ import type { Doc } from 'yjs';
 import { SCHEMA_VERSION } from '../version';
 import { v2 } from './v2';
 import { v3 } from './v3';
+import { v4 } from './v4';
 
 /** Upgrades a document's JSON by one version. */
 export interface Migration {
@@ -20,7 +21,7 @@ export interface Migration {
  * Every migration, oldest first: `v2.ts`, `v3.ts` and so on, each with a
  * fixture.
  */
-export const migrations: readonly Migration[] = [v2, v3];
+export const migrations: readonly Migration[] = [v2, v3, v4];
 
 export type MigrationErrorCode = 'invalid_version' | 'newer_version' | 'missing_migration';
 

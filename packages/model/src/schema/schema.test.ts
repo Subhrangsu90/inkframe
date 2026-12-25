@@ -11,6 +11,8 @@ describe('schema', () => {
       'divider',
       'text',
       'hard_break',
+      'list',
+      'list_item',
     ]);
     expect(Object.keys(schema.marks)).toEqual(['bold', 'italic', 'underline', 'strike', 'code']);
   });
@@ -45,6 +47,29 @@ describe('schema', () => {
   // The Yjs binding deletes a block it can't create.
   test('a heading without a level can be created', () => {
     expect(schema.node('heading').attrs).toEqual({ level: 1 });
+  });
+
+  test('lists are written as HTML that says what kind they are', () => {
+    const { list, list_item: item } = schema.nodes;
+    const items = [schema.node('list_item', null, [schema.node('paragraph')])];
+    const dom = (attrs: object) => list.spec.toDOM?.(schema.node('list', attrs, items));
+    expect(dom({ kind: 'bullet' })).toEqual(['ul', {}, 0]);
+    expect(dom({ kind: 'task' })).toEqual(['ul', { 'data-kind': 'task' }, 0]);
+    expect(dom({ kind: 'ordered' })).toEqual(['ol', {}, 0]);
+    expect(dom({ kind: 'ordered', start: 3 })).toEqual(['ol', { start: 3 }, 0]);
+    expect(item.spec.toDOM?.(items[0]!)).toEqual(['li', {}, 0]);
+    expect(item.spec.toDOM?.(item.create({ checked: true }, items[0]!.content))).toEqual([
+      'li',
+      { 'data-checked': 'true' },
+      0,
+    ]);
+  });
+
+  // The Yjs binding deletes a block it can't create.
+  test('a list and an item without attributes can be created', () => {
+    const item = schema.node('list_item', null, [schema.node('paragraph')]);
+    expect(item.attrs).toEqual({ checked: false });
+    expect(schema.node('list', null, [item]).attrs).toEqual({ kind: 'bullet', start: 1 });
   });
 
   test('a hard break is a new line in plain text', () => {

@@ -1,8 +1,17 @@
 import { createExtension, historyButtons, type EditorExtension } from '@nib0-ui/editor/core';
 import { getBody, type YDoc } from '@nib0-ui/model/ydoc';
 import { Plugin, type Command, type PluginView } from 'prosemirror-state';
-import { redo, redoCommand, undo, undoCommand, ySyncPlugin, yUndoPlugin } from 'y-prosemirror';
-import type { Transaction } from 'yjs';
+import type { EditorView } from 'prosemirror-view';
+import {
+  redo,
+  redoCommand,
+  undo,
+  undoCommand,
+  ySyncPlugin,
+  ySyncPluginKey,
+  yUndoPlugin,
+} from 'y-prosemirror';
+import { getItem, type RelativePosition, type Transaction } from 'yjs';
 import { changesAreKnown, isKnownFragment } from './unknown-content';
 
 // Always handled, even with nothing to undo. Otherwise the browser would run
@@ -73,6 +82,7 @@ function guardedSyncPlugin(
       // Yjs calls this before the observers of the change. What this editor
       // writes itself is always known.
       const check = (transaction: Transaction) => {
+        if (!stopped) forgetDeletedSelection(ydoc, view);
         if (stopped || transaction.local || changesAreKnown(transaction, schema)) return;
         stopped = true;
         sync.destroy?.();
@@ -92,6 +102,19 @@ function guardedSyncPlugin(
       };
     },
   });
+}
+
+/**
+ * y-prosemirror fails when a selected block, such as a divider, is deleted by
+ * someone else, and the editor would then miss that change. As a text selection,
+ * it moves to the nearest text instead.
+ */
+function forgetDeletedSelection(ydoc: YDoc, view: EditorView): void {
+  const selection: { type: string; anchor: RelativePosition } | null | undefined =
+    ySyncPluginKey.getState(view.state)?.binding?.beforeTransactionSelection;
+  if (selection?.type !== 'node') return;
+  const { item } = selection.anchor;
+  if (!item || getItem(ydoc.store, item).deleted) selection.type = 'text';
 }
 
 /**

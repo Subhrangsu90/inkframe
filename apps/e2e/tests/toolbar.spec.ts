@@ -50,6 +50,8 @@ test('the toolbar works with the keyboard alone', async ({ page }) => {
   await expect(editor.locator('em')).toHaveText('keys');
   await page.keyboard.press('Tab');
   await expect(editor).toBeFocused();
+  // ProseMirror puts the selection back 20 ms after the focus. Only a test types sooner.
+  await expect.poll(() => page.evaluate(() => String(getSelection()))).toBe('keys');
   await page.keyboard.type('Still selected');
   await expect(editor.locator('em')).toHaveText('Still selected');
   await expect(editor).toHaveText('Two Still selected');

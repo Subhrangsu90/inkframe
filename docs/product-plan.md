@@ -655,7 +655,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 | TXT-09 | Font per selection | 9 fonts stored by name: the three document fonts, plus Arial, Calibri, Cambria, Courier New, Georgia and Times New Roman, each shown in its self-hosted open match with the same letter widths (4.9). Only fonts with such a match are offered, so pages break the same on every computer. Each menu item is shown in its own font. | 1 |
 | TXT-10 | Format painter | Copy formatting from one place to another | 5 |
 | PAR-01 | Alignment | Left, center, right, justify; kept when the block type changes | 1 |
-| PAR-02 | Indent and outdent | 8 levels of 36 pt (12.7 mm, Word's default step), stored in points so print and DOCX match; `Mod-]`, `Mod-[`; Backspace at the start outdents; in lists it nests items; Tab still leaves the editor outside lists and tables | 1 |
+| PAR-02 | Indent and outdent | 8 levels of 36 pt (12.7 mm, Word's default step), stored in points so print and DOCX match; `Mod-]`, `Mod-[`; Backspace at the start outdents; in lists it nests items; Tab still leaves the editor outside lists and tables, and inside them after Esc | 1 |
 | PAR-03 | Line spacing | Single, 1.15, 1.5, Double; own toolbar menu | 1 |
 | PAR-04 | Named styles | Normal, Title, Subtitle, Heading 1–6 and custom; changing a style updates all its text; maps to Word styles | 5 |
 | PAR-05 | Space before and after | In points, as in Word | 5 |
@@ -1335,7 +1335,7 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | Essentials | `doc`, `paragraph`, `text`, `hard_break`, `history` (replaced by Yjs undo when `/collab` is used) |
 | Inline | `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `textColor`, `small`, `highlight`, `fontSize`, `fontFamily`, `clear_formatting` |
 | Blocks | `heading`, `blockquote`, `code_block`, `text_align`, `indent`, `line_spacing`, `divider` |
-| Lists | `bullet_list`, `ordered_list`, `task_list` |
+| Lists | `list`, for all three kinds ([decision 0014](decisions/0014-lists.md)) |
 | Inserts | `table`, `callout`, `link`, `image` |
 | Aids | `search`, `placeholder`, `paste_cleanup` |
 | Pages | `page_setup` (with `page_break`) |

@@ -2,8 +2,10 @@ import {
   changeSetup,
   createExtension,
   createSetup,
+  indentItem,
   insertDivider,
   insertHardBreak,
+  outdentItem,
   setHeading,
   setParagraph,
   toggleBlockquote,
@@ -12,7 +14,9 @@ import {
   toggleBold,
   toggleCode,
   toggleItalic,
+  toggleList,
   toggleStrike,
+  toggleTask,
   toggleUnderline,
   type EditorExtension,
   type ToolbarButton,
@@ -20,7 +24,13 @@ import {
 import { schema, validateDocument } from '@nib0-ui/model';
 import { createYDoc, getBody, type YDoc } from '@nib0-ui/model/ydoc';
 import { deleteSelection, joinBackward, splitBlock, toggleMark } from 'prosemirror-commands';
-import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
+import {
+  AllSelection,
+  EditorState,
+  NodeSelection,
+  TextSelection,
+  type Command,
+} from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { redo, undo } from 'y-prosemirror';
 import { applyUpdate, encodeStateAsUpdate, encodeStateVector, XmlElement, XmlText } from 'yjs';
@@ -252,6 +262,12 @@ describe('collaboration', () => {
       view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
     const html = (view: EditorView) =>
       view.dom.innerHTML.replaceAll('<br class="ProseMirror-trailingBreak">', '');
+    const pressing =
+      (key: string): Command =>
+      (_state, _dispatch, view) =>
+        view!.someProp('handleKeyDown', (handle) =>
+          handle(view!, new KeyboardEvent('keydown', { key, cancelable: true })),
+        ) ?? false;
     const both = (text: string) => {
       const a = open(createYDoc(), DEFAULT_EXTENSIONS);
       const b = open(createYDoc(), DEFAULT_EXTENSIONS);
@@ -330,6 +346,47 @@ describe('collaboration', () => {
       expect(getBody(a.ydoc).toString()).toBe('<paragraph></paragraph>');
     });
 
+    it('a selected block that someone else deletes does not stop the editor', () => {
+      const { a, b } = both('one');
+      at(a.view, 4);
+      insertDivider(a.view.state, a.view.dispatch);
+      typeAtEnd(a.view, 'two');
+      sync(a.ydoc, b.ydoc);
+      b.view.dispatch(b.view.state.tr.setSelection(NodeSelection.create(b.view.state.doc, 5)));
+
+      // A change elsewhere keeps the selection.
+      typeAtStart(a.view, 'x');
+      sync(a.ydoc, b.ydoc);
+      expect(b.view.state.selection).toBeInstanceOf(NodeSelection);
+      expect(b.view.state.selection.from).toBe(6);
+
+      a.view.dispatch(a.view.state.tr.delete(6, 7));
+      sync(a.ydoc, b.ydoc);
+      expect(html(b.view)).toBe('<p>xone</p><p>two</p>');
+      expect(b.view.state.selection).toBeInstanceOf(TextSelection);
+      typeAtEnd(b.view, '!');
+      sync(a.ydoc, b.ydoc);
+      expect(html(a.view)).toBe('<p>xone</p><p>two!</p>');
+    });
+
+    it('typing in a list survives a change of its kind and a check at the same moment', () => {
+      const { a, b } = both('Buy milk');
+      toggleList('bullet')(a.view.state, a.view.dispatch);
+      sync(a.ydoc, b.ydoc);
+      toggleList('task')(a.view.state, a.view.dispatch);
+      toggleTask(a.view.state, a.view.dispatch);
+      b.view.dispatch(b.view.state.tr.insertText(' and bread', 11));
+      sync(a.ydoc, b.ydoc);
+      const list = a.view.state.doc.child(0);
+      expect([list.attrs['kind'], list.child(0).attrs['checked'], list.textContent]).toEqual([
+        'task',
+        true,
+        'Buy milk and bread',
+      ]);
+      expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+      expect(b.view.dom.querySelector('input')?.checked).toBe(true);
+    });
+
     it('random edits by two people always end the same, and valid', () => {
       const { a, b } = both('Some words to begin with');
       const commands = [
@@ -339,6 +396,13 @@ describe('collaboration', () => {
         insertDivider,
         insertHardBreak,
         toggleBold,
+        toggleList('bullet'),
+        toggleList('ordered'),
+        toggleList('task'),
+        toggleTask,
+        indentItem,
+        outdentItem,
+        ...['Enter', 'Backspace', 'Delete'].map((key) => pressing(key)),
         splitBlock,
         joinBackward,
         deleteSelection,
