@@ -55,6 +55,16 @@ test('the toolbar works with the keyboard alone', async ({ page }) => {
   await expect(editor).toHaveText('Two Still selected');
 });
 
+test('a toolbar that scrolls is one Tab stop, not two', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const { editor } = await openDocument(page, await newDocument(page));
+  await editor.click();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('banner').locator(':focus')).toHaveCount(1);
+});
+
 test('a view-only document has no toolbar', async ({ page }) => {
   const id = await newDocument(page);
   await trash(page, id);

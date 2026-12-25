@@ -88,7 +88,11 @@ const problems: Record<DocumentProblem, string> = {
       </app-banner>
     }
 
-    <main class="min-h-0 flex-1 overflow-y-auto max-md:bg-page md:p-6">
+    <!-- Firefox makes what scrolls a Tab stop. Only a view-only page needs that, to scroll with the keys. -->
+    <main
+      class="min-h-0 flex-1 overflow-y-auto max-md:bg-page md:p-6"
+      [attr.tabindex]="doc.readOnly() ? null : -1"
+    >
       @if (doc.opened() && !cannotShow()) {
         <nib-editor
           class="doc-normal"

@@ -108,6 +108,8 @@ import { ariaShortcut, shortcutText } from './shortcut';
   `,
   host: {
     role: 'toolbar',
+    // Firefox makes a row that scrolls a Tab stop of its own. The buttons are enough.
+    tabindex: '-1',
     '[attr.aria-label]': 'label()',
     '(keydown)': 'move($event)',
   },

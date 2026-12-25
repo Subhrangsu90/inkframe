@@ -5,7 +5,9 @@ const menu = (page: Page) => page.getByRole('toolbar', { name: 'Selected text' }
 
 test('a menu above the selected text formats it', async ({ page }) => {
   const { editor, status } = await openDocument(page, await newDocument(page));
-  await editor.click();
+  // Near the top. A click in the middle of the tall page scrolls it, and the menu
+  // goes below the text when there is no room above.
+  await editor.click({ position: { x: 120, y: 100 } });
   await page.keyboard.type('Some words');
   await expect(menu(page)).toHaveCount(0);
 
