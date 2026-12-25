@@ -1,0 +1,38 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 1, "align": "center", "indent": null, "line_spacing": 2 },
+      "content": [{ "type": "text", "text": "Centered" }]
+    },
+    {
+      "type": "paragraph",
+      "attrs": { "align": "justify", "indent": 36, "line_spacing": 1.15 },
+      "content": [{ "type": "text", "text": "Justified, one step in" }]
+    },
+    {
+      "type": "paragraph",
+      "attrs": { "align": "right", "indent": 288, "line_spacing": 1 },
+      "content": [{ "type": "text", "text": "Right, eight steps in" }]
+    },
+    {
+      "type": "list",
+      "attrs": { "kind": "bullet", "start": 1 },
+      "content": [
+        {
+          "type": "list_item",
+          "attrs": { "checked": false },
+          "content": [
+            {
+              "type": "paragraph",
+              "attrs": { "align": null, "indent": null, "line_spacing": 1.5 },
+              "content": [{ "type": "text", "text": "An item" }]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "attrs": { "align": null, "indent": null, "line_spacing": null } }
+  ]
+}

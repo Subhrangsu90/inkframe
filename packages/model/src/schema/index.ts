@@ -28,6 +28,13 @@ export {
 } from './marks/colors';
 export { isSafeHref, toSafeHref } from './marks/link';
 export { FONT_SIZES, FONTS, isFontSize, type Font } from './marks/styles';
+export {
+  ALIGNMENTS,
+  INDENT,
+  LINE_SPACINGS,
+  type Alignment,
+  type LineSpacing,
+} from './nodes/block-format';
 export { HEADING_LEVELS, type HeadingLevel } from './nodes/heading';
 export { LIST_KINDS, type ListKind } from './nodes/list';
 

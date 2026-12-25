@@ -75,7 +75,9 @@ describe('Toolbar', () => {
   ];
   const lists = ['Bullet list', 'Numbered list', 'Task list'];
   const fonts = ['Font', 'Smaller text', 'Larger text'];
-  const all = ['Undo', 'Redo', 'Style', ...fonts, ...marks, 'Quote', ...lists, 'Link', 'Divider'];
+  const paragraph = ['Alignment', 'Line spacing', 'Decrease indent', 'Increase indent', 'Quote'];
+  const blocks = [...paragraph, ...lists, 'Link', 'Divider'];
+  const all = ['Undo', 'Redo', 'Style', ...fonts, ...marks, ...blocks];
 
   it('shows the buttons of the extensions, grouped, with their shortcuts', async () => {
     const { host, buttons, button } = await open();
@@ -193,6 +195,127 @@ describe('Toolbar', () => {
     expect(document.activeElement).toBe(button('Bold'));
     await click('Bold');
     expect(document.activeElement).toBe(view.dom);
+  });
+
+  describe('"More tools"', () => {
+    /** The simulated browser has no layout: here every button is 32 pixels, and so is a line. */
+    async function openNarrow(width: number) {
+      const row = (element: Element) =>
+        element.matches('.row > *') ? [...element.parentElement!.children].indexOf(element) : -1;
+      const rect = vi
+        .spyOn(Element.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: Element) {
+          return new DOMRect(Math.max(0, row(this)) * 32, 0, row(this) < 0 ? 0 : 32, 32);
+        });
+      const size = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(width);
+      cleanups.push(() => (rect.mockRestore(), size.mockRestore()));
+
+      const editor = await open();
+      const { fixture, host, button, click } = editor;
+      const inRow = () =>
+        labels(
+          [...host.querySelectorAll<HTMLElement>('.row button')].filter((b) => !b.closest('.out')),
+        );
+      const panel = () => host.querySelector<HTMLElement>('.panel');
+      const inPanel = () => labels([...(panel()?.querySelectorAll('button') ?? [])]);
+      const key = async (key: string, target: Element = document.activeElement!) => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        await fixture.whenStable();
+        return document.activeElement?.getAttribute('aria-label');
+      };
+      const toggle = (detail = 1) => click('More tools', detail);
+      const isOpen = () => button('More tools').getAttribute('aria-expanded') === 'true';
+      return { ...editor, inRow, panel, inPanel, key, toggle, isOpen };
+    }
+
+    it('is not there while everything fits', async () => {
+      expect((await openNarrow(5000)).button('More tools')).toBeUndefined();
+    });
+
+    it('takes what does not fit, from the right', async () => {
+      const { inRow, inPanel, toggle } = await openNarrow(1010);
+      const shown = inRow();
+      expect(shown.length).toBeGreaterThan(10);
+      expect(shown.length).toBeLessThan(all.length);
+      expect(shown).toEqual(all.slice(0, shown.length));
+      await toggle();
+      expect(inPanel()).toEqual(all.slice(shown.length));
+    });
+
+    it('stays open while its tools are used with the mouse, and closes when typing goes on', async () => {
+      const { view, host, panel, toggle, isOpen, key, html, fixture } = await openNarrow(900);
+      await toggle();
+      expect(document.activeElement).not.toBe(host.querySelector('.panel button'));
+      const indent = panel()!.querySelector<HTMLElement>('[aria-label="Increase indent"]')!;
+      for (let i = 0; i < 2; i++) {
+        indent.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+        await fixture.whenStable();
+      }
+      expect(html()).toContain('data-indent="72"');
+      expect(isOpen()).toBe(true);
+      expect(document.activeElement).toBe(view.dom);
+      await key('a', view.dom);
+      expect(isOpen()).toBe(false);
+    });
+
+    it('works with the keyboard alone', async () => {
+      const { button, buttons, inRow, inPanel, key, toggle, isOpen } = await openNarrow(1010);
+      button('Undo').focus();
+      expect(await key('End')).toBe('More tools');
+      expect(await key('ArrowLeft')).toBe(inRow().at(-1));
+      expect(await key('ArrowRight')).toBe('More tools');
+      await toggle(0);
+      const tools = inPanel();
+      expect(document.activeElement!.getAttribute('aria-label')).toBe(tools[0]);
+      // The arrow keys stay among the tools in here.
+      expect(await key('ArrowLeft')).toBe(tools.at(-1));
+      expect(await key('ArrowRight')).toBe(tools[0]);
+      expect(buttons().filter((b) => b.tabIndex === 0)).toEqual([button('More tools')]);
+      expect(await key('Escape')).toBe('More tools');
+      expect(isOpen()).toBe(false);
+      await toggle(0);
+      await key('Tab');
+      expect(isOpen()).toBe(false);
+    });
+
+    it('has the focus before the next key can arrive', async () => {
+      const { button, panel } = await openNarrow(900);
+      button('More tools').focus();
+      button('More tools').dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
+      expect(panel()!.contains(document.activeElement)).toBe(true);
+    });
+
+    it('Esc closes a list in it first', async () => {
+      const { panel, key, toggle, isOpen, fixture } = await openNarrow(700);
+      await toggle(0);
+      const align = panel()!.querySelector<HTMLElement>('[aria-label="Alignment"]')!;
+      align.focus();
+      await key('ArrowDown');
+      expect(align.getAttribute('aria-expanded')).toBe('true');
+      await key('Escape');
+      await fixture.whenStable();
+      expect(align.getAttribute('aria-expanded')).toBe('false');
+      expect(isOpen()).toBe(true);
+      await key('Escape');
+      expect(isOpen()).toBe(false);
+    });
+
+    it('closes on a press or the focus elsewhere', async () => {
+      const { fixture, toggle, isOpen } = await openNarrow(900);
+      const field = document.body.appendChild(document.createElement('input'));
+      cleanups.push(() => field.remove());
+      for (const leave of [
+        () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })),
+        () => field.focus(),
+      ]) {
+        await toggle();
+        expect(isOpen()).toBe(true);
+        leave();
+        await fixture.whenStable();
+        expect(isOpen()).toBe(false);
+      }
+    });
   });
 
   describe('the style list', () => {

@@ -19,12 +19,19 @@ import { heading } from './extensions/heading/heading';
 import { history } from './extensions/history/history';
 import { link } from './extensions/link/link';
 import { list } from './extensions/list/list';
+import { textAlign } from './extensions/paragraph/alignment';
+import { indent } from './extensions/paragraph/indent';
+import { lineSpacings } from './extensions/paragraph/line-spacing';
 import { placeholder } from './extensions/placeholder/placeholder';
 import { slashMenu } from './extensions/slash-menu/slash-menu';
 
 /** What `<nib-editor>` uses when it is given no list. */
 export const DEFAULT_EXTENSIONS: readonly EditorExtension[] = [
   history,
+  // Before the blocks, so that Backspace takes the indent away first.
+  textAlign,
+  lineSpacings,
+  indent,
   heading,
   fontFamily,
   fontSize,

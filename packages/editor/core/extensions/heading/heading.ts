@@ -1,17 +1,13 @@
 import { HEADING_LEVELS, type HeadingLevel } from '@nib0-ui/model';
-import { setBlockType } from 'prosemirror-commands';
-import { textblockTypeInputRule } from 'prosemirror-inputrules';
+import { InputRule } from 'prosemirror-inputrules';
+import type { NodeType } from 'prosemirror-model';
 import { TextSelection, type Command } from 'prosemirror-state';
-import { hasOnlyBlocks } from '../../block-state';
+import { formatOf, hasOnlyBlocks, setBlock } from '../../block-state';
 import { createExtension } from '../../extension';
 
-export const setParagraph: Command = (state, dispatch) =>
-  setBlockType(state.schema.nodes['paragraph'])(state, dispatch);
+export const setParagraph: Command = setBlock('paragraph');
 
-export const setHeading =
-  (level: HeadingLevel): Command =>
-  (state, dispatch) =>
-    setBlockType(state.schema.nodes['heading'], { level })(state, dispatch);
+export const setHeading = (level: HeadingLevel): Command => setBlock('heading', { level });
 
 /** Backspace in a heading that has no text to join: it is empty, or the first block. */
 const leaveHeading: Command = (state, dispatch) => {
@@ -22,6 +18,16 @@ const leaveHeading: Command = (state, dispatch) => {
   if (parent.content.size > 0 && selection.$cursor.index(depth - 1) > 0) return false;
   return setParagraph(state, dispatch);
 };
+
+/** One to six signs and a space at the start of a block. */
+const headingRule = (type: NodeType) =>
+  new InputRule(/^(#{1,6})\s$/, (state, [, signs], from, to) => {
+    const $from = state.doc.resolve(from);
+    if (!$from.node(-1).canReplaceWith($from.index(-1), $from.indexAfter(-1), type)) return null;
+    return state.tr
+      .delete(from, to)
+      .setBlockType(from, from, type, (old) => ({ ...formatOf(old), level: signs.length }));
+  });
 
 const headings = HEADING_LEVELS.map((level) => ({
   name: `heading-${level}`,
@@ -48,11 +54,7 @@ export const heading = createExtension({
     ...Object.fromEntries(headings.map(({ shortcut, command }) => [shortcut, command])),
     Backspace: leaveHeading,
   },
-  inputRules: ({ nodes }) => [
-    textblockTypeInputRule(/^(#{1,6})\s$/, nodes['heading'], ([, signs]) => ({
-      level: signs.length,
-    })),
-  ],
+  inputRules: ({ nodes }) => [headingRule(nodes['heading'])],
   toolbar: [
     {
       name: 'style',

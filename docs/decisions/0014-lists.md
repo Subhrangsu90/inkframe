@@ -21,4 +21,4 @@
 - Making a paragraph an item, taking it out and moving it a level still replace the block, with the limit of decision 0013. Changing the kind, checking a task and typing are safe.
 - An ordered list that is split starts again at 1. Continuing the numbers needs a link between lists, as Word has, and can come with DOCX export.
 - On touch, a checkbox reacts in an area 44 px wide, but only as high as its line. More would reach into the items above and below, and taller lines would move text to other pages.
-- Phones have no Tab key, so moving an item a level needs the indent buttons of PAR-02.
+- Phones have no Tab key. There the indent buttons of the toolbar move an item a level ([decision 0016](0016-paragraph-format.md)).

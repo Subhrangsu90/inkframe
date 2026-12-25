@@ -55,6 +55,9 @@ export { hardBreak, insertHardBreak } from './extensions/hard-break/hard-break';
 export { heading, setHeading, setParagraph } from './extensions/heading/heading';
 export { history } from './extensions/history/history';
 export { indentItem, list, outdentItem, toggleList, toggleTask } from './extensions/list/list';
+export { setAlignment, textAlign } from './extensions/paragraph/alignment';
+export { decreaseIndent, increaseIndent, indent } from './extensions/paragraph/indent';
+export { lineSpacings, setLineSpacing } from './extensions/paragraph/line-spacing';
 export { placeholder } from './extensions/placeholder/placeholder';
 export {
   closeSlashMenu,

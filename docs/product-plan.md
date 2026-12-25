@@ -1098,7 +1098,7 @@ block-beta
 | Element | Specification |
 | --- | --- |
 | Title bar | 52 px (48 on phones): back, title, save status, people here now, comment, Share, more menu |
-| Toolbar | 48 px, sticky, one row. Items that don't fit move into a "More" menu. Ends with the editing mode: Editing, Suggesting or Viewing. |
+| Toolbar | 48 px, sticky, one row. Items that don't fit move into "More tools". Ends with the editing mode: Editing, Suggesting or Viewing. |
 | Ruler | 24 px, above the page; hidden under 768 px |
 | Canvas | Pages: paper-sized sheets on the desk color, 24 px apart. Pageless: one full page-colored surface. |
 | Outline | 240 px on the left, can be closed; closed by default under 1280 px |

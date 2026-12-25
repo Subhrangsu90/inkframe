@@ -111,7 +111,7 @@ const before = ({ parent, startIndex }: NodeRange): number => {
   return size;
 };
 
-/** Puts a block in a list of one item. */
+/** Puts a block in a list of one item. The list has its own indent, so the block loses its. */
 export function wrapInItem(
   tr: Transaction,
   pos: number,
@@ -123,6 +123,7 @@ export function wrapInItem(
   const end = pos + block.nodeSize;
   const around = new Slice(Fragment.from(list.create(attrs, item.create(itemAttrs))), 0, 0);
   tr.step(new ReplaceAroundStep(pos, end, pos, end, around, 2, true));
+  if (block.attrs['indent']) tr.setNodeAttribute(pos + 2, 'indent', null);
 }
 
 /** Puts what the items of a list hold in the place of the list. */

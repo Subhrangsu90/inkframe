@@ -4,7 +4,11 @@ import {
   createSetup,
   indentItem,
   insertDivider,
+  decreaseIndent,
+  increaseIndent,
   insertHardBreak,
+  setAlignment,
+  setLineSpacing,
   insertSlashItem,
   outdentItem,
   setHeading,
@@ -383,6 +387,40 @@ describe('collaboration', () => {
       expect(html(b.view)).toBe(html(a.view));
     });
 
+    it('typing survives a change of the format at the same moment, and two formats are both kept', () => {
+      const { a, b } = both('One');
+      const run = ({ view }: typeof a, command: Command) => command(view.state, view.dispatch);
+      run(a, setAlignment('center'));
+      run(a, increaseIndent);
+      run(b, setLineSpacing(2));
+      typeAtEnd(b.view, ' and two');
+      sync(a.ydoc, b.ydoc);
+      expect(a.view.state.doc.toJSON()).toEqual({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            attrs: { align: 'center', indent: 36, line_spacing: 2 },
+            content: [{ type: 'text', text: 'One and two' }],
+          },
+        ],
+      });
+      expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+
+      run(a, setAlignment(null));
+      run(a, decreaseIndent);
+      sync(a.ydoc, b.ydoc);
+      expect(getBody(b.ydoc).toString()).toBe(
+        '<paragraph line_spacing="2">One and two</paragraph>',
+      );
+      expect([...a.stops, ...b.stops]).toEqual([]);
+    });
+
+    it('writes no format for a block that has none', () => {
+      const { a } = both('One');
+      expect(getBody(a.ydoc).toString()).toBe('<paragraph>One</paragraph>');
+    });
+
     // Yjs can't rename a block, so the binding makes a new one. See decision 0013.
     it('known limit: a change of style replaces the block', () => {
       const typing = both('Title');
@@ -495,6 +533,10 @@ describe('collaboration', () => {
         toggleTask,
         indentItem,
         outdentItem,
+        increaseIndent,
+        decreaseIndent,
+        ...([null, 'center', 'justify'] as const).map(setAlignment),
+        ...([1, 2] as const).map(setLineSpacing),
         ...['Enter', 'Backspace', 'Delete'].map((key) => pressing(key)),
         splitBlock,
         joinBackward,
@@ -539,7 +581,7 @@ describe('collaboration', () => {
     };
     const attribute = () => {
       const paragraph = new XmlElement('paragraph');
-      paragraph.setAttribute('align', 'center');
+      paragraph.setAttribute('shade', 'gray');
       return paragraph;
     };
     const format = () => {
@@ -605,10 +647,10 @@ describe('collaboration', () => {
       typeAtStart(b.view, 'Known');
       const other = createYDoc();
       sync(b.ydoc, other);
-      (getBody(other).get(0) as XmlElement).setAttribute('align', 'center');
+      (getBody(other).get(0) as XmlElement).setAttribute('shade', 'gray');
       sync(b.ydoc, other);
       expect(b.stops).toEqual([true]);
-      expect(getBody(b.ydoc).toString()).toContain('align');
+      expect(getBody(b.ydoc).toString()).toContain('shade');
     });
 
     it('works again once an extension that knows it is there', () => {

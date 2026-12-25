@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: the rest of the formatting. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: code and callouts. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -109,7 +109,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Extension system: content, shortcuts, input rules, plugins and node views, also with two people editing ([decision 0010](decisions/0010-editor-extensions.md)). Slash menu items are part of it too
 - [x] The third version guard: an editor that meets content it doesn't know stops and leaves it untouched ([decision 0011](decisions/0011-unknown-content.md))
 - [x] Toolbar with undo, redo and the five text formats; one row that scrolls when it is too narrow
-- [ ] "More tools" menu for toolbar items that don't fit. Needed now: below about 1,080 px the last buttons are out of sight until the bar is scrolled
+- [x] "More tools" menu for toolbar items that don't fit, from 768 px. Phones keep one row that scrolls
 - [x] Floating menu above selected text, with the text formats; not on touch screens
 - [x] Slash menu: headings, lists, quote and divider, searched as you type (EDT-01), and the hint "Type / for commands…" in an empty document (EDT-04)
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
@@ -120,14 +120,14 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 4.0 s, mostly the editor's own code. The library is just over it, at 2.6 s
 - [x] Links, text color, highlight, font, size, small, lowered and raised text, and clear formatting (TXT-02 to TXT-06, TXT-08, TXT-09); document format version 5 ([decision 0015](decisions/0015-text-styles.md))
 - [ ] The font of the whole document (TXT-07), with page setup
-- [ ] Paragraph formatting: alignment, indent and line spacing (PAR-01 to PAR-03)
+- [x] Paragraph formatting: alignment, indent and line spacing (PAR-01 to PAR-03); document format version 6 ([decision 0016](decisions/0016-paragraph-format.md))
 - [x] Bullet, numbered and task lists: nesting, shortcuts, Markdown, toolbar, and checklists pasted from Google Docs and GitHub (BLK-02); document format version 4 ([decision 0014](decisions/0014-lists.md))
 - [x] A selected block that someone else deletes no longer stops the live editor
-- [ ] Indent buttons in the toolbar, so phones can nest list items too. With PAR-02
+- [x] Indent buttons in the toolbar, so phones can nest list items too
 - [ ] Code, callouts
 - [ ] Tables
 - [ ] Images with upload to storage
-- [ ] Find and replace, paste cleanup, status bar
+- [ ] Find and replace, paste cleanup (also indent and line spacing from other programs), status bar
 
 **Gate**
 

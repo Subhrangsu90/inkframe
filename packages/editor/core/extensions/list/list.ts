@@ -2,6 +2,7 @@ import { LIST_KINDS, type ListKind } from '@nib0-ui/model';
 import { InputRule } from 'prosemirror-inputrules';
 import type { Attrs } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
+import { keepingBlockFormat } from '../../block-state';
 import { createExtension } from '../../extension';
 import { listItemView } from './list-item-view';
 import {
@@ -106,10 +107,8 @@ export const list = createExtension({
   name: 'list',
   shortcuts: {
     ...Object.fromEntries(LIST_KINDS.map((kind) => [KINDS[kind].shortcut, toggleList(kind)])),
-    'Mod-]': stayInList(indentItem),
-    'Mod-[': stayInList(outdentItem),
     'Mod-Enter': toggleTask,
-    Enter: splitItem,
+    Enter: keepingBlockFormat(splitItem),
     Backspace: backspaceInList,
     'Mod-Backspace': backspaceInList,
     Delete: deleteInList,

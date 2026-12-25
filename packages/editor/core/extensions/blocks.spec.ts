@@ -128,7 +128,7 @@ describe('blocks', () => {
 
     it('the style list shows the style that all selected blocks have', () => {
       const [{ options }] = DEFAULT_EXTENSIONS.flatMap(({ toolbar = [] }) => toolbar).filter(
-        (item): item is ToolbarSelect => 'options' in item,
+        (item): item is ToolbarSelect => item.name === 'style',
       );
       const shown = (source: string) => {
         const { state } = open(source);

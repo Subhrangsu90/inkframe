@@ -19,7 +19,11 @@ describe('valid documents', () => {
     const result = validateDocument(input);
     if (!result.ok) throw new Error(result.error.code);
     expect(result.doc.type).toBe(schema.nodes.doc);
-    expect(result.doc.toJSON()).toEqual(input);
+    // Yjs doesn't store a format that is not set. ProseMirror writes it as null.
+    const attrs = { align: null, indent: null, line_spacing: null };
+    expect(result.doc.toJSON()).toEqual(
+      doc({ ...paragraph(text('Hello')), attrs }, { type: 'paragraph', attrs }),
+    );
   });
 });
 
@@ -57,7 +61,7 @@ describe('refused documents', () => {
   });
 
   // ProseMirror would drop these without an error.
-  test.each(['align', 'constructor'])('unknown attribute: %s', (name) => {
+  test.each(['level', 'constructor'])('unknown attribute: %s', (name) => {
     expect(code(doc({ type: 'paragraph', attrs: { [name]: 'x' } }))).toBe('unknown_attribute');
   });
 
@@ -81,6 +85,16 @@ describe('refused documents', () => {
       ],
     ),
     ['an item that is half checked', doc(list({}, { ...item(), attrs: { checked: 'mixed' } }))],
+    ...[
+      ...['left', 'center; color: red', 1].map((align) => ({ align })),
+      ...[0, 18, 324, -36, '36'].map((indent) => ({ indent })),
+      ...[0, 1.2, 3, '1.5'].map((spacing) => ({ line_spacing: spacing })),
+    ].flatMap((attrs) =>
+      ['paragraph', 'heading'].map((type): [string, unknown] => [
+        `a ${type} with ${JSON.stringify(attrs)}`,
+        doc({ type, attrs }),
+      ]),
+    ),
     ...[0, 7, 1.5, '1', null].map((level): [string, unknown] => [
       `a heading of level ${JSON.stringify(level)}`,
       doc({ type: 'heading', attrs: { level } }),

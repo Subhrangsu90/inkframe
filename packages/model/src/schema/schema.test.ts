@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { HEADING_LEVELS, schema } from './index';
+import { ALIGNMENTS, HEADING_LEVELS, INDENT, LINE_SPACINGS, schema } from './index';
+
+const plain = { align: null, indent: null, line_spacing: null };
+/** As the browser would give it to `getAttrs`. */
+const element = (textAlign = '', data: Record<string, string> = {}) =>
+  ({ style: { textAlign }, getAttribute: (name: string) => data[name] ?? null }) as never;
 
 describe('schema', () => {
   test('has only what a version with a migration has added', () => {
@@ -34,7 +39,7 @@ describe('schema', () => {
   test('the smallest document is one empty paragraph', () => {
     expect(schema.topNodeType.createAndFill()?.toJSON()).toEqual({
       type: 'doc',
-      content: [{ type: 'paragraph' }],
+      content: [{ type: 'paragraph', attrs: plain }],
     });
   });
 
@@ -48,19 +53,59 @@ describe('schema', () => {
 
   test('a paragraph is written as <p> and read from <p>', () => {
     const { spec } = schema.nodes.paragraph;
-    expect(spec.toDOM?.(schema.node('paragraph'))).toEqual(['p', 0]);
-    expect(spec.parseDOM).toEqual([{ tag: 'p' }]);
+    expect(spec.toDOM?.(schema.node('paragraph'))).toEqual(['p', {}, 0]);
+    expect(spec.parseDOM?.[0]).toMatchObject({ tag: 'p' });
+    expect(spec.parseDOM?.[0]?.getAttrs?.(element())).toEqual(plain);
   });
 
   test.each(HEADING_LEVELS)('a heading of level %i is written as its tag', (level) => {
     const { spec } = schema.nodes.heading;
-    expect(spec.toDOM?.(schema.node('heading', { level }))).toEqual([`h${level}`, 0]);
-    expect(spec.parseDOM).toContainEqual({ tag: `h${level}`, attrs: { level } });
+    expect(spec.toDOM?.(schema.node('heading', { level }))).toEqual([`h${level}`, {}, 0]);
+    const rule = spec.parseDOM?.find(({ tag }) => tag === `h${level}`);
+    expect(rule?.getAttrs?.(element())).toEqual({ level, ...plain });
   });
 
   // The Yjs binding deletes a block it can't create.
   test('a heading without a level can be created', () => {
-    expect(schema.node('heading').attrs).toEqual({ level: 1 });
+    expect(schema.node('heading').attrs).toEqual({ level: 1, ...plain });
+  });
+
+  describe.each(['paragraph', 'heading'] as const)('the format of a %s', (name) => {
+    const { spec } = schema.nodes[name];
+    const read = spec.parseDOM![0]!.getAttrs!;
+    const written = (attrs: object) => {
+      const [, html] = spec.toDOM!(schema.node(name, attrs)) as unknown as [string, object];
+      return html;
+    };
+
+    test('is written as HTML and read back', () => {
+      for (const align of ALIGNMENTS) {
+        expect(written({ align })).toEqual({ style: `text-align: ${align}` });
+        expect(read(element(align))).toMatchObject({ align });
+      }
+      expect(written({ indent: 72 })).toEqual({
+        'data-indent': 72,
+        style: 'margin-left: 72pt; --nib-indent: 2',
+      });
+      expect(read(element('', { 'data-indent': '72' }))).toMatchObject({ indent: 72 });
+      for (const spacing of LINE_SPACINGS) {
+        expect(written({ line_spacing: spacing })).toEqual({ 'data-line-spacing': spacing });
+        expect(read(element('', { 'data-line-spacing': `${spacing}` }))).toMatchObject({
+          line_spacing: spacing,
+        });
+      }
+    });
+
+    test('drops what it does not know, on the way in and on the way out', () => {
+      const strange = { 'data-indent': '37', 'data-line-spacing': '3' };
+      expect(read(element('left', strange))).toMatchObject(plain);
+      expect(
+        read(element('start', { 'data-indent': `${INDENT.max + INDENT.step}` })),
+      ).toMatchObject(plain);
+      const attrs = { align: 'center; color: red', indent: '36', line_spacing: 0 };
+      const [, html] = spec.toDOM!({ attrs } as never) as unknown as [string, object];
+      expect(html).toEqual({});
+    });
   });
 
   test('lists are written as HTML that says what kind they are', () => {
