@@ -39,6 +39,16 @@ import {
   toggleHighlight,
   toggleSubscript,
   toggleSuperscript,
+  addTableColumn,
+  addTableRow,
+  deleteTableColumns,
+  deleteTableRows,
+  goBesideTable,
+  insertTable,
+  resizeTableColumns,
+  selectTablePart,
+  setCellColor,
+  toggleHeaderRow,
 } from '@nib0-ui/editor/core';
 import { schema, validateDocument } from '@nib0-ui/model';
 import { createYDoc, getBody, type YDoc } from '@nib0-ui/model/ydoc';
@@ -50,6 +60,7 @@ import {
   TextSelection,
   type Command,
 } from 'prosemirror-state';
+import { CellSelection } from 'prosemirror-tables';
 import { EditorView } from 'prosemirror-view';
 import { redo, undo } from 'y-prosemirror';
 import { applyUpdate, encodeStateAsUpdate, encodeStateVector, XmlElement, XmlText } from 'yjs';
@@ -106,8 +117,8 @@ describe('collaboration', () => {
     view.dispatch(view.state.tr.insertText(text, 1));
   const typeAtEnd = (view: EditorView, text: string) =>
     view.dispatch(view.state.tr.insertText(text, view.state.doc.content.size - 1));
-  const press = (view: EditorView, key: string) => {
-    const event = new KeyboardEvent('keydown', { key, ctrlKey: true, cancelable: true });
+  const press = (view: EditorView, key: string, ctrlKey = true) => {
+    const event = new KeyboardEvent('keydown', { key, ctrlKey, cancelable: true });
     return view.someProp('handleKeyDown', (handle) => handle(view, event)) ?? false;
   };
 
@@ -333,6 +344,208 @@ describe('collaboration', () => {
       getBody(ydoc).insert(0, [paragraph]);
       expect(open(ydoc, DEFAULT_EXTENSIONS).stops).toEqual([false]);
     }
+  });
+
+  describe('tables', () => {
+    const both = () => {
+      const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+      const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+      const { view } = a;
+      insertTable(view.state, view.dispatch);
+      for (const text of 'abcdefghi') {
+        view.dispatch(view.state.tr.insertText(text));
+        if (text !== 'i') press(view, 'Tab', false);
+      }
+      sync(a.ydoc, b.ydoc);
+      return { a, b };
+    };
+    const rows = ({ view }: { view: EditorView }) =>
+      view.state.doc.firstChild!.children.map((row) =>
+        row.children.map(({ textContent }) => textContent),
+      );
+    const cell = (view: EditorView, text: string) => {
+      let found = -1;
+      view.state.doc.descendants((node, pos) => {
+        if (node.type.name === 'table_cell' && node.textContent === text) found = pos;
+      });
+      return found;
+    };
+    const cursor = (view: EditorView, text: string) =>
+      view.dispatch(
+        view.state.tr.setSelection(TextSelection.create(view.state.doc, cell(view, text) + 2)),
+      );
+    const run = ({ view }: { view: EditorView }, text: string, ...commands: Command[]) => {
+      cursor(view, text);
+      for (const command of commands) command(view.state, view.dispatch, view);
+    };
+    const type = ({ view }: { view: EditorView }, cellText: string, text: string) => {
+      cursor(view, cellText);
+      view.dispatch(view.state.tr.insertText(text));
+    };
+    const same = (a: { view: EditorView }, b: { view: EditorView }) => {
+      expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+      expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
+    };
+
+    it('typing survives every change of the table at the same moment', () => {
+      const { a, b } = both();
+      for (const [index, commands] of [
+        [addTableRow('above')],
+        [addTableColumn('left')],
+        [toggleHeaderRow],
+        [toggleHeaderRow],
+        [setCellColor('red')],
+        [resizeTableColumns(1)],
+        [addTableRow('below'), deleteTableRows],
+      ].entries()) {
+        run(a, rows(a).at(-1)!.at(-1)!, ...commands);
+        type(b, rows(b)[0][0], String(index));
+        type(b, rows(b).at(-1)!.at(-1)!, String(index));
+        sync(a.ydoc, b.ydoc);
+        same(a, b);
+      }
+      expect(rows(a)[0][0]).toBe('6543210a');
+      expect(rows(a).at(-1)!.at(-1)).toBe('6543210i');
+    });
+
+    it('a row and a column at the same moment are both kept, and leave one gap', () => {
+      const { a, b } = both();
+      run(a, 'i', addTableRow('below'));
+      run(b, 'i', addTableColumn('right'));
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      expect(rows(a).map((row) => row.length)).toEqual([4, 4, 4, 3]);
+      // Typing on both sides doesn't fill it, or each would add a cell.
+      type(a, 'a', '1');
+      type(b, 'b', '2');
+      sync(a.ydoc, b.ydoc);
+      expect(rows(a).map((row) => row.length)).toEqual([4, 4, 4, 3]);
+      // A change of the table does.
+      run(a, '1a', toggleHeaderRow);
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      expect(rows(a).map((row) => row.length)).toEqual([4, 4, 4, 4]);
+    });
+
+    it('two people who delete all rows or columns together delete the table', () => {
+      const { a, b } = both();
+      const select = ({ view }: typeof a, from: string, to: string) =>
+        view.dispatch(
+          view.state.tr.setSelection(
+            CellSelection.create(view.state.doc, cell(view, from), cell(view, to)),
+          ),
+        );
+      select(a, 'a', 'b');
+      deleteTableColumns(a.view.state, a.view.dispatch);
+      select(b, 'c', 'c');
+      deleteTableColumns(b.view.state, b.view.dispatch);
+      sync(a.ydoc, b.ydoc);
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      expect(paragraphs(a.view)).toEqual(['']);
+    });
+
+    it('selected cells stay selected while someone else changes the document', () => {
+      const { a, b } = both();
+      selectTablePart('column', cell(a.view, 'b'))(a.view.state, a.view.dispatch);
+      type(b, 'b', 'x');
+      run(b, 'd', addTableRow('above'), addTableColumn('left'));
+      insertTextAbove(b.view);
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      const { selection } = a.view.state;
+      const texts: string[] = [];
+      expect(selection).toBeInstanceOf(CellSelection);
+      (selection as CellSelection).forEachCell(({ textContent }) => texts.push(textContent));
+      expect(texts).toEqual(['xb', '', 'e', 'h']);
+      // When they are deleted there is nothing left to select.
+      cursor(b.view, 'e');
+      deleteTableColumns(b.view.state, b.view.dispatch);
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      expect(a.view.state.selection).toBeInstanceOf(TextSelection);
+    });
+    const insertTextAbove = (view: EditorView) => {
+      cursor(view, 'a');
+      goBesideTable('above')(view.state, view.dispatch);
+      view.dispatch(view.state.tr.insertText('above'));
+    };
+
+    it('undo takes back one change of the table, and keeps what others typed', () => {
+      const { a, b } = both();
+      const before = rows(a);
+      a.ydoc.getMap('settings');
+      b.view.dispatch(b.view.state.tr);
+      run(b, 'e', addTableColumn('right'), setCellColor('blue'));
+      type(a, 'a', '1');
+      sync(a.ydoc, b.ydoc);
+      expect(rows(b)[0]).toHaveLength(4);
+      press(b.view, 'z');
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      expect(rows(a)).toEqual([['1a', ...before[0].slice(1)], ...before.slice(1)]);
+    });
+
+    it('typing in a cell writes only its text', () => {
+      const { a } = both();
+      run(a, 'a', resizeTableColumns(1));
+      const written: string[] = [];
+      a.ydoc.on('afterTransaction', ({ changed }) => {
+        for (const [type, keys] of changed) {
+          written.push(type.constructor.name + [...keys].filter((key) => key !== null).join());
+        }
+      });
+      type(a, 'e', 'x');
+      expect(written).toEqual(['YXmlText']);
+    });
+
+    it('random changes by two people always end the same, and the table does not run away', () => {
+      const { a, b } = both();
+      const commands: Command[] = [
+        addTableRow('above'),
+        addTableRow('below'),
+        addTableColumn('left'),
+        addTableColumn('right'),
+        deleteTableRows,
+        deleteTableColumns,
+        deleteTableRows,
+        deleteTableColumns,
+        toggleHeaderRow,
+        setCellColor('green'),
+        resizeTableColumns(-1),
+        toggleList('bullet'),
+        insertTable,
+      ];
+      let seed = 11;
+      const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
+      for (let round = 0; round < 150; round++) {
+        for (const { view } of [a, b]) {
+          for (let step = random(3); step >= 0; step--) {
+            const { doc } = view.state;
+            const [from, to] = [random(doc.content.size), random(doc.content.size)];
+            view.dispatch(
+              view.state.tr.setSelection(
+                TextSelection.between(doc.resolve(from), doc.resolve(random(4) ? from : to)),
+              ),
+            );
+            const kind = random(6);
+            if (kind === 0) press(view, 'Tab', false);
+            else if (kind === 1) press(view, 'Backspace', false);
+            else if (kind === 2) view.dispatch(view.state.tr.insertText('x'));
+            else commands[random(commands.length)](view.state, view.dispatch, view);
+          }
+        }
+        sync(a.ydoc, b.ydoc);
+        // What two people emptied together is deleted by both.
+        sync(a.ydoc, b.ydoc);
+        same(a, b);
+        a.view.state.doc.descendants((node) => {
+          if (node.type.name === 'table') expect(node.childCount).toBeLessThan(40);
+          if (node.type.name === 'table_row') expect(node.childCount).toBeLessThan(40);
+        });
+      }
+      expect([...a.stops, ...b.stops]).toEqual([]);
+    }, 30_000);
   });
 
   describe('blocks', () => {
@@ -586,6 +799,7 @@ describe('collaboration', () => {
         change('callout', { kind: 'danger' }),
         insertDivider,
         insertHardBreak,
+        insertTable,
         toggleBold,
         toggleList('bullet'),
         toggleList('ordered'),

@@ -70,6 +70,7 @@ describe('SlashMenu', () => {
       'Divider',
       'Code block',
       'Callout',
+      'Table',
     ]);
     await type('LI');
     expect(labels()).toEqual(['Bullet list', 'Numbered list', 'Task list', 'Divider']);

@@ -3,6 +3,7 @@ import { exitCode } from 'prosemirror-commands';
 import type { Node } from 'prosemirror-model';
 import { Selection, TextSelection, type Command, type EditorState } from 'prosemirror-state';
 import { hasOnlyCode, setBlock } from '../../block-state';
+import { toggleInCells } from '../../each-cell';
 
 const textOf = (block: Node): string =>
   block.textBetween(0, block.content.size, null, (leaf) =>
@@ -10,7 +11,7 @@ const textOf = (block: Node): string =>
   );
 
 /** Makes the selected paragraphs one block of code, with a line for each. Code becomes normal text. */
-export const toggleCodeBlock: Command = (state, dispatch, view) => {
+const toggleCode: Command = (state, dispatch, view) => {
   if (hasOnlyCode(state)) return setBlock('paragraph')(state, dispatch, view);
   const { schema, selection, tr } = state;
   const range = selection.$from.blockRange(selection.$to);
@@ -31,6 +32,8 @@ export const toggleCodeBlock: Command = (state, dispatch, view) => {
   }
   return true;
 };
+
+export const toggleCodeBlock: Command = toggleInCells(toggleCode, hasOnlyCode);
 
 /** The block of code that holds the whole selection, and the selected part of its text. */
 function selectedCode({ selection: { $from, $to } }: EditorState) {

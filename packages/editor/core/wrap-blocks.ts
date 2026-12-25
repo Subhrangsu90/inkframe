@@ -1,4 +1,4 @@
-import { NodeRange, type Attrs } from 'prosemirror-model';
+import { Fragment, NodeRange, type Attrs } from 'prosemirror-model';
 import type { Command, EditorState } from 'prosemirror-state';
 import { liftTarget } from 'prosemirror-transform';
 
@@ -30,6 +30,9 @@ export const toggleWrap =
     if (!range) return false;
     const { parent, startIndex, endIndex, depth } = range;
     if (!parent.canReplaceWith(startIndex, endIndex, type)) return false;
+    // A table has no place in it.
+    if (!type.validContent(Fragment.from(parent.children.slice(startIndex, endIndex))))
+      return false;
     if (!dispatch) return true;
 
     // Blocks of this type in the selection join the new one. From the last to the

@@ -12,6 +12,7 @@ import { liftListItem, sinkListItem, splitListItemKeepMarks } from 'prosemirror-
 import { TextSelection, type Command, type EditorState, type Transaction } from 'prosemirror-state';
 import { canJoin, ReplaceAroundStep } from 'prosemirror-transform';
 import { runOn } from '../../compose';
+import { inEveryCell, toggleInCells } from '../../each-cell';
 
 const isList = (node: Node | null | undefined): node is Node => node?.type.name === 'list';
 const isListOf = (kind: ListKind, node: Node) => isList(node) && node.attrs['kind'] === kind;
@@ -21,15 +22,16 @@ const isItem = (node: Node) => node.type.name === 'list_item';
 const selectedItems = ({ selection: { $from, $to } }: EditorState): NodeRange | null =>
   $from.blockRange($to, isList);
 
-/** The selected blocks that can be an item. A divider stays between two lists. */
-const selectedBlocks = ({ selection: { $from, $to } }: EditorState) => {
+/** The selected blocks that can be an item. A divider or a table stays between two lists. */
+const selectedBlocks = ({ schema, selection: { $from, $to } }: EditorState) => {
+  const { contentMatch } = schema.nodes['list_item'];
   const range = $from.blockRange($to);
   const blocks: { node: Node; pos: number }[] = [];
   if (range) {
     let pos = range.start;
     for (let index = range.startIndex; index < range.endIndex; index++) {
       const node = range.parent.child(index);
-      if (!node.isLeaf) blocks.push({ node, pos });
+      if (!node.isLeaf && contentMatch.matchType(node.type)) blocks.push({ node, pos });
       pos += node.nodeSize;
     }
   }
@@ -37,20 +39,22 @@ const selectedBlocks = ({ selection: { $from, $to } }: EditorState) => {
 };
 
 /** Whether everything selected is in a list of this kind. */
-export const isInList =
-  (kind: ListKind) =>
-  (state: EditorState): boolean => {
+export const isInList = (kind: ListKind) =>
+  inEveryCell((state) => {
     const items = selectedItems(state);
     if (items) return items.parent.attrs['kind'] === kind;
     const { blocks } = selectedBlocks(state);
     return blocks.length > 0 && blocks.every(({ node }) => isListOf(kind, node));
-  };
+  });
 
 /**
  * Makes each selected block an item. In a list it changes the kind, and in a list of
  * this kind it takes the selected items out.
  */
-export const toggleList =
+export const toggleList = (kind: ListKind): Command =>
+  toggleInCells(toggleItems(kind), isInList(kind));
+
+const toggleItems =
   (kind: ListKind): Command =>
   (state, dispatch) => {
     const items = selectedItems(state);

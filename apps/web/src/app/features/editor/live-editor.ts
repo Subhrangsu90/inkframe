@@ -15,7 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@nib0-ui/editor';
 import { collaboration } from '@nib0-ui/editor/collab';
 import { DEFAULT_EXTENSIONS, type EditorExtension } from '@nib0-ui/editor/core';
-import { FloatingMenu, LinkMenu, SlashMenu, Toolbar } from '@nib0-ui/editor/toolbar';
+import { FloatingMenu, LinkMenu, SlashMenu, TableTools, Toolbar } from '@nib0-ui/editor/toolbar';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
 import { Banner } from '../../shared/ui/banner';
@@ -46,6 +46,7 @@ const problems: Record<DocumentProblem, string> = {
     SaveStatus,
     LinkMenu,
     SlashMenu,
+    TableTools,
     Toolbar,
   ],
   template: `
@@ -116,6 +117,7 @@ const problems: Record<DocumentProblem, string> = {
     <nib-floating-menu [service]="editor()?.service" />
     <nib-slash-menu [service]="editor()?.service" />
     <nib-link-menu [service]="editor()?.service" />
+    <nib-table-tools [service]="editor()?.service" />
     <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
   host: {

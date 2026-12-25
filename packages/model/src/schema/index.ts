@@ -19,6 +19,7 @@ import { hardBreak } from './nodes/hard-break';
 import { heading } from './nodes/heading';
 import { list, listItem } from './nodes/list';
 import { paragraph } from './nodes/paragraph';
+import { table, tableCell, tableRow } from './nodes/table';
 import { text } from './nodes/text';
 
 export {
@@ -41,6 +42,7 @@ export { CALLOUT_KINDS, toCalloutKind, type CalloutKind } from './nodes/callout'
 export { CODE_LANGUAGES, toCodeLanguage, type CodeLanguage } from './nodes/code-block';
 export { HEADING_LEVELS, type HeadingLevel } from './nodes/heading';
 export { LIST_KINDS, type ListKind } from './nodes/list';
+export { columnShares } from './nodes/table';
 
 /**
  * The document schema, shared by the editor and the server. Use this one
@@ -61,6 +63,9 @@ export const schema = new Schema({
     list_item: listItem,
     code_block: codeBlock,
     callout,
+    table,
+    table_row: tableRow,
+    table_cell: tableCell,
   },
   marks: {
     // Outermost, so that a link with some bold words is one link.

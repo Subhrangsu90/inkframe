@@ -1,12 +1,14 @@
 import { wrappingInputRule } from 'prosemirror-inputrules';
 import type { Command, EditorState } from 'prosemirror-state';
+import { inEveryCell, toggleInCells } from '../../each-cell';
 import { createExtension } from '../../extension';
 import { blocksInside, toggleWrap } from '../../wrap-blocks';
 
-/** Puts the selected blocks in a quote, or takes them out of it. */
-export const toggleBlockquote: Command = toggleWrap('blockquote');
+const isInQuote = inEveryCell((state: EditorState) => blocksInside(state, 'blockquote') !== null);
 
-const isInQuote = (state: EditorState) => blocksInside(state, 'blockquote') !== null;
+/** Puts the selected blocks in a quote, or takes them out of it. */
+export const toggleBlockquote: Command = toggleInCells(toggleWrap('blockquote'), isInQuote);
+
 const icon = 'M17 5H3M21 12H8M21 19H8M3 12v7';
 
 export const blockquote = createExtension({

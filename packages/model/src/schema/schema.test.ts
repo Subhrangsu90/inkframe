@@ -3,6 +3,7 @@ import {
   ALIGNMENTS,
   CALLOUT_KINDS,
   CODE_LANGUAGES,
+  columnShares,
   HEADING_LEVELS,
   INDENT,
   LINE_SPACINGS,
@@ -30,6 +31,9 @@ describe('schema', () => {
       'list_item',
       'code_block',
       'callout',
+      'table',
+      'table_row',
+      'table_cell',
     ]);
     expect(Object.keys(schema.marks)).toEqual([
       'link',
@@ -221,6 +225,87 @@ describe('schema', () => {
         'danger',
       ]);
       expect(['', 'loud', 'constructor'].map(toCalloutKind)).toEqual([null, null, null]);
+    });
+  });
+
+  describe('a table', () => {
+    const { table, table_row: row, table_cell: cell } = schema.nodes;
+    const plainCell = { colspan: 1, rowspan: 1, header: null, background: null };
+    const text = schema.node('paragraph');
+    const tableOf = (widths: number[] | null) =>
+      table.create({ widths }, row.create(null, cell.create(null, text)));
+    const readCell = (localName: string, data: Record<string, string> = {}) =>
+      cell.spec.parseDOM![0].getAttrs!({
+        localName,
+        getAttribute: (name: string) => data[name] ?? null,
+      } as never);
+    const readTable = (...columns: Record<string, string>[]) =>
+      table.spec.parseDOM![0].getAttrs!({
+        querySelectorAll: () =>
+          columns.map(({ styled = '', ...data }) => ({
+            style: { width: styled },
+            getAttribute: (name: string) => data[name] ?? null,
+          })),
+      } as never);
+
+    test('is written as HTML with the widths of its columns', () => {
+      expect(table.spec.toDOM?.(tableOf(null))).toEqual(['table', ['tbody', 0]]);
+      expect(table.spec.toDOM?.(tableOf([60, 40]))).toEqual([
+        'table',
+        ['colgroup', ['col', { style: 'width: 60%' }], ['col', { style: 'width: 40%' }]],
+        ['tbody', 0],
+      ]);
+    });
+
+    test('reads widths in any one unit as parts of 100', () => {
+      expect(readTable({ styled: '60%' }, { styled: '40%' })).toEqual({ widths: [60, 40] });
+      expect(readTable({ width: '64' }, { styled: '192px' })).toEqual({ widths: [25, 75] });
+      expect(readTable({ width: '10', span: '2' })).toEqual({ widths: [50, 50] });
+      const unreadable: Record<string, string>[][] = [
+        [],
+        [{ width: '*' }],
+        [{ width: '10' }, {}],
+        [{ width: '0' }],
+        [{ styled: '50%' }, { styled: '100px' }],
+      ];
+      for (const unknown of unreadable) {
+        expect(readTable(...unknown)).toEqual({ widths: null });
+      }
+    });
+
+    test('a cell is written with only what is special about it, and read back', () => {
+      const html = (attrs: object) => cell.spec.toDOM?.(cell.create(attrs, text));
+      expect(html({})).toEqual(['td', {}, 0]);
+      expect(html({ header: true, colspan: 2, rowspan: 3, background: 'teal' })).toEqual([
+        'th',
+        { colspan: 2, rowspan: 3, 'data-background': 'teal' },
+        0,
+      ]);
+      expect(readCell('td')).toEqual(plainCell);
+      const data = { colspan: '2', rowspan: '3', 'data-background': 'teal' };
+      expect(readCell('th', data)).toEqual({
+        colspan: 2,
+        rowspan: 3,
+        header: true,
+        background: 'teal',
+      });
+      const wrong = { colspan: '0', rowspan: '1e9', 'data-background': 'red;x:1' };
+      expect(readCell('td', wrong)).toEqual(plainCell);
+    });
+
+    test('has a share of the width for every column, whatever is stored', () => {
+      expect(columnShares(null, 4)).toEqual([25, 25, 25, 25]);
+      expect(columnShares([50, 25, 25], 3)).toEqual([50, 25, 25]);
+      // A column more, and a column less.
+      expect(columnShares([50, 50], 3)).toEqual([33.33, 33.33, 33.33]);
+      expect(columnShares([50, 25, 25], 2)).toEqual([66.67, 33.33]);
+    });
+
+    test('stands only directly in the document', () => {
+      const inside = Object.values(schema.nodes).filter(
+        (type) => type.contentMatch.matchType(table) !== null,
+      );
+      expect(inside.map(({ name }) => name)).toEqual(['doc']);
     });
   });
 

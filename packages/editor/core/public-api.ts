@@ -69,6 +69,22 @@ export {
   slashQuery,
   type SlashQuery,
 } from './extensions/slash-menu/slash-menu';
+export {
+  addTableColumn,
+  addTableRow,
+  deleteTable,
+  deleteTableColumns,
+  deleteTableRows,
+  goBesideTable,
+  hasHeaderRow,
+  insertTable,
+  resizeTableColumns,
+  selectTablePart,
+  setCellColor,
+  table,
+  toggleHeaderRow,
+  type TablePart,
+} from './extensions/table/table';
 export { changeSetup, createSetup, type EditorSetup } from './setup';
 export type { SlashItem } from './slash-item';
 export {

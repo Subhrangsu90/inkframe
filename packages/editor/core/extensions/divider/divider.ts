@@ -1,9 +1,10 @@
 import { InputRule } from 'prosemirror-inputrules';
 import type { Command } from 'prosemirror-state';
+import { outsideCells } from '../../each-cell';
 import { createExtension } from '../../extension';
 
 /** Puts a line where the cursor is. The text after the cursor continues below it. */
-export const insertDivider: Command = (state, dispatch) => {
+export const insertDivider: Command = outsideCells((state, dispatch) => {
   const { divider, paragraph } = state.schema.nodes;
   const tr = state.tr.deleteSelection();
   const { $from } = tr.selection;
@@ -17,7 +18,7 @@ export const insertDivider: Command = (state, dispatch) => {
   if (!$below.node(-1).canReplaceWith(index, index, divider)) return false;
   dispatch?.(tr.insert($below.before(), divider.create()).scrollIntoView());
   return true;
-};
+});
 
 const icon = 'M8 8l4-4 4 4M16 16l-4 4-4-4M3 12h18';
 

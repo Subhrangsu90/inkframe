@@ -1,15 +1,17 @@
 import { toCalloutKind } from '@nib0-ui/model';
 import { InputRule } from 'prosemirror-inputrules';
 import type { Command, EditorState } from 'prosemirror-state';
+import { inEveryCell, toggleInCells } from '../../each-cell';
 import { createExtension } from '../../extension';
 import { controlsKey } from '../../node-view-controls';
 import { blocksInside, toggleWrap } from '../../wrap-blocks';
 import { calloutView } from './callout-view';
 
-/** Puts the selected blocks in a callout, or takes them out of it. */
-export const toggleCallout: Command = toggleWrap('callout');
+const isInCallout = inEveryCell((state: EditorState) => blocksInside(state, 'callout') !== null);
 
-const isInCallout = (state: EditorState) => blocksInside(state, 'callout') !== null;
+/** Puts the selected blocks in a callout, or takes them out of it. */
+export const toggleCallout: Command = toggleInCells(toggleWrap('callout'), isInCallout);
+
 const icon =
   'M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4';
 

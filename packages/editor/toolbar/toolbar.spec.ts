@@ -76,7 +76,16 @@ describe('Toolbar', () => {
   const lists = ['Bullet list', 'Numbered list', 'Task list'];
   const fonts = ['Font', 'Smaller text', 'Larger text'];
   const paragraph = ['Alignment', 'Line spacing', 'Decrease indent', 'Increase indent', 'Quote'];
-  const blocks = [...paragraph, ...lists, 'Link', 'Divider', 'Code block', 'Callout'];
+  const blocks = [
+    ...paragraph,
+    ...lists,
+    'Link',
+    'Divider',
+    'Code block',
+    'Callout',
+    'Table',
+    'Cell color',
+  ];
   const all = ['Undo', 'Redo', 'Style', ...fonts, ...marks, ...blocks];
 
   it('shows the buttons of the extensions, grouped, with their shortcuts', async () => {
@@ -170,9 +179,9 @@ describe('Toolbar', () => {
     expect(stops()).toEqual(['Undo']);
     button('Undo').focus();
     expect(await press('ArrowRight')).toBe('Redo');
-    expect(await press('End')).toBe('Callout');
+    expect(await press('End')).toBe('Cell color');
     expect(await press('ArrowRight')).toBe('Undo');
-    expect(await press('ArrowLeft')).toBe('Callout');
+    expect(await press('ArrowLeft')).toBe('Cell color');
     expect(await press('Home')).toBe('Undo');
     await press('ArrowRight');
     await press('ArrowRight');

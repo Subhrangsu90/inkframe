@@ -43,6 +43,13 @@ import { EditorView } from 'prosemirror-view';
     nib-editor ::selection {
       background: var(--nib-selection);
     }
+    /* Selected cells are drawn as a whole, not as text. */
+    nib-editor .ProseMirror-hideselection {
+      caret-color: transparent;
+    }
+    nib-editor .ProseMirror-hideselection *::selection {
+      background: transparent;
+    }
     /* The same, drawn by the toolbar while one of its fields has the focus. */
     ::highlight(nib-selection) {
       background-color: var(--nib-selection);

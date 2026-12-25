@@ -11,6 +11,15 @@ const codeBlock = (attrs: object, ...content: unknown[]) => ({
   attrs,
   content,
 });
+const table = (attrs: object = {}, ...content: unknown[]) => ({
+  type: 'table',
+  content: [
+    {
+      type: 'table_row',
+      content: [{ type: 'table_cell', attrs, content: content.length ? content : [paragraph()] }],
+    },
+  ],
+});
 const doc = (...content: unknown[]) => ({ type: 'doc', content });
 
 function code(input: unknown, limits?: DocumentLimits): string {
@@ -107,6 +116,24 @@ describe('refused documents', () => {
       (attrs): [string, unknown] => [`code with ${JSON.stringify(attrs)}`, doc(codeBlock(attrs))],
     ),
     ['a callout without a block', doc({ type: 'callout' })],
+    ['a table without a row', doc({ type: 'table' })],
+    ['a row without a cell', doc({ type: 'table', content: [{ type: 'table_row' }] })],
+    ['a table in a quote', doc({ type: 'blockquote', content: [table()] })],
+    ['a table in a table', doc(table({}, table()))],
+    ...[
+      { colspan: 0 },
+      { rowspan: 1001 },
+      { colspan: '2' },
+      { header: 'yes' },
+      { background: 'x' },
+    ].map((attrs): [string, unknown] => [
+      `a cell with ${JSON.stringify(attrs)}`,
+      doc(table(attrs, paragraph())),
+    ]),
+    ...[[], [0], ['50'], 'wide'].map((widths): [string, unknown] => [
+      `a table with widths ${JSON.stringify(widths)}`,
+      doc({ ...table(), attrs: { widths } }),
+    ]),
     ...['note', null].map((kind): [string, unknown] => [
       `a callout of kind ${JSON.stringify(kind)}`,
       doc({ type: 'callout', attrs: { kind }, content: [paragraph()] }),

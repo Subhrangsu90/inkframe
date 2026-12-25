@@ -26,6 +26,7 @@ import { indent } from './extensions/paragraph/indent';
 import { lineSpacings } from './extensions/paragraph/line-spacing';
 import { placeholder } from './extensions/placeholder/placeholder';
 import { slashMenu } from './extensions/slash-menu/slash-menu';
+import { table } from './extensions/table/table';
 
 /** What `<nib-editor>` uses when it is given no list. */
 export const DEFAULT_EXTENSIONS: readonly EditorExtension[] = [
@@ -54,6 +55,8 @@ export const DEFAULT_EXTENSIONS: readonly EditorExtension[] = [
   divider,
   codeBlock,
   callout,
+  // After the blocks a cell can hold, so that a list in it gets Tab first.
+  table,
   hardBreak,
   slashMenu,
   placeholder('Type / for commands…'),

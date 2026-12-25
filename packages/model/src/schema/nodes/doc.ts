@@ -5,5 +5,5 @@ import type { NodeSpec } from 'prosemirror-model';
  * page setup lives in the Yjs `settings` map (product plan, section 4.3).
  */
 export const doc: NodeSpec = {
-  content: 'block+',
+  content: '(block | table)+',
 };
