@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: find and replace, paste cleanup and the status bar. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: paste cleanup and the status bar. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -128,7 +128,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Tables with a header row, rows and columns, widths, cell colors and tools for mouse, keyboard and touch (BLK-05); document format version 8 ([decision 0018](decisions/0018-tables.md))
 - [x] Images from this device, the clipboard, a drag or the web, with upload, retry, size, description, caption and a larger view (BLK-06); document format version 9 ([decision 0019](decisions/0019-images.md))
 - [ ] A bucket for staging, before images reach `main` ([staging.md](staging.md), step 8)
-- [ ] Find and replace, paste cleanup (also indent and line spacing from other programs), status bar
+- [x] Find and replace: match case, all matches marked, replace one or all in one step to undo (EDT-05) ([decision 0020](decisions/0020-find-and-replace.md))
+- [ ] Paste cleanup (also indent and line spacing from other programs), status bar
 
 **Gate**
 

@@ -11,6 +11,7 @@ export const TOOLBAR_GROUPS = [
   'lists',
   'link',
   'insert',
+  'find',
 ] as const;
 export type ToolbarGroup = (typeof TOOLBAR_GROUPS)[number];
 

@@ -56,6 +56,13 @@ import {
   resizeImage,
   setImageDescription,
   setImageWidth,
+  currentMatch,
+  findNext,
+  openSearch,
+  replaceAllMatches,
+  replaceMatch,
+  searchOf,
+  setSearch,
   type ImageStore,
 } from '@nib0-ui/editor/core';
 import { schema, validateDocument } from '@nib0-ui/model';
@@ -352,6 +359,99 @@ describe('collaboration', () => {
       getBody(ydoc).insert(0, [paragraph]);
       expect(open(ydoc, DEFAULT_EXTENSIONS).stops).toEqual([false]);
     }
+  });
+
+  describe('find and replace', () => {
+    const both = (...lines: string[]) => {
+      const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+      const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+      for (const [at, line] of lines.entries()) {
+        if (at) a.view.dispatch(a.view.state.tr.split(a.view.state.doc.content.size - 1));
+        typeAtEnd(a.view, line);
+      }
+      sync(a.ydoc, b.ydoc);
+      return { a, b };
+    };
+    const run = ({ view }: { view: EditorView }, command: Command) =>
+      command(view.state, view.dispatch, view);
+    const look = (person: { view: EditorView }, text: string) => {
+      run(person, openSearch('find'));
+      run(person, setSearch({ text, matchCase: false }));
+    };
+    const same = (a: { view: EditorView }, b: { view: EditorView }) => {
+      expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+      expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
+    };
+
+    it('undo takes back a whole replacement, and nothing else', () => {
+      const { a, b } = both('one two one', 'one');
+      // Right before it. Yjs joins what is typed within half a second.
+      typeAtStart(a.view, 'x ');
+      look(a, 'one');
+      run(a, replaceAllMatches('1'));
+      sync(a.ydoc, b.ydoc);
+      typeAtEnd(b.view, ' more');
+      sync(a.ydoc, b.ydoc);
+      expect(paragraphs(a.view)).toEqual(['x 1 two 1', '1 more']);
+      undo(a.view.state);
+      expect(paragraphs(a.view)).toEqual(['x one two one', 'one more']);
+      undo(a.view.state);
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+    });
+
+    it('undo takes back one of two quick replacements', () => {
+      const { a } = both('a a');
+      look(a, 'a');
+      run(a, replaceMatch('b'));
+      run(a, replaceMatch('b'));
+      undo(a.view.state);
+      expect(paragraphs(a.view)).toEqual(['b a']);
+    });
+
+    it('stays at the match while someone else types before it', () => {
+      const { a, b } = both('one', 'one', 'one');
+      look(a, 'one');
+      run(a, findNext);
+      typeAtStart(b.view, 'one new ');
+      sync(a.ydoc, b.ydoc);
+      expect(searchOf(a.view.state)!.matches).toHaveLength(4);
+      expect(currentMatch(a.view.state)).toBe(2);
+      run(a, replaceMatch('two'));
+      expect(paragraphs(a.view)).toEqual(['one new one', 'two', 'one']);
+    });
+
+    it('keeps what someone else types while all is replaced', () => {
+      const { a, b } = both('one and one', 'one');
+      look(a, 'one');
+      run(a, replaceAllMatches('two'));
+      typeAtEnd(b.view, ' more');
+      b.view.dispatch(b.view.state.tr.insertText('new ', 5));
+      sync(a.ydoc, b.ydoc);
+      same(a, b);
+      // Text right behind a match can come before or after the new text, as with typing.
+      expect(['two more', ' moretwo']).toContain(paragraphs(a.view)[1]);
+      expect(paragraphs(a.view)[0]).toContain('new ');
+      expect(paragraphs(a.view).join()).not.toContain('one');
+    });
+
+    it('two people who replace at random always end the same', () => {
+      const { a, b } = both('a b a b', 'b a', 'aab');
+      let seed = 5;
+      const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
+      for (let round = 0; round < 60; round++) {
+        for (const person of [a, b]) {
+          look(person, 'ab '[random(3)]!);
+          const text = ['a', 'b', 'ab', '', 'c a'][random(5)]!;
+          run(person, random(4) ? replaceMatch(text) : replaceAllMatches(text));
+          if (person.view.state.doc.textContent.length < 12) typeAtStart(person.view, 'a b ');
+          if (person.view.state.doc.textContent.length > 300) run(person, replaceAllMatches(''));
+        }
+        sync(a.ydoc, b.ydoc);
+        same(a, b);
+      }
+      expect(a.stops).toEqual([]);
+    });
   });
 
   describe('tables', () => {

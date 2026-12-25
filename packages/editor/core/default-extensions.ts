@@ -25,6 +25,7 @@ import { textAlign } from './extensions/paragraph/alignment';
 import { indent } from './extensions/paragraph/indent';
 import { lineSpacings } from './extensions/paragraph/line-spacing';
 import { placeholder } from './extensions/placeholder/placeholder';
+import { search } from './extensions/search/search';
 import { slashMenu } from './extensions/slash-menu/slash-menu';
 import { table } from './extensions/table/table';
 
@@ -59,5 +60,6 @@ export const DEFAULT_EXTENSIONS: readonly EditorExtension[] = [
   table,
   hardBreak,
   slashMenu,
+  search,
   placeholder('Type / for commands…'),
 ];

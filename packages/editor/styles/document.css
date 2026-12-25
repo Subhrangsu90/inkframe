@@ -284,6 +284,23 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+/* What is found: marked with a color and a line, as the text can have a color itself. */
+.nib-document ::highlight(nib-match) {
+  background-color: var(--nib-highlight-yellow);
+  text-decoration: underline 1px var(--nib-muted);
+}
+.nib-document ::highlight(nib-match-current) {
+  background-color: var(--nib-selection);
+  text-decoration: underline 2px var(--nib-accent-text);
+}
+@media print {
+  .nib-document ::highlight(nib-match),
+  .nib-document ::highlight(nib-match-current) {
+    background-color: transparent;
+    text-decoration: none;
+  }
+}
+
 .nib-document code::highlight(nib-token-keyword) {
   color: var(--nib-accent-text);
 }

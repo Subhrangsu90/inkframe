@@ -87,6 +87,19 @@ export { setAlignment, textAlign } from './extensions/paragraph/alignment';
 export { decreaseIndent, increaseIndent, indent } from './extensions/paragraph/indent';
 export { lineSpacings, setLineSpacing } from './extensions/paragraph/line-spacing';
 export { placeholder } from './extensions/placeholder/placeholder';
+export type { Match, SearchQuery } from './extensions/search/finder';
+export { search, searchShortcuts } from './extensions/search/search';
+export {
+  closeSearch,
+  findNext,
+  findPrevious,
+  openSearch,
+  replaceAllMatches,
+  replaceMatch,
+  setSearch,
+  showReplace,
+} from './extensions/search/search-commands';
+export { currentMatch, searchOf, type Search } from './extensions/search/search-state';
 export {
   closeSlashMenu,
   insertSlashItem,
@@ -112,6 +125,7 @@ export {
 } from './extensions/table/table';
 export { changeSetup, createSetup, type EditorSetup } from './setup';
 export type { SlashItem } from './slash-item';
+export { asOwnUndoStep, isOwnUndoStep } from './undo-step';
 export {
   historyButtons,
   TOOLBAR_GROUPS,

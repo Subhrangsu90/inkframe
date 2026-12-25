@@ -16,6 +16,7 @@ import { Editor } from '@nib0-ui/editor';
 import { collaboration } from '@nib0-ui/editor/collab';
 import { DEFAULT_EXTENSIONS, images, type EditorExtension } from '@nib0-ui/editor/core';
 import {
+  FindBar,
   FloatingMenu,
   ImageTools,
   LinkMenu,
@@ -48,6 +49,7 @@ const problems: Record<DocumentProblem, string> = {
     Button,
     DocumentTitle,
     Editor,
+    FindBar,
     FloatingMenu,
     Icon,
     ImageTools,
@@ -84,6 +86,8 @@ const problems: Record<DocumentProblem, string> = {
     @if (showToolbar()) {
       <nib-toolbar [service]="editor()?.service" />
     }
+
+    <nib-find-bar [service]="editor()?.service" />
 
     @if (banner(); as banner) {
       <app-banner
@@ -133,6 +137,7 @@ const problems: Record<DocumentProblem, string> = {
   host: {
     class: 'flex h-dvh flex-col bg-desk',
     '(window:beforeunload)': 'warnBeforeUnload($event)',
+    '(window:keydown)': 'find($event)',
     '(window:dragover)': 'refuseFiles($event)',
     '(window:drop)': 'refuseFiles($event)',
   },
@@ -158,6 +163,7 @@ export class LiveEditor implements OnInit, OnDestroy {
   protected readonly cannotShow = signal(false);
 
   protected readonly editor = viewChild(Editor);
+  private readonly findBar = viewChild.required(FindBar);
   /** Also while the document opens, so the page doesn't jump. */
   protected readonly showToolbar = computed(
     () => !this.doc.viewOnly() && (!!this.editor() || !this.banner()),
@@ -249,6 +255,11 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   protected reload(): void {
     location.reload();
+  }
+
+  /** Ctrl+F searches the document wherever the focus is, but not behind a larger image. */
+  protected find(event: KeyboardEvent): void {
+    if (!document.querySelector('dialog[open]')) this.findBar().press(event);
   }
 
   /** A file dropped beside the text would open in the browser, and close the document. */

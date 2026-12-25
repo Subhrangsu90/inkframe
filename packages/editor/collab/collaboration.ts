@@ -1,4 +1,9 @@
-import { createExtension, historyButtons, type EditorExtension } from '@nib0-ui/editor/core';
+import {
+  createExtension,
+  historyButtons,
+  isOwnUndoStep,
+  type EditorExtension,
+} from '@nib0-ui/editor/core';
 import { getBody, type YDoc } from '@nib0-ui/model/ydoc';
 import type { Node } from 'prosemirror-model';
 import { Plugin, type Command, type PluginView } from 'prosemirror-state';
@@ -189,7 +194,14 @@ function lastingUndoPlugin(): Plugin {
   let started: PluginView | undefined;
   return new Plugin({
     ...spec,
-    state: { init: (config, state) => (history ??= init(config, state)), apply },
+    state: {
+      init: (config, state) => (history ??= init(config, state)),
+      apply(tr, value, before, after) {
+        // Otherwise Yjs joins it with what was typed in the last half second.
+        if (isOwnUndoStep(tr)) value.undoManager.stopCapturing();
+        return apply.call(this, tr, value, before, after);
+      },
+    },
     view: (view) => {
       started ??= spec.view!(view);
       return {};

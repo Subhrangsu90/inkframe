@@ -36,6 +36,16 @@ export class EditorService {
     return command(view.state, view.dispatch, view);
   }
 
+  /**
+   * Runs a command that only looks at the text, such as a search. It also works in a
+   * read-only editor. What would change the document is left out.
+   */
+  look(command: Command): boolean {
+    const view = this.view();
+    if (!view) return false;
+    return command(view.state, (tr) => void (tr.docChanged || view.dispatch(tr)), view);
+  }
+
   /** Whether a command would do something now. In a template it stays up to date. */
   can(command: Command): boolean {
     const state = this.current();

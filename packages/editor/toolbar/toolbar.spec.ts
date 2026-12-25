@@ -85,13 +85,14 @@ describe('Toolbar', () => {
     'Callout',
     'Table',
     'Cell color',
+    'Find and replace',
   ];
   const all = ['Undo', 'Redo', 'Style', ...fonts, ...marks, ...blocks];
 
   it('shows the buttons of the extensions, grouped, with their shortcuts', async () => {
     const { host, buttons, button } = await open();
     expect(labels(buttons())).toEqual(all);
-    expect(host.querySelectorAll('[role="separator"]').length).toBe(8);
+    expect(host.querySelectorAll('[role="separator"]').length).toBe(9);
     expect(button('Strikethrough').title).toBe('Strikethrough (Ctrl+Shift+S)');
     expect(button('Bold').getAttribute('aria-keyshortcuts')).toBe('Control+B');
     expect(button('Undo').hasAttribute('aria-pressed')).toBe(false);
@@ -179,9 +180,9 @@ describe('Toolbar', () => {
     expect(stops()).toEqual(['Undo']);
     button('Undo').focus();
     expect(await press('ArrowRight')).toBe('Redo');
-    expect(await press('End')).toBe('Cell color');
+    expect(await press('End')).toBe('Find and replace');
     expect(await press('ArrowRight')).toBe('Undo');
-    expect(await press('ArrowLeft')).toBe('Cell color');
+    expect(await press('ArrowLeft')).toBe('Find and replace');
     expect(await press('Home')).toBe('Undo');
     await press('ArrowRight');
     await press('ArrowRight');
