@@ -87,7 +87,9 @@ export const slashMenu = createExtension({
         handleTextInput(view, from, to, text) {
           const { state } = view;
           const $from = state.doc.resolve(from);
-          const isCode = (state.storedMarks ?? $from.marks()).some((m) => m.type.spec.code);
+          const isCode =
+            !!$from.parent.type.spec.code ||
+            (state.storedMarks ?? $from.marks()).some((m) => m.type.spec.code);
           if (text !== '/' || !$from.parent.isTextblock || isCode) return false;
           view.dispatch(state.tr.insertText('/', from, to).setMeta(key, 'open').scrollIntoView());
           return true;

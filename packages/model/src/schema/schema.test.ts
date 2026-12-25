@@ -1,5 +1,15 @@
 import { describe, expect, test } from 'vitest';
-import { ALIGNMENTS, HEADING_LEVELS, INDENT, LINE_SPACINGS, schema } from './index';
+import {
+  ALIGNMENTS,
+  CALLOUT_KINDS,
+  CODE_LANGUAGES,
+  HEADING_LEVELS,
+  INDENT,
+  LINE_SPACINGS,
+  schema,
+  toCalloutKind,
+  toCodeLanguage,
+} from './index';
 
 const plain = { align: null, indent: null, line_spacing: null };
 /** As the browser would give it to `getAttrs`. */
@@ -18,6 +28,8 @@ describe('schema', () => {
       'hard_break',
       'list',
       'list_item',
+      'code_block',
+      'callout',
     ]);
     expect(Object.keys(schema.marks)).toEqual([
       'link',
@@ -129,6 +141,87 @@ describe('schema', () => {
     const item = schema.node('list_item', null, [schema.node('paragraph')]);
     expect(item.attrs).toEqual({ checked: false });
     expect(schema.node('list', null, [item]).attrs).toEqual({ kind: 'bullet', start: 1 });
+  });
+
+  describe('a code block', () => {
+    const { spec } = schema.nodes.code_block;
+    const read = spec.parseDOM![0]!.getAttrs!;
+    const pre = (className = '', dataset: object = {}, code?: string) =>
+      ({
+        className,
+        dataset,
+        querySelector: () => (code === undefined ? null : { className: code }),
+      }) as never;
+    // The Yjs binding deletes a block it can't create.
+    const plainCode = { language: null, line_numbers: true, wrap: false };
+
+    test('without attributes is plain text with line numbers', () => {
+      const block = schema.node('code_block');
+      expect(block.attrs).toEqual(plainCode);
+      expect(spec.toDOM?.(block)).toEqual(['pre', {}, ['code', {}, 0]]);
+      expect(read(pre())).toEqual(plainCode);
+    });
+
+    test.each(CODE_LANGUAGES)('$label is written as HTML and read back', ({ name }) => {
+      const attrs = { language: name, line_numbers: false, wrap: true };
+      const block = schema.node('code_block', attrs);
+      expect(spec.toDOM?.(block)).toEqual([
+        'pre',
+        { 'data-line-numbers': 'false', 'data-wrap': 'true' },
+        ['code', { class: `language-${name}` }, 0],
+      ]);
+      const data = { lineNumbers: 'false', wrap: 'true' };
+      expect(read(pre('', data, `language-${name}`))).toEqual(attrs);
+    });
+
+    test('knows 15 languages, and other names for them', () => {
+      expect(CODE_LANGUAGES).toHaveLength(15);
+      const names = CODE_LANGUAGES.flatMap(({ name, aliases }) => [name, ...aliases]);
+      expect(new Set(names).size).toBe(names.length);
+      expect(['TS', ' py ', 'c++', 'yml'].map(toCodeLanguage)).toEqual([
+        'typescript',
+        'python',
+        'cpp',
+        'yaml',
+      ]);
+      expect(['', 'cobol', 'constructor'].map(toCodeLanguage)).toEqual([null, null, null]);
+      expect(read(pre('hljs lang-js'))).toMatchObject({ language: 'javascript' });
+      expect(read(pre('language-cobol'))).toMatchObject({ language: null });
+    });
+
+    test('drops what it does not know on the way out', () => {
+      const attrs = { ...plainCode, language: 'x onclick=1' };
+      expect(spec.toDOM?.({ attrs } as never)).toEqual(['pre', {}, ['code', {}, 0]]);
+    });
+  });
+
+  describe('a callout', () => {
+    const { spec } = schema.nodes.callout;
+    const read = spec.parseDOM![0]!.getAttrs!;
+
+    test('is written as HTML with its kind, and read back', () => {
+      const text = [schema.node('paragraph')];
+      expect(schema.node('callout', null, text).attrs).toEqual({ kind: 'info' });
+      for (const kind of CALLOUT_KINDS) {
+        const html = { role: 'note', 'data-callout': kind };
+        expect(spec.toDOM?.(schema.node('callout', { kind }, text))).toEqual(['div', html, 0]);
+        expect(read({ dataset: { callout: kind } } as never)).toEqual({ kind });
+      }
+      expect(read({ dataset: { callout: 'loud' } } as never)).toEqual({ kind: 'info' });
+    });
+
+    test('has the names that Markdown uses for the kinds', () => {
+      const names = ['NOTE', 'Tip', 'important', 'WARNING', 'caution', 'danger'];
+      expect(names.map(toCalloutKind)).toEqual([
+        'info',
+        'success',
+        'info',
+        'warning',
+        'danger',
+        'danger',
+      ]);
+      expect(['', 'loud', 'constructor'].map(toCalloutKind)).toEqual([null, null, null]);
+    });
   });
 
   test('a hard break is a new line in plain text', () => {

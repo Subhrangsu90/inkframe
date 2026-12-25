@@ -1,5 +1,5 @@
 import { createSetup, DEFAULT_EXTENSIONS, toggleBold } from '@nib0-ui/editor/core';
-import { Node } from 'prosemirror-model';
+import { DOMSerializer, Node } from 'prosemirror-model';
 import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 
@@ -32,6 +32,14 @@ describe('typing over the whole document', () => {
     if (!handled) view.dispatch(view.state.tr.insertText(value));
   }
 
+  const html = () => {
+    const box = document.createElement('div');
+    box.append(
+      DOMSerializer.fromSchema(view.state.schema).serializeFragment(view.state.doc.content),
+    );
+    return box.innerHTML;
+  };
+
   it.each([
     ['one format', [paragraph(text('Old', 'bold'))], '<p><strong>Ne</strong></p>'],
     [
@@ -47,6 +55,11 @@ describe('typing over the whole document', () => {
       '<h2><em>Ne</em></h2>',
     ],
     [
+      'no format in code',
+      [{ type: 'code_block' }, paragraph(text('a', 'bold'))],
+      '<pre><code>Ne</code></pre>',
+    ],
+    [
       'no divider or quote',
       [{ type: 'divider' }, { type: 'blockquote', content: [paragraph()] }],
       '<p>Ne</p>',
@@ -55,7 +68,7 @@ describe('typing over the whole document', () => {
     open(...content);
     type('N');
     type('e');
-    expect(view.dom.innerHTML).toBe(result);
+    expect(html()).toBe(result);
     expect(view.state.selection).toBeInstanceOf(TextSelection);
   });
 

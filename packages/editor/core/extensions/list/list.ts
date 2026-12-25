@@ -1,9 +1,9 @@
 import { LIST_KINDS, type ListKind } from '@nib0-ui/model';
 import { InputRule } from 'prosemirror-inputrules';
 import type { Attrs } from 'prosemirror-model';
-import { Plugin } from 'prosemirror-state';
-import { keepingBlockFormat } from '../../block-state';
+import { keepingBlockFormat, outsideCode } from '../../block-state';
 import { createExtension } from '../../extension';
+import { tabKey } from '../../tab-key';
 import { listItemView } from './list-item-view';
 import {
   backspaceInList,
@@ -82,35 +82,14 @@ const listRule = (
     return tr;
   });
 
-/** Tab moves items, so Esc and then Tab leaves the editor with the keyboard. */
-const leaveWithEscape = () => {
-  let escaped = false;
-  return new Plugin({
-    props: {
-      handleKeyDown(view, event) {
-        const { key } = event;
-        if (key === 'Shift') return false;
-        const leaves = escaped && key === 'Tab';
-        escaped = key === 'Escape';
-        if (leaves) return false;
-        if (key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return false;
-        const command = stayInList(event.shiftKey ? outdentItem : indentItem);
-        if (!command(view.state, view.dispatch, view)) return false;
-        event.preventDefault();
-        return true;
-      },
-    },
-  });
-};
-
 export const list = createExtension({
   name: 'list',
   shortcuts: {
     ...Object.fromEntries(LIST_KINDS.map((kind) => [KINDS[kind].shortcut, toggleList(kind)])),
-    'Mod-Enter': toggleTask,
-    Enter: keepingBlockFormat(splitItem),
-    Backspace: backspaceInList,
-    'Mod-Backspace': backspaceInList,
+    'Mod-Enter': outsideCode(toggleTask),
+    Enter: outsideCode(keepingBlockFormat(splitItem)),
+    Backspace: outsideCode(backspaceInList),
+    'Mod-Backspace': outsideCode(backspaceInList),
     Delete: deleteInList,
     'Mod-Delete': deleteInList,
   },
@@ -121,7 +100,9 @@ export const list = createExtension({
       item: { checked: mark.toLowerCase() === 'x' },
     })),
   ],
-  plugins: () => [leaveWithEscape()],
+  plugins: () => [
+    tabKey(outsideCode(stayInList(indentItem)), outsideCode(stayInList(outdentItem))),
+  ],
   nodeViews: { list_item: listItemView },
   toolbar: LIST_KINDS.map((kind) => ({
     name: `${kind}-list`,

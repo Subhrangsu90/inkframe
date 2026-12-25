@@ -1320,6 +1320,8 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | Next, previous table cell | `Tab`, `Shift-Tab` | |
 | Hard break | `Shift-Enter` | |
 | Page break | `Mod-Enter`; checks the task in task lists, leaves the block in code | |
+| Callout | | `> [!NOTE]` and the other kinds |
+| Controls of a code block or callout | `Esc`, then `Tab` | |
 | Link | `Mod-K` | |
 | Undo, redo | `Mod-Z`, `Mod-Y` or `Mod-Shift-Z` | |
 | Find, replace | `Mod-F`, `Mod-H` (macOS `Mod-Shift-H`) | |

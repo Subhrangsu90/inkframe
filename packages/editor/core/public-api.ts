@@ -2,10 +2,13 @@
  * @nib0-ui/editor/core: extensions, and the service that reads and controls
  * one editor.
  */
+export { hasOnlyCode } from './block-state';
 export { DEFAULT_EXTENSIONS } from './default-extensions';
 export { EditorService } from './editor-service';
 export { createExtension, type EditorExtension } from './extension';
 export { blockquote, toggleBlockquote } from './extensions/blockquote/blockquote';
+export { callout, toggleCallout } from './extensions/callout/callout';
+export { codeBlock, toggleCodeBlock } from './extensions/code-block/code-block';
 export { clearFormats, clearFormatting } from './extensions/clear-formatting/clear-formatting';
 export {
   highlight,

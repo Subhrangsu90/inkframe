@@ -1,6 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { createSetup, DEFAULT_EXTENSIONS, EditorService } from '@nib0-ui/editor/core';
+import {
+  createSetup,
+  DEFAULT_EXTENSIONS,
+  EditorService,
+  toggleCodeBlock,
+} from '@nib0-ui/editor/core';
 import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { FloatingMenu } from './floating-menu';
@@ -96,6 +101,16 @@ describe('FloatingMenu', () => {
     all();
     await wait();
     expect(shown()).toBe(false);
+  });
+
+  it('is not shown for code, which has no formats', async () => {
+    const { view, select, shown } = await open();
+    toggleCodeBlock(view.state, view.dispatch, view);
+    await select(1, 5);
+    expect(shown()).toBe(false);
+    toggleCodeBlock(view.state, view.dispatch, view);
+    await select(1, 6);
+    expect(shown()).toBe(true);
   });
 
   it('stays while the text is formatted, and goes when something is typed', async () => {

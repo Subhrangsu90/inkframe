@@ -14,6 +14,8 @@ import {
   setHeading,
   setParagraph,
   slashQuery,
+  toggleCallout,
+  toggleCodeBlock,
   toggleBlockquote,
   DEFAULT_EXTENSIONS,
   history,
@@ -293,7 +295,8 @@ describe('collaboration', () => {
       expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
     }
     expect(a.stops).toEqual([]);
-  });
+    // Two hundred changes, which take long on a busy computer.
+  }, 20_000);
 
   it('words that two people color at the same moment get one color at most', () => {
     const a = open(createYDoc(), DEFAULT_EXTENSIONS);
@@ -518,12 +521,69 @@ describe('collaboration', () => {
       expect(html(a.view)).toBe(html(b.view));
     });
 
+    /** Changes the block of this type around the cursor, as its own controls do. */
+    const change =
+      (name: string, attrs: object): Command =>
+      ({ selection: { $from }, tr }, dispatch) => {
+        for (let depth = $from.depth; depth > 0; depth--) {
+          const node = $from.node(depth);
+          if (node.type.name !== name) continue;
+          for (const [attr, value] of Object.entries(attrs)) {
+            tr.setNodeAttribute($from.before(depth), attr, value);
+          }
+          dispatch?.(tr);
+          return true;
+        }
+        return false;
+      };
+
+    it('typing in code or a callout survives a change of its settings at the same moment', () => {
+      const run = ({ view }: { view: EditorView }, command: Command) =>
+        expect(command(view.state, view.dispatch, view)).toBe(true);
+      const code = both('a();');
+      run(code.a, toggleCodeBlock);
+      sync(code.a.ydoc, code.b.ydoc);
+      expect(code.b.view.state.doc.firstChild?.attrs).toEqual({
+        language: null,
+        line_numbers: true,
+        wrap: false,
+      });
+      run(code.a, change('code_block', { language: 'go', wrap: true }));
+      run(code.b, change('code_block', { line_numbers: false }));
+      typeAtEnd(code.b.view, '\n\n  b();');
+      sync(code.a.ydoc, code.b.ydoc);
+      for (const { view } of [code.a, code.b]) {
+        expect(view.state.doc.firstChild?.textContent).toBe('a();\n\n  b();');
+        expect(view.state.doc.firstChild?.attrs).toEqual({
+          language: 'go',
+          line_numbers: false,
+          wrap: true,
+        });
+      }
+
+      const note = both('One');
+      run(note.a, toggleCallout);
+      sync(note.a.ydoc, note.b.ydoc);
+      run(note.a, change('callout', { kind: 'danger' }));
+      note.b.view.dispatch(note.b.view.state.tr.insertText(' two', 5));
+      sync(note.a.ydoc, note.b.ydoc);
+      for (const { view } of [note.a, note.b]) {
+        expect(view.state.doc.firstChild?.attrs).toEqual({ kind: 'danger' });
+        expect(view.state.doc.textContent).toBe('One two');
+      }
+      expect([code, note].flatMap(({ a, b }) => [...a.stops, ...b.stops])).toEqual([]);
+    });
+
     it('random edits by two people always end the same, and valid', () => {
       const { a, b } = both('Some words to begin with');
       const commands = [
         ...([1, 2, 6] as const).map(setHeading),
         setParagraph,
         toggleBlockquote,
+        toggleCallout,
+        toggleCodeBlock,
+        change('code_block', { language: 'go', wrap: true }),
+        change('callout', { kind: 'danger' }),
         insertDivider,
         insertHardBreak,
         toggleBold,

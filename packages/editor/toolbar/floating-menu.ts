@@ -1,5 +1,5 @@
 import { Component, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
-import type { EditorService } from '@nib0-ui/editor/core';
+import { hasOnlyCode, type EditorService } from '@nib0-ui/editor/core';
 import { AllSelection, TextSelection, type EditorState } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { Toolbar } from './toolbar';
@@ -187,9 +187,15 @@ export class FloatingMenu {
   }
 }
 
-const hasText = ({ doc, selection }: EditorState) =>
-  (selection instanceof TextSelection || selection instanceof AllSelection) &&
-  doc.textBetween(selection.from, selection.to) !== '';
+/** Code has no formats, so there is nothing to show for it. */
+const hasText = (state: EditorState) => {
+  const { doc, selection } = state;
+  return (
+    (selection instanceof TextSelection || selection instanceof AllSelection) &&
+    doc.textBetween(selection.from, selection.to) !== '' &&
+    !hasOnlyCode(state)
+  );
+};
 
 /** Ctrl+A also selects what is around the text, which has no place on the screen. */
 const textRange = ({ doc, selection }: EditorState) =>

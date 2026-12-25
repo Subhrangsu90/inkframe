@@ -110,6 +110,7 @@
             "tsConfig": "packages/editor/tsconfig.lib.json",
             "allowedNonPeerDependencies": [
               "^@nib0-ui/model$",
+              "^highlight\\.js$",
               "^prosemirror-",
               "^y-prosemirror$",
               "^y-protocols$",

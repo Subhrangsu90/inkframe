@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: code and callouts. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: tables. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -111,7 +111,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Toolbar with undo, redo and the five text formats; one row that scrolls when it is too narrow
 - [x] "More tools" menu for toolbar items that don't fit, from 768 px. Phones keep one row that scrolls
 - [x] Floating menu above selected text, with the text formats; not on touch screens
-- [x] Slash menu: headings, lists, quote and divider, searched as you type (EDT-01), and the hint "Type / for commands…" in an empty document (EDT-04)
+- [x] Slash menu: headings, lists, quote, divider, code and callout, searched as you type (EDT-01), and the hint "Type / for commands…" in an empty document (EDT-04)
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
 - [x] Bold, italic, underline, strikethrough and inline code, with shortcuts and Markdown (TXT-01); document format version 2
 - [x] Headings 1 to 6, quotes, dividers and line breaks inside a paragraph, with shortcuts, Markdown and a style list in the toolbar (BLK-01); document format version 3 ([decision 0013](decisions/0013-headings-quotes-dividers.md))
@@ -124,7 +124,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Bullet, numbered and task lists: nesting, shortcuts, Markdown, toolbar, and checklists pasted from Google Docs and GitHub (BLK-02); document format version 4 ([decision 0014](decisions/0014-lists.md))
 - [x] A selected block that someone else deletes no longer stops the live editor
 - [x] Indent buttons in the toolbar, so phones can nest list items too
-- [ ] Code, callouts
+- [x] Code blocks with 15 languages, line numbers, wrapping and a copy button (BLK-03), and callouts of four kinds (BLK-04); document format version 7 ([decision 0017](decisions/0017-code-and-callouts.md))
 - [ ] Tables
 - [ ] Images with upload to storage
 - [ ] Find and replace, paste cleanup (also indent and line spacing from other programs), status bar

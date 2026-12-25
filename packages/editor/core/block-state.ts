@@ -39,6 +39,23 @@ export const hasOnlyBlocks =
     return some && all;
   };
 
+/** Whether all the selected blocks are code. Formats, links and menus have no place there. */
+export function hasOnlyCode(state: EditorState): boolean {
+  let some = false;
+  let all = true;
+  eachSelectedBlock(state, ({ type }) => {
+    some = true;
+    return (all = !!type.spec.code);
+  });
+  return some && all;
+}
+
+/** For keys that code uses in its own way, such as Enter in an item of a list. */
+export const outsideCode =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    !state.selection.$from.parent.type.spec.code && command(state, dispatch, view);
+
 /**
  * Reads what all the selected blocks have in common. Undefined when they differ. Many
  * buttons ask for one state, so it is remembered.

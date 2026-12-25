@@ -1,6 +1,8 @@
 import type { EditorExtension } from './extension';
 import { blockquote } from './extensions/blockquote/blockquote';
 import { divider } from './extensions/divider/divider';
+import { callout } from './extensions/callout/callout';
+import { codeBlock } from './extensions/code-block/code-block';
 import { clearFormats } from './extensions/clear-formatting/clear-formatting';
 import { highlight, textColor } from './extensions/colors/colors';
 import { fontFamily, fontSize } from './extensions/font/font';
@@ -50,6 +52,8 @@ export const DEFAULT_EXTENSIONS: readonly EditorExtension[] = [
   blockquote,
   list,
   divider,
+  codeBlock,
+  callout,
   hardBreak,
   slashMenu,
   placeholder('Type / for commands…'),

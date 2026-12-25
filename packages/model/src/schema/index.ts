@@ -11,6 +11,8 @@ import {
   textColor,
 } from './marks/styles';
 import { blockquote } from './nodes/blockquote';
+import { callout } from './nodes/callout';
+import { codeBlock } from './nodes/code-block';
 import { divider } from './nodes/divider';
 import { doc } from './nodes/doc';
 import { hardBreak } from './nodes/hard-break';
@@ -35,6 +37,8 @@ export {
   type Alignment,
   type LineSpacing,
 } from './nodes/block-format';
+export { CALLOUT_KINDS, toCalloutKind, type CalloutKind } from './nodes/callout';
+export { CODE_LANGUAGES, toCodeLanguage, type CodeLanguage } from './nodes/code-block';
 export { HEADING_LEVELS, type HeadingLevel } from './nodes/heading';
 export { LIST_KINDS, type ListKind } from './nodes/list';
 
@@ -55,6 +59,8 @@ export const schema = new Schema({
     hard_break: hardBreak,
     list,
     list_item: listItem,
+    code_block: codeBlock,
+    callout,
   },
   marks: {
     // Outermost, so that a link with some bold words is one link.

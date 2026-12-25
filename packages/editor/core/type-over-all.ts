@@ -24,7 +24,10 @@ export const typeOverAll = () =>
         });
         if (!block) return false;
 
-        const first = block.type.create(block.attrs, view.state.schema.text(text, marks));
+        const first = block.type.create(
+          block.attrs,
+          view.state.schema.text(text, block.type.allowedMarks(marks ?? [])),
+        );
         tr.replaceWith(0, doc.content.size, first);
         tr.setSelection(TextSelection.create(tr.doc, 1 + text.length));
         view.dispatch(tr.scrollIntoView());

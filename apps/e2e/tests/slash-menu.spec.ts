@@ -105,10 +105,10 @@ for (const [name, width] of [
       await page.keyboard.type('/');
       expect(await check()).toBe(false);
       // The last item can be reached with the keys.
-      for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowDown');
-      await expect(menu.getByRole('option', { name: 'Divider' })).toBeInViewport();
+      for (let i = 0; i < 9; i++) await page.keyboard.press('ArrowDown');
+      await expect(menu.getByRole('option', { name: 'Callout' })).toBeInViewport();
       await page.keyboard.press('Enter');
-      await expect(editor.locator('hr')).toHaveCount(1);
+      await expect(editor.getByRole('note')).toHaveCount(1);
     });
   });
 }

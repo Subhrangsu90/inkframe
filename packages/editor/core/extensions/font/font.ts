@@ -25,15 +25,18 @@ const attrOf = (marks: readonly Mark[], name: string, attr: string): unknown =>
 /** What `styles/document.css` gives text that has no font or size of its own. */
 const HEADING_SIZES = [20, 16, 13, 11, 10, 10];
 const NORMAL_SIZE = 11;
+const CODE_SIZE = 10;
 const sizeOf = (marks: readonly Mark[], { parent }: ResolvedPos): number => {
   const own = attrOf(marks, 'font_size', 'size') as number | undefined;
   if (own !== undefined) return own;
+  if (parent.type.spec.code) return CODE_SIZE;
   return parent.type.name === 'heading'
     ? HEADING_SIZES[(parent.attrs['level'] as number) - 1]
     : NORMAL_SIZE;
 };
 const fontOf = (marks: readonly Mark[], $text: ResolvedPos): Font => {
-  if (marks.some((mark) => mark.type.spec.code)) return 'plex-mono';
+  const isCode = $text.parent.type.spec.code || marks.some((mark) => mark.type.spec.code);
+  if (isCode) return 'plex-mono';
   const own = attrOf(marks, 'font_family', 'font') as Font | undefined;
   if (own !== undefined) return own;
   for (let depth = $text.depth; depth > 0; depth--) {

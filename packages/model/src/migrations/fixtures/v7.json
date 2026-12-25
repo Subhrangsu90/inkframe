@@ -1,0 +1,31 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "callout",
+      "attrs": { "kind": "warning" },
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": { "align": null, "indent": null, "line_spacing": null },
+          "content": [{ "type": "text", "text": "June is an estimate" }]
+        },
+        {
+          "type": "code_block",
+          "attrs": { "language": null, "line_numbers": false, "wrap": true },
+          "content": [{ "type": "text", "text": "plain\n\n  text" }]
+        }
+      ]
+    },
+    {
+      "type": "code_block",
+      "attrs": { "language": "typescript", "line_numbers": true, "wrap": false },
+      "content": [{ "type": "text", "text": "const total = sum(rows);\nsave(total);" }]
+    },
+    {
+      "type": "code_block",
+      "attrs": { "language": "python", "line_numbers": true, "wrap": false }
+    },
+    { "type": "paragraph", "attrs": { "align": null, "indent": null, "line_spacing": null } }
+  ]
+}

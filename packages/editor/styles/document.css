@@ -1,6 +1,7 @@
 /* How a document's content looks, on the screen and later in print. */
 .nib-document > * + *,
-.nib-document blockquote > * + * {
+.nib-document blockquote > * + *,
+.nib-document [data-callout] > div > * + * {
   margin-top: 10px;
 }
 .nib-document h1 {
@@ -146,6 +147,236 @@
   font-size: 0.909em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+.nib-code {
+  overflow: hidden;
+  border: 1px solid var(--nib-line);
+  border-radius: var(--nib-radius-control);
+  background: var(--nib-panel);
+  break-inside: avoid;
+}
+.nib-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-bottom: 1px solid var(--nib-line);
+  color: var(--nib-muted);
+  font: var(--text-ui-caption);
+  user-select: none;
+}
+.nib-code-bar :is(select, button) {
+  height: var(--nib-size-control);
+  border: 0;
+  border-radius: var(--nib-radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.nib-code-bar select {
+  min-width: 0;
+  padding: 0 var(--nib-space-1) 0 var(--nib-space-2);
+  /* As wide as its choice, in browsers that can. */
+  field-sizing: content;
+  font: inherit;
+}
+.nib-code-bar option {
+  background: var(--nib-page);
+  color: var(--nib-text);
+}
+.nib-code-bar button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--nib-size-control);
+  padding: 0;
+}
+.nib-code-bar :is(select, button):hover {
+  background-color: var(--nib-hover);
+}
+.nib-code-bar button[aria-pressed='true'] {
+  background: var(--nib-accent-soft);
+  color: var(--nib-accent-text);
+}
+.nib-code-bar :is(select, button):focus-visible {
+  outline: 2px solid var(--nib-accent-text);
+  outline-offset: -2px;
+}
+.nib-code-name {
+  display: none;
+  padding: 0 10px;
+}
+.nib-code-status {
+  flex: 1;
+  padding: 0 var(--nib-space-1);
+  text-align: right;
+}
+.nib-code-bar svg,
+.nib-callout-kind svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nib-code-body {
+  --gutter: 0px;
+  position: relative;
+  counter-reset: line;
+}
+.nib-code[data-line-numbers] .nib-code-body {
+  --gutter: calc(var(--digits) * 1ch + var(--nib-space-4));
+}
+.nib-code-body,
+.nib-document pre {
+  font: var(--text-doc-code);
+  font-style: normal;
+}
+.nib-document pre {
+  outline: none;
+  margin: 0 0 0 calc(var(--nib-space-3) + var(--gutter, 0px));
+  padding: var(--nib-space-3) var(--nib-space-3) var(--nib-space-3) 0;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+.nib-document pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+/* Over the whole code, so that its lines break where those of the code do. */
+.nib-code-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: var(--nib-space-3) var(--nib-space-3) var(--nib-space-3)
+    calc(var(--nib-space-3) + var(--gutter));
+  pointer-events: none;
+  user-select: none;
+  white-space: pre;
+}
+.nib-code-lines > div {
+  min-height: 1lh;
+  visibility: hidden;
+}
+.nib-code-lines > div::before {
+  content: counter(line);
+  position: absolute;
+  left: var(--nib-space-3);
+  width: calc(var(--digits) * 1ch);
+  color: var(--nib-muted);
+  counter-increment: line;
+  text-align: right;
+  visibility: visible;
+}
+.nib-code[data-wrap] :is(pre, .nib-code-lines) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.nib-document code::highlight(nib-token-keyword) {
+  color: var(--nib-accent-text);
+}
+.nib-document code::highlight(nib-token-name) {
+  color: var(--nib-info);
+}
+.nib-document code::highlight(nib-token-string) {
+  color: var(--nib-success);
+}
+.nib-document code::highlight(nib-token-comment) {
+  color: var(--nib-muted);
+}
+
+.nib-document [data-callout] {
+  --kind: var(--nib-info);
+  display: flex;
+  gap: var(--nib-space-3);
+  padding: var(--nib-space-3);
+  border-radius: var(--nib-radius-control);
+  background: var(--nib-info-soft);
+  break-inside: avoid;
+}
+.nib-document [data-callout='success'] {
+  --kind: var(--nib-success);
+  background: var(--nib-success-soft);
+}
+.nib-document [data-callout='warning'] {
+  --kind: var(--nib-warning);
+  background: var(--nib-warning-soft);
+}
+.nib-document [data-callout='danger'] {
+  --kind: var(--nib-danger);
+  background: var(--nib-danger-soft);
+}
+.nib-document [data-callout] > div {
+  flex: 1;
+  min-width: 0;
+}
+.nib-callout-kind {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  /* In the middle of the first line. */
+  margin-top: calc((1lh - 18px) / 2);
+  border-radius: 3px;
+  color: var(--kind);
+}
+/* It lies over the icon, and opens the browser's own list. */
+.nib-callout-kind select {
+  position: absolute;
+  inset: -7px;
+  width: 32px;
+  height: 32px;
+  opacity: 0;
+  cursor: pointer;
+}
+.nib-callout-kind:hover {
+  outline: 1px solid var(--kind);
+  outline-offset: 4px;
+}
+.nib-callout-kind:has(:focus-visible) {
+  outline: 2px solid var(--nib-accent-text);
+  outline-offset: 4px;
+}
+@media (pointer: coarse), (width < 768px) {
+  .nib-code-bar :is(select, button) {
+    height: var(--nib-size-touch);
+  }
+  .nib-code-bar button {
+    width: var(--nib-size-touch);
+  }
+  .nib-code-bar select {
+    font: var(--text-ui-input);
+  }
+  .nib-callout-kind select {
+    inset: -13px;
+    width: 44px;
+    height: 44px;
+  }
+}
+/* A reader can copy code, and change nothing. */
+.nib-document[aria-readonly='true'] :is(.nib-code-bar button[aria-pressed], select) {
+  display: none;
+}
+.nib-document[aria-readonly='true'] .nib-code-name {
+  display: inline;
+}
+.nib-document[aria-readonly='true'] .nib-callout-kind {
+  outline: none;
+}
+@media print {
+  .nib-code-bar :is(select, button, .nib-code-status) {
+    display: none;
+  }
+  .nib-document .nib-code-name {
+    display: inline;
+  }
 }
 
 /* Links are always underlined. */

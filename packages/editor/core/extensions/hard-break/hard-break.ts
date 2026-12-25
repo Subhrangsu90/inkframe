@@ -4,7 +4,7 @@ import { createExtension } from '../../extension';
 /** Starts a new line in the same paragraph. */
 export const insertHardBreak: Command = (state, dispatch) => {
   const { $from } = state.selection;
-  if (!$from.parent.inlineContent) return false;
+  if (!$from.parent.inlineContent || $from.parent.type.spec.code) return false;
   if (dispatch) {
     // The break itself has no format: Yjs keeps formats for text only.
     const marks = state.storedMarks ?? $from.marks();
