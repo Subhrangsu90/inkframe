@@ -22,7 +22,8 @@ const securityPolicy = [
 
 export const config = {
   framework: null,
-  buildCommand: ['pnpm ng build web', `--define LIVE_SERVER="'${liveServer}'"`].join(' '),
+  // Vercel refuses a computed value here, so the shell fills in the server's address.
+  buildCommand: 'pnpm ng build web --define LIVE_SERVER="\'wss://${SERVER_URL#https://}\'"',
   outputDirectory: 'dist/web/browser',
   // Sign-in and the live connection accept only the main address.
   git: { deploymentEnabled: { '*': false, main: true } },
