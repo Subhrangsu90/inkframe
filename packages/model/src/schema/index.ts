@@ -1,8 +1,14 @@
 import { Schema } from 'prosemirror-model';
 import { bold, code, italic, strike, underline } from './marks/formatting';
+import { blockquote } from './nodes/blockquote';
+import { divider } from './nodes/divider';
 import { doc } from './nodes/doc';
+import { hardBreak } from './nodes/hard-break';
+import { heading } from './nodes/heading';
 import { paragraph } from './nodes/paragraph';
 import { text } from './nodes/text';
+
+export { HEADING_LEVELS, type HeadingLevel } from './nodes/heading';
 
 /**
  * The document schema, shared by the editor and the server. Use this one
@@ -11,6 +17,6 @@ import { text } from './nodes/text';
  * the outermost element.
  */
 export const schema = new Schema({
-  nodes: { doc, paragraph, text },
+  nodes: { doc, paragraph, heading, blockquote, divider, text, hard_break: hardBreak },
   marks: { bold, italic, underline, strike, code },
 });

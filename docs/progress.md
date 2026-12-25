@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: headings, lists and the rest of the formatting, then the slash menu. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: lists and the slash menu, then the rest of the formatting. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -114,7 +114,9 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [ ] Slash menu, once there are blocks to insert
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
 - [x] Bold, italic, underline, strikethrough and inline code, with shortcuts and Markdown (TXT-01); document format version 2
-- [x] Typing over the whole document after Ctrl+A keeps the format, as in Word
+- [x] Headings 1 to 6, quotes, dividers and line breaks inside a paragraph, with shortcuts, Markdown and a style list in the toolbar (BLK-01); document format version 3 ([decision 0013](decisions/0013-headings-quotes-dividers.md))
+- [ ] Changing a paragraph's style while someone else types in it can lose what they type at that moment. Solve before sharing (Phase 3)
+- [x] Typing over the whole document after Ctrl+A keeps the format and the style, as in Word
 - [ ] The rest of text and paragraph formatting (TXT-02 to TXT-09, PAR-01 to PAR-03)
 - [ ] Lists, code, callouts
 - [ ] Tables

@@ -1,8 +1,23 @@
-import type { Schema } from 'prosemirror-model';
+import type { AttributeSpec, Schema } from 'prosemirror-model';
 import { XmlElement, XmlFragment, XmlText, type Transaction } from 'yjs';
 
-const hasOnly = (attributes: object | null, known: object = {}): boolean =>
-  Object.keys(attributes ?? {}).every((name) => Object.hasOwn(known, name));
+const isValid = ({ validate }: AttributeSpec, value: unknown): boolean => {
+  if (typeof validate === 'string') {
+    return validate.split('|').includes(value === null ? 'null' : typeof value);
+  }
+  try {
+    validate?.(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** A value can be unknown too, such as a seventh level of heading. */
+const hasOnly = (attributes: object | null, known: Record<string, AttributeSpec> = {}): boolean =>
+  Object.entries(attributes ?? {}).every(
+    ([name, value]) => Object.hasOwn(known, name) && isValid(known[name], value),
+  );
 
 const isKnownText = (text: XmlText, schema: Schema): boolean =>
   (text.toDelta() as { insert: unknown; attributes?: Record<string, object | null> }[]).every(

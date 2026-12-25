@@ -2,6 +2,11 @@ import {
   changeSetup,
   createExtension,
   createSetup,
+  insertDivider,
+  insertHardBreak,
+  setHeading,
+  setParagraph,
+  toggleBlockquote,
   DEFAULT_EXTENSIONS,
   history,
   toggleBold,
@@ -10,11 +15,12 @@ import {
   toggleStrike,
   toggleUnderline,
   type EditorExtension,
+  type ToolbarButton,
 } from '@nib0-ui/editor/core';
 import { schema, validateDocument } from '@nib0-ui/model';
 import { createYDoc, getBody, type YDoc } from '@nib0-ui/model/ydoc';
-import { toggleMark } from 'prosemirror-commands';
-import { EditorState, TextSelection } from 'prosemirror-state';
+import { deleteSelection, joinBackward, splitBlock, toggleMark } from 'prosemirror-commands';
+import { AllSelection, EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { redo, undo } from 'y-prosemirror';
 import { applyUpdate, encodeStateAsUpdate, encodeStateVector, XmlElement, XmlText } from 'yjs';
@@ -32,6 +38,12 @@ const star = createExtension({
   name: 'star',
   marks: { star: { parseDOM: [{ tag: 'b' }], toDOM: () => ['b', 0] } },
 });
+
+/** Yjs keeps formats for text only. A line break's own format can't be seen. */
+const withoutBreakMarks = (json: unknown): unknown =>
+  JSON.parse(JSON.stringify(json), (_key, value) =>
+    value?.type === 'hard_break' ? { type: 'hard_break' } : value,
+  );
 
 describe('collaboration', () => {
   const cleanups: (() => void)[] = [];
@@ -123,7 +135,9 @@ describe('collaboration', () => {
 
   it('has toolbar buttons that know whether there is something to undo or redo', () => {
     const { ydoc, view } = open();
-    const [undo, redo] = collaboration(ydoc).toolbar!.map(({ command }) => command);
+    const [undo, redo] = (collaboration(ydoc).toolbar as ToolbarButton[]).map(
+      ({ command }) => command,
+    );
     const can = () => [undo(view.state), redo(view.state)];
     expect(can()).toEqual([false, false]);
     typeAtStart(view, 'a');
@@ -233,6 +247,132 @@ describe('collaboration', () => {
     expect(a.stops).toEqual([]);
   });
 
+  describe('blocks', () => {
+    const at = (view: EditorView, from: number, to = from) =>
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+    const html = (view: EditorView) =>
+      view.dom.innerHTML.replaceAll('<br class="ProseMirror-trailingBreak">', '');
+    const both = (text: string) => {
+      const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+      const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+      typeAtStart(a.view, text);
+      sync(a.ydoc, b.ydoc);
+      return { a, b };
+    };
+
+    it('the other person sees every kind of block, and undo takes it back', () => {
+      const { a, b } = both('Title');
+      setHeading(2)(a.view.state, a.view.dispatch);
+      at(a.view, 6);
+      insertDivider(a.view.state, a.view.dispatch);
+      toggleBlockquote(a.view.state, a.view.dispatch);
+      a.view.dispatch(a.view.state.tr.insertText('one'));
+      insertHardBreak(a.view.state, a.view.dispatch);
+      a.view.dispatch(a.view.state.tr.insertText('two'));
+      sync(a.ydoc, b.ydoc);
+      const all = '<h2>Title</h2><hr><blockquote><p>one<br>two</p></blockquote>';
+      expect(html(b.view)).toBe(all);
+      expect(b.stops).toEqual([]);
+
+      press(a.view, 'z');
+      sync(a.ydoc, b.ydoc);
+      // Quick edits are one step, so the text goes too.
+      expect(html(b.view)).toBe('<p></p>');
+      press(a.view, 'y');
+      sync(a.ydoc, b.ydoc);
+      expect(html(b.view)).toBe(all);
+    });
+
+    it('typing in a heading survives a change of its level at the same moment', () => {
+      const { a, b } = both('Title');
+      setHeading(1)(a.view.state, a.view.dispatch);
+      sync(a.ydoc, b.ydoc);
+      setHeading(3)(a.view.state, a.view.dispatch);
+      typeAtEnd(b.view, ' of the page');
+      sync(a.ydoc, b.ydoc);
+      expect(html(a.view)).toBe('<h3>Title of the page</h3>');
+      expect(html(b.view)).toBe(html(a.view));
+    });
+
+    // Yjs can't rename a block, so the binding makes a new one. See decision 0013.
+    it('known limit: a change of style replaces the block', () => {
+      const typing = both('Title');
+      setHeading(1)(typing.a.view.state, typing.a.view.dispatch);
+      typeAtEnd(typing.b.view, ' lost');
+      sync(typing.a.ydoc, typing.b.ydoc);
+      expect(html(typing.a.view)).toBe('<h1>Title</h1>');
+
+      const twice = both('Title');
+      setHeading(1)(twice.a.view.state, twice.a.view.dispatch);
+      setHeading(1)(twice.b.view.state, twice.b.view.dispatch);
+      sync(twice.a.ydoc, twice.b.ydoc);
+      expect(html(twice.a.view)).toBe('<h1>Title</h1><h1>Title</h1>');
+      expect(html(twice.b.view)).toBe(html(twice.a.view));
+    });
+
+    it('a quote that two people empty together disappears', () => {
+      const { a, b } = both('one');
+      a.view.dispatch(a.view.state.tr.split(4));
+      typeAtEnd(a.view, 'two');
+      a.view.dispatch(a.view.state.tr.setSelection(new AllSelection(a.view.state.doc)));
+      toggleBlockquote(a.view.state, a.view.dispatch);
+      a.view.dispatch(
+        a.view.state.tr.insert(a.view.state.doc.content.size, schema.node('paragraph')),
+      );
+      sync(a.ydoc, b.ydoc);
+      expect(html(b.view)).toBe('<blockquote><p>one</p><p>two</p></blockquote><p></p>');
+      a.view.dispatch(a.view.state.tr.delete(1, 6));
+      b.view.dispatch(b.view.state.tr.delete(6, 11));
+      sync(a.ydoc, b.ydoc);
+      sync(a.ydoc, b.ydoc);
+      expect(html(a.view)).toBe('<p></p>');
+      expect(html(b.view)).toBe('<p></p>');
+      expect(getBody(a.ydoc).toString()).toBe('<paragraph></paragraph>');
+    });
+
+    it('random edits by two people always end the same, and valid', () => {
+      const { a, b } = both('Some words to begin with');
+      const commands = [
+        ...([1, 2, 6] as const).map(setHeading),
+        setParagraph,
+        toggleBlockquote,
+        insertDivider,
+        insertHardBreak,
+        toggleBold,
+        splitBlock,
+        joinBackward,
+        deleteSelection,
+      ];
+      let seed = 7;
+      const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
+      const seen = new Set<string>();
+      for (let round = 0; round < 300; round++) {
+        for (const { view } of [a, b]) {
+          const { doc } = view.state;
+          const [from, to] = [random(doc.content.size + 1), random(doc.content.size + 1)];
+          const near = random(3) ? from : to;
+          const selection = TextSelection.between(doc.resolve(from), doc.resolve(near));
+          view.dispatch(view.state.tr.setSelection(selection));
+          commands[random(commands.length)](view.state, view.dispatch, view);
+          if (random(2)) view.dispatch(view.state.tr.insertText('word '));
+        }
+        sync(a.ydoc, b.ydoc);
+        // The first exchange can remove a block that the two edits made invalid.
+        sync(a.ydoc, b.ydoc);
+        const json = a.view.state.doc.toJSON();
+        a.view.state.doc.descendants(({ type }) => void seen.add(type.name));
+        expect(withoutBreakMarks(b.view.state.doc.toJSON())).toEqual(withoutBreakMarks(json));
+        expect(validateDocument(json).ok).toBe(true);
+      }
+      expect(a.stops).toEqual([]);
+      expect([...seen].sort()).toEqual(
+        Object.keys(schema.nodes)
+          .filter((n) => n !== 'doc')
+          .sort(),
+      );
+    });
+  });
+
   describe('content the editor does not know', () => {
     const block = () => new XmlElement('video');
     const inside = () => {
@@ -252,7 +392,12 @@ describe('collaboration', () => {
       paragraph.insert(0, [text]);
       return paragraph;
     };
-    const kinds = Object.entries({ block, inside, attribute, format });
+    const value = () => {
+      const heading = new XmlElement<{ level: number }>('heading');
+      heading.setAttribute('level', 7);
+      return heading as unknown as XmlElement;
+    };
+    const kinds = Object.entries({ block, inside, attribute, value, format });
 
     it.each(kinds)('is not deleted when it is there from the start: %s', (_, make) => {
       const ydoc = createYDoc();

@@ -64,6 +64,14 @@ describe('refused documents', () => {
     ['text directly in the document', doc(text('a'))],
     ['a paragraph in a paragraph', doc(paragraph(paragraph()))],
     ['a document in a document', doc(doc(paragraph()))],
+    ['a quote without a block', doc({ type: 'blockquote' })],
+    ['a paragraph in a heading', doc({ type: 'heading', content: [paragraph()] })],
+    ['text in a divider', doc({ type: 'divider', content: [text('a')] })],
+    ['a hard break outside a paragraph', doc({ type: 'hard_break' })],
+    ...[0, 7, 1.5, '1', null].map((level): [string, unknown] => [
+      `a heading of level ${JSON.stringify(level)}`,
+      doc({ type: 'heading', attrs: { level } }),
+    ]),
   ])('invalid content: %s', (_name, input) => {
     expect(code(input)).toBe('invalid_content');
   });

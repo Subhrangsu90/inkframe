@@ -5,34 +5,45 @@ import {
   type ToolbarButton,
   type ToolbarGroup,
 } from '@nib0-ui/editor/core';
+import { ToolbarDropdown } from './dropdown';
 import { ariaShortcut, shortcutText } from './shortcut';
 
 /**
- * The formatting bar. It shows the buttons of the editor's extensions, and is
- * empty while there is no editor. Pressing a button keeps the selection.
+ * The formatting bar. It shows the buttons and lists of the editor's extensions,
+ * and is empty while there is no editor. Pressing a button keeps the selection.
  */
 @Component({
   selector: 'nib-toolbar',
+  imports: [ToolbarDropdown],
   template: `
     @for (group of sections(); track group[0].name; let first = $first) {
       @if (!first) {
         <span class="line" role="separator" aria-orientation="vertical"></span>
       }
-      @for (button of group; track button.name) {
-        <button
-          type="button"
-          [tabIndex]="button.name === tabStop() ? 0 : -1"
-          [title]="button.title"
-          [attr.aria-label]="button.label"
-          [attr.aria-keyshortcuts]="button.keys"
-          [attr.aria-pressed]="button.isActive ? isActive(button) : null"
-          [attr.aria-disabled]="service()?.can(button.command) ? null : true"
-          (focus)="focused.set(button.name)"
-          (mousedown)="$event.preventDefault()"
-          (click)="press(button, $event)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="button.icon" /></svg>
-        </button>
+      @for (item of group; track item.name) {
+        @if (item.select; as select) {
+          <nib-toolbar-dropdown
+            [select]="select"
+            [service]="service()"
+            [tabStop]="item.name === tabStop()"
+            (focusin)="focused.set(item.name)"
+          />
+        } @else if (item.button; as button) {
+          <button
+            type="button"
+            [tabIndex]="item.name === tabStop() ? 0 : -1"
+            [title]="button.title"
+            [attr.aria-label]="button.label"
+            [attr.aria-keyshortcuts]="button.keys"
+            [attr.aria-pressed]="button.isActive ? isActive(button) : null"
+            [attr.aria-disabled]="service()?.can(button.command) ? null : true"
+            (focus)="focused.set(item.name)"
+            (mousedown)="$event.preventDefault()"
+            (click)="press(button, $event)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="button.icon" /></svg>
+          </button>
+        }
       }
     }
   `,
@@ -121,30 +132,29 @@ export class Toolbar {
   /** The name screen readers announce. */
   readonly label = input('Formatting');
 
-  /** Which groups of buttons it shows, from left to right. */
+  /** Which groups it shows, from left to right. */
   readonly groups = input<readonly ToolbarGroup[]>(TOOLBAR_GROUPS);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly sections = computed(() => {
-    const buttons = (this.service()?.extensions() ?? [])
+    const items = (this.service()?.extensions() ?? [])
       .flatMap((extension) => extension.toolbar ?? [])
-      .map((button) => ({
-        ...button,
-        title: button.shortcut
-          ? `${button.label} (${shortcutText(button.shortcut)})`
-          : button.label,
-        keys: button.shortcut ? ariaShortcut(button.shortcut) : null,
+      .map((item) => ({
+        name: item.name,
+        group: item.group,
+        select: 'options' in item ? item : null,
+        button: 'options' in item ? null : described(item),
       }));
     return this.groups()
-      .map((group) => buttons.filter((button) => button.group === group))
+      .map((group) => items.filter((item) => item.group === group))
       .filter((group) => group.length);
   });
 
   /** Tab stops once in the bar: at the button that had the focus last. */
   protected readonly focused = signal('');
   protected readonly tabStop = computed(() => {
-    const names = this.sections().flatMap((group) => group.map((button) => button.name));
+    const names = this.sections().flatMap((group) => group.map((item) => item.name));
     return names.includes(this.focused()) ? this.focused() : names[0];
   });
 
@@ -175,3 +185,9 @@ export class Toolbar {
     buttons[next].focus();
   }
 }
+
+const described = (button: ToolbarButton) => ({
+  ...button,
+  title: button.shortcut ? `${button.label} (${shortcutText(button.shortcut)})` : button.label,
+  keys: button.shortcut ? ariaShortcut(button.shortcut) : null,
+});

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  bold,
   createExtension,
   createSetup,
   DEFAULT_EXTENSIONS,
@@ -68,12 +69,13 @@ describe('Toolbar', () => {
       dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
       return true;
     };
-  const all = ['Undo', 'Redo', 'Bold', 'Italic', 'Underline', 'Strikethrough', 'Inline code'];
+  const marks = ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Inline code'];
+  const all = ['Undo', 'Redo', 'Style', ...marks, 'Quote', 'Divider'];
 
   it('shows the buttons of the extensions, grouped, with their shortcuts', async () => {
     const { host, buttons, button } = await open();
     expect(labels(buttons())).toEqual(all);
-    expect(host.querySelectorAll('[role="separator"]').length).toBe(1);
+    expect(host.querySelectorAll('[role="separator"]').length).toBe(4);
     expect(button('Strikethrough').title).toBe('Strikethrough (Ctrl+Shift+S)');
     expect(button('Bold').getAttribute('aria-keyshortcuts')).toBe('Control+B');
     expect(button('Undo').hasAttribute('aria-pressed')).toBe(false);
@@ -87,7 +89,7 @@ describe('Toolbar', () => {
         { name: 'date', label: 'Date', icon: 'M0 0', group: 'history', command: write('x') },
       ],
     });
-    service.use([DEFAULT_EXTENSIONS[1], date]);
+    service.use([bold, date]);
     await fixture.whenStable();
     expect(labels(buttons())).toEqual(['Date', 'Bold']);
     expect(buttons()[0].title).toBe('Date');
@@ -161,13 +163,14 @@ describe('Toolbar', () => {
     expect(stops()).toEqual(['Undo']);
     button('Undo').focus();
     expect(await press('ArrowRight')).toBe('Redo');
-    expect(await press('End')).toBe('Inline code');
+    expect(await press('End')).toBe('Divider');
     expect(await press('ArrowRight')).toBe('Undo');
-    expect(await press('ArrowLeft')).toBe('Inline code');
+    expect(await press('ArrowLeft')).toBe('Divider');
     expect(await press('Home')).toBe('Undo');
     await press('ArrowRight');
     await press('ArrowRight');
-    expect(stops()).toEqual(['Bold']);
+    expect(stops()).toEqual(['Style']);
+    expect(await press('ArrowRight')).toBe('Bold');
   });
 
   it('gives the focus to the text after a click, and keeps it after a key press', async () => {
@@ -180,5 +183,109 @@ describe('Toolbar', () => {
     expect(document.activeElement).toBe(button('Bold'));
     await click('Bold');
     expect(document.activeElement).toBe(view.dom);
+  });
+
+  describe('the style list', () => {
+    async function openList() {
+      const editor = await open();
+      const { host, button, click, fixture } = editor;
+      const style = button('Style');
+      const options = () => [...host.querySelectorAll<HTMLElement>('[role="option"]')];
+      const named = (label: string) => options().find((o) => o.textContent!.includes(label))!;
+      const key = async (name: string, target: Element = document.activeElement!) => {
+        const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        await fixture.whenStable();
+        return event.defaultPrevented;
+      };
+      const pick = async (label: string) => {
+        named(label).dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+        await fixture.whenStable();
+      };
+      const highlighted = () =>
+        document.getElementById(style.getAttribute('aria-activedescendant')!)?.textContent;
+      const isOpen = () => style.getAttribute('aria-expanded') === 'true';
+      await click('Style');
+      return { ...editor, style, options, named, key, pick, highlighted, isOpen };
+    }
+
+    it('shows the style of the text, and changes it', async () => {
+      const { view, style, options, named, pick, click, html, isOpen } = await openList();
+      expect(isOpen()).toBe(true);
+      expect(style.textContent).toContain('Normal');
+      expect(options().length).toBe(7);
+      expect(named('Normal').getAttribute('aria-selected')).toBe('true');
+      expect(named('Heading 2').textContent).toContain('Ctrl+Alt+2');
+      await pick('Heading 2');
+      expect(isOpen()).toBe(false);
+      expect(html()).toContain('<h2>');
+      expect(style.textContent).toContain('Heading 2');
+      expect(document.activeElement).toBe(view.dom);
+      await click('Style');
+      expect(named('Heading 2').getAttribute('aria-selected')).toBe('true');
+      await click('Style');
+      expect(isOpen()).toBe(false);
+    });
+
+    it('works with the keys alone, and keeps the focus', async () => {
+      const { style, key, click, highlighted, isOpen, html } = await openList();
+      await key('Escape');
+      expect(isOpen()).toBe(false);
+      style.focus();
+      expect(await key('ArrowDown')).toBe(true);
+      expect(isOpen()).toBe(true);
+      expect(highlighted()).toContain('Normal');
+      await key('ArrowUp');
+      expect(highlighted()).toContain('Normal');
+      await key('ArrowDown');
+      expect(highlighted()).toContain('Heading 1');
+      await key('End');
+      await key('ArrowDown');
+      expect(highlighted()).toContain('Heading 6');
+      // The browser turns Enter on a button into a click without a count.
+      expect(await key('Enter')).toBe(false);
+      await click('Style', 0);
+      expect(html()).toContain('<h6>');
+      expect(isOpen()).toBe(false);
+      expect(document.activeElement).toBe(style);
+    });
+
+    it('takes the arrow keys and Enter while the focus is in the text', async () => {
+      const { view, key, isOpen, html } = await openList();
+      view.focus();
+      expect(await key('ArrowDown', view.dom)).toBe(true);
+      await key('Enter', view.dom);
+      expect(html()).toContain('<h1>');
+      expect(html()).not.toContain('<p>');
+      expect(isOpen()).toBe(false);
+    });
+
+    it('closes without a change on another key, a press elsewhere, or a resize', async () => {
+      const { fixture, key, click, isOpen, html } = await openList();
+      const before = html();
+      for (const close of [
+        () => key('a', document.body),
+        () => key('Tab', document.body),
+        () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })),
+        () => window.dispatchEvent(new Event('resize')),
+      ]) {
+        if (!isOpen()) await click('Style');
+        expect(isOpen()).toBe(true);
+        await close();
+        await fixture.whenStable();
+        expect(isOpen()).toBe(false);
+      }
+      expect(html()).toBe(before);
+    });
+
+    it('does not open while the editor is read-only', async () => {
+      const { fixture, readOnly, style, click, isOpen } = await openList();
+      await click('Style');
+      readOnly.set(true);
+      await fixture.whenStable();
+      expect(style.getAttribute('aria-disabled')).toBe('true');
+      await click('Style');
+      expect(isOpen()).toBe(false);
+    });
   });
 });

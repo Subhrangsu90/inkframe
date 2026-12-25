@@ -1,0 +1,40 @@
+import { InputRule } from 'prosemirror-inputrules';
+import type { Command } from 'prosemirror-state';
+import { createExtension } from '../../extension';
+
+/** Puts a line where the cursor is. The text after the cursor continues below it. */
+export const insertDivider: Command = (state, dispatch) => {
+  const { divider, paragraph } = state.schema.nodes;
+  const tr = state.tr.deleteSelection();
+  const { $from } = tr.selection;
+  if (!$from.parent.isTextblock) return false;
+  if ($from.parentOffset > 0) {
+    const atEnd = $from.parentOffset === $from.parent.content.size;
+    tr.split($from.pos, 1, atEnd ? [{ type: paragraph }] : undefined);
+  }
+  const { $from: $below } = tr.selection;
+  const index = $below.index(-1);
+  if (!$below.node(-1).canReplaceWith(index, index, divider)) return false;
+  dispatch?.(tr.insert($below.before(), divider.create()).scrollIntoView());
+  return true;
+};
+
+export const divider = createExtension({
+  name: 'divider',
+  inputRules: ({ nodes }) => [
+    new InputRule(/^---$/, (state, _match, start, end) => {
+      const { $from } = state.selection;
+      if ($from.parent.type !== nodes['paragraph']) return null;
+      return state.tr.delete(start, end).insert($from.before(), nodes['divider'].create());
+    }),
+  ],
+  toolbar: [
+    {
+      name: 'divider',
+      label: 'Divider',
+      icon: 'M8 8l4-4 4 4M16 16l-4 4-4-4M3 12h18',
+      group: 'insert',
+      command: insertDivider,
+    },
+  ],
+});

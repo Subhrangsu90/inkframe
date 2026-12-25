@@ -5,6 +5,8 @@
 export { DEFAULT_EXTENSIONS } from './default-extensions';
 export { EditorService } from './editor-service';
 export { createExtension, type EditorExtension } from './extension';
+export { blockquote, toggleBlockquote } from './extensions/blockquote/blockquote';
+export { divider, insertDivider } from './extensions/divider/divider';
 export {
   bold,
   code,
@@ -17,6 +19,8 @@ export {
   toggleUnderline,
   underline,
 } from './extensions/formatting/formatting';
+export { hardBreak, insertHardBreak } from './extensions/hard-break/hard-break';
+export { heading, setHeading, setParagraph } from './extensions/heading/heading';
 export { history } from './extensions/history/history';
 export { changeSetup, createSetup, type EditorSetup } from './setup';
 export {
@@ -24,4 +28,7 @@ export {
   TOOLBAR_GROUPS,
   type ToolbarButton,
   type ToolbarGroup,
+  type ToolbarItem,
+  type ToolbarOption,
+  type ToolbarSelect,
 } from './toolbar-button';

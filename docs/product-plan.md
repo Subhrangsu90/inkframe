@@ -1314,7 +1314,7 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | Clear formatting | `Mod-\` | |
 | Paragraph, heading 1–6 | `Mod-Alt-0`, `Mod-Alt-1` to `6` | `# ` to `###### ` |
 | Bullet, numbered, task list | `Mod-Shift-8`, `7`, `6` | `- `, `1. `, `[ ] ` |
-| Quote, code block | | `> `, ```` ```lang ```` |
+| Quote, code block, divider | | `> `, ```` ```lang ````, `---` |
 | Align left, center, right, justify | `Mod-Shift-L`, `E`, `R`, `J` (as in Google Docs); also `Mod-L`, `E`, `R`, `J` (as in Word) | |
 | Indent, outdent | `Mod-]`, `Mod-[`; in lists also `Tab`, `Shift-Tab` | |
 | Next, previous table cell | `Tab`, `Shift-Tab` | |

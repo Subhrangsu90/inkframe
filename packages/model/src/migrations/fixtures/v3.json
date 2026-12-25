@@ -1,0 +1,36 @@
+{
+  "type": "doc",
+  "content": [
+    { "type": "heading", "attrs": { "level": 1 }, "content": [{ "type": "text", "text": "One" }] },
+    { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Two" }] },
+    {
+      "type": "heading",
+      "attrs": { "level": 3 },
+      "content": [{ "type": "text", "text": "Three" }]
+    },
+    { "type": "heading", "attrs": { "level": 4 }, "content": [{ "type": "text", "text": "Four" }] },
+    { "type": "heading", "attrs": { "level": 5 }, "content": [{ "type": "text", "text": "Five" }] },
+    { "type": "heading", "attrs": { "level": 6 } },
+    {
+      "type": "blockquote",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": { "level": 3 },
+          "content": [{ "type": "text", "text": "Quoted" }]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            { "type": "text", "text": "First line" },
+            { "type": "hard_break" },
+            { "type": "text", "marks": [{ "type": "bold" }], "text": "second line" }
+          ]
+        },
+        { "type": "blockquote", "content": [{ "type": "paragraph" }] }
+      ]
+    },
+    { "type": "divider" },
+    { "type": "paragraph", "content": [{ "type": "text", "text": "The end." }] }
+  ]
+}

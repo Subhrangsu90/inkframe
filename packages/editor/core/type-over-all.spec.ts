@@ -41,6 +41,16 @@ describe('typing over the whole document', () => {
     ],
     ['no format', [paragraph(text('a'), text('b', 'bold'))], '<p>Ne</p>'],
     ['nothing', [paragraph()], '<p>Ne</p>'],
+    [
+      'the style of the first text',
+      [{ ...paragraph(text('Old', 'italic')), type: 'heading', attrs: { level: 2 } }, paragraph()],
+      '<h2><em>Ne</em></h2>',
+    ],
+    [
+      'no divider or quote',
+      [{ type: 'divider' }, { type: 'blockquote', content: [paragraph()] }],
+      '<p>Ne</p>',
+    ],
   ])('keeps %s', (_, content, result) => {
     open(...content);
     type('N');

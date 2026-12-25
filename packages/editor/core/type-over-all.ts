@@ -1,10 +1,10 @@
-import type { Mark } from 'prosemirror-model';
-import { AllSelection, Plugin } from 'prosemirror-state';
+import type { Mark, Node } from 'prosemirror-model';
+import { AllSelection, Plugin, TextSelection } from 'prosemirror-state';
 
 /**
- * Typing over the whole document (Ctrl+A) keeps the format its text began with, as
- * in Word. ProseMirror finds no format there, because the selection starts outside
- * the first paragraph.
+ * Typing over the whole document (Ctrl+A) keeps the format and the style its text
+ * began with, as in Word. ProseMirror finds neither there, because the selection
+ * starts outside the first paragraph.
  */
 export const typeOverAll = () =>
   new Plugin({
@@ -15,16 +15,18 @@ export const typeOverAll = () =>
         const isAll = from === 0 && to === doc.content.size;
         if (!isAll || !(selection instanceof AllSelection)) return false;
 
+        let block: Node | undefined;
         let marks: readonly Mark[] | undefined;
         doc.descendants((node) => {
+          if (node.isTextblock) block ??= node;
           if (node.isText) marks ??= node.marks;
           return !marks;
         });
-        if (!marks?.length) return false;
+        if (!block) return false;
 
-        tr.insertText(text);
-        const end = tr.selection.from;
-        for (const mark of marks) tr.addMark(end - text.length, end, mark);
+        const first = block.type.create(block.attrs, view.state.schema.text(text, marks));
+        tr.replaceWith(0, doc.content.size, first);
+        tr.setSelection(TextSelection.create(tr.doc, 1 + text.length));
         view.dispatch(tr.scrollIntoView());
         return true;
       },

@@ -62,6 +62,33 @@ describe('merging updates', () => {
     expect(merged.ok && textOf([merged.state])).toBe('One more\nTwo');
   });
 
+  it('reads headings, quotes, dividers and line breaks', () => {
+    const doc = new Doc();
+    const block = (name: string, ...content: (XmlElement | XmlText)[]) => {
+      const node = new XmlElement<{ level: number }>(name);
+      node.insert(0, content);
+      return node;
+    };
+    const heading = block('heading', new XmlText('Title'));
+    heading.setAttribute('level', 2);
+    const line = [new XmlText('one'), new XmlElement('hard_break'), new XmlText('two')];
+    const quote = block('blockquote', block('paragraph', ...line) as XmlElement);
+    doc
+      .getXmlFragment('body')
+      .insert(0, [heading as XmlElement, block('divider') as XmlElement, quote as XmlElement]);
+    expect(mergeUpdates([encodeStateAsUpdate(doc)])).toMatchObject({
+      ok: true,
+      plainText: 'Title\none\ntwo',
+      json: {
+        content: [
+          { type: 'heading', attrs: { level: 2 } },
+          { type: 'divider' },
+          { type: 'blockquote', content: [{ type: 'paragraph' }] },
+        ],
+      },
+    });
+  });
+
   it('gives the same result in any order, and when an update comes twice', () => {
     const writer = createWriter();
     writer.paragraph('a');

@@ -1,7 +1,7 @@
 import type { Command, EditorState } from 'prosemirror-state';
 
-/** From left to right. Inside a group, buttons keep the order of their extensions. */
-export const TOOLBAR_GROUPS = ['history', 'marks'] as const;
+/** From left to right. Inside a group, items keep the order of their extensions. */
+export const TOOLBAR_GROUPS = ['history', 'style', 'marks', 'paragraph', 'insert'] as const;
 export type ToolbarGroup = (typeof TOOLBAR_GROUPS)[number];
 
 /** A button that an extension puts in the toolbar. */
@@ -19,6 +19,29 @@ export interface ToolbarButton {
   /** For a button that switches something on and off. */
   readonly isActive?: (state: EditorState) => boolean;
 }
+
+/** A list that shows the current choice, such as the style of a paragraph. */
+export interface ToolbarSelect {
+  /** Unique in one editor. */
+  readonly name: string;
+  /** What is chosen here. Also shown while no option is active. */
+  readonly label: string;
+  readonly group: ToolbarGroup;
+  readonly options: readonly ToolbarOption[];
+}
+
+export interface ToolbarOption {
+  /** Unique in its list. */
+  readonly name: string;
+  readonly label: string;
+  /** Only shown. The extension's `shortcuts` makes it work. */
+  readonly shortcut?: string;
+  /** As for a button: it must change nothing without `dispatch`. */
+  readonly command: Command;
+  readonly isActive: (state: EditorState) => boolean;
+}
+
+export type ToolbarItem = ToolbarButton | ToolbarSelect;
 
 /** The two history buttons, for whichever extension keeps the history. Icons: Lucide, ISC licence. */
 export const historyButtons = (undo: Command, redo: Command): readonly ToolbarButton[] => [

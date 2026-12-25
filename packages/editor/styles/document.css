@@ -1,4 +1,52 @@
 /* How a document's content looks, on the screen and later in print. */
+.nib-document > * + *,
+.nib-document blockquote > * + * {
+  margin-top: 10px;
+}
+.nib-document h1 {
+  font: var(--text-doc-h1);
+}
+.nib-document h2 {
+  font: var(--text-doc-h2);
+}
+.nib-document h3 {
+  font: var(--text-doc-h3);
+}
+.nib-document :is(h4, h5, h6) {
+  font: var(--text-doc-h4);
+}
+/* 10 points, a step below normal text. */
+.nib-document :is(h5, h6) {
+  font-size: 13.333px;
+  line-height: 20px;
+}
+.nib-document h6 {
+  font-style: italic;
+}
+.nib-document :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+  margin-top: 20px;
+}
+.nib-document blockquote {
+  margin-inline: 0;
+  padding: 0 24px;
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+/* The space above and below belongs to it, so that it is easy to click. */
+.nib-document hr {
+  height: auto;
+  padding: 8px 0;
+  border: 0;
+}
+.nib-document hr::after {
+  content: '';
+  display: block;
+  border-top: 1px solid var(--nib-line);
+}
+.nib-document hr.ProseMirror-selectednode {
+  border-radius: var(--nib-radius-control);
+  background: var(--nib-accent-soft);
+}
 .nib-document strong {
   font-weight: 600;
 }
