@@ -632,7 +632,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 - Staging has its own database, bucket and keys, with made-up data only. Production data never leaves production.
 - REST goes through the app's domain, so session cookies work. The WebSocket goes straight to Render with the token from 4.7. Vercel now supports WebSockets in public beta, but they run inside functions with a time limit, so they don't suit long editing sessions.
 - Confirm where most users are before creating the production database. Its region can't be changed later.
-- The domain `nib0.com` is registered but not connected yet. Connect it before the closed beta. The app and API then become `nib0.com` and `api.nib0.com`.
+- The domain `nib0.com` is registered but not connected yet. Connect it before the closed beta ([steps](staging.md#later-connect-nib0com)). The app and API then become `nib0.com` and `api.nib0.com`.
 
 ---
 

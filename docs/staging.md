@@ -72,3 +72,15 @@ The first visit after a quiet time takes about a minute, because the server has 
 3. On `<app>/signup`: create an account, open the link in the email, sign in, make a document, type, and see "Saved". Reload: the text is still there.
 4. Open the document in a second browser: both see each other's typing.
 5. **The visitor's address.** In Neon's SQL editor, choose the `inkframe` database and run `select ip_address, created_at from session order by created_at desc limit 5`. It must show your own public address, not one of Vercel's or Render's. Sign in from a phone without Wi-Fi: the address must differ. If either is wrong, sign-in limits don't work.
+
+## Later: connect nib0.com
+
+`nib0.com` is registered at BigRock until 25 December 2027. It is not connected to anything yet, on purpose. Do this before anyone else needs to sign up by email, and at the latest before the closed beta. Do all of it at once: sign-in works only at the address in `APP_ORIGIN`.
+
+1. **Vercel.** Add `nib0.com` and `www.nib0.com` under the project's Domains, with `www` redirecting to `nib0.com`. Enter the DNS records Vercel shows in BigRock, under DNS Records.
+2. **Google.** Add `https://nib0.com/api/auth/callback/google` to the client's redirect URIs. Keep the old ones until everything works.
+3. **Resend.** Add `nib0.com` as a domain and enter the DNS records it shows in BigRock. Wait until it is verified.
+4. **Render.** Set `APP_ORIGIN` to `https://nib0.com` and `MAIL_FROM` to `nib0 <hello@nib0.com>`.
+5. Go through "Check it" again at the new address, and sign up with an address that isn't the Resend account's.
+
+`SERVER_URL` can stay Render's address. Moving the server to `api.nib0.com` is a separate, later step.

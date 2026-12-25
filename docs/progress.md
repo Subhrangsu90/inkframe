@@ -162,6 +162,7 @@ After the gate:
 - [ ] Public links
 - [ ] Search and library views
 - [ ] Convergence test suite
+- [ ] `nib0.com` connected to the app, Google sign-in and email ([steps](staging.md#later-connect-nib0com)). Invitations need it: without a domain, email reaches only the account owner
 
 **Gate**
 
