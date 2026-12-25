@@ -49,6 +49,14 @@ import {
   selectTablePart,
   setCellColor,
   toggleHeaderRow,
+  deleteImage,
+  editCaption,
+  images,
+  insertImages,
+  resizeImage,
+  setImageDescription,
+  setImageWidth,
+  type ImageStore,
 } from '@nib0-ui/editor/core';
 import { schema, validateDocument } from '@nib0-ui/model';
 import { createYDoc, getBody, type YDoc } from '@nib0-ui/model/ydoc';
@@ -561,9 +569,9 @@ describe('collaboration', () => {
         view!.someProp('handleKeyDown', (handle) =>
           handle(view!, new KeyboardEvent('keydown', { key, cancelable: true })),
         ) ?? false;
-    const both = (text: string) => {
-      const a = open(createYDoc(), DEFAULT_EXTENSIONS);
-      const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+    const both = (text: string, extensions = DEFAULT_EXTENSIONS) => {
+      const a = open(createYDoc(), extensions);
+      const b = open(createYDoc(), extensions);
       typeAtStart(a.view, text);
       sync(a.ydoc, b.ydoc);
       return { a, b };
@@ -787,8 +795,84 @@ describe('collaboration', () => {
       expect([code, note].flatMap(({ a, b }) => [...a.stops, ...b.stops])).toEqual([]);
     });
 
+    /** Never has an answer, so images stay on their way. */
+    const never = () => new Promise<never>(() => undefined);
+    const store: ImageStore = {
+      types: ['image/png'],
+      maxBytes: 1,
+      url: (id) => `/files/${id}`,
+      isReady: never,
+      upload: never,
+      copy: never,
+    };
+    const withImages = [...DEFAULT_EXTENSIONS, images(store)];
+    /** Selects the first image, and then runs the command. */
+    const onImage =
+      (command: Command): Command =>
+      (state, dispatch, view) => {
+        let pos = -1;
+        state.doc.descendants((node, at) => {
+          if (pos < 0 && node.type.name === 'image') pos = at;
+        });
+        if (pos < 0 || !view) return false;
+        view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, pos)));
+        return command(view.state, dispatch, view);
+      };
+
+    it('an image and its caption survive changes by both at the same moment', () => {
+      const run = ({ view }: { view: EditorView }, command: Command) =>
+        expect(onImage(command)(view.state, view.dispatch, view)).toBe(true);
+      const { a, b } = both('One', withImages);
+      insertImages(['https://example.com/a.png'])(a.view.state, a.view.dispatch);
+      sync(a.ydoc, b.ydoc);
+      const { src } = a.view.state.doc.child(1).attrs;
+      expect(b.view.state.doc.child(1).attrs['src']).toBe(src);
+      // Only the one who adds it sends it. The other gets it from the store.
+      expect(a.view.dom.querySelector('figure')?.dataset['state']).toBe('sending');
+      expect(b.view.dom.querySelector('figure')?.dataset['state']).toBe('ready');
+
+      run(a, setImageWidth(40));
+      run(b, setImageDescription('A cat'));
+      sync(a.ydoc, b.ydoc);
+      for (const { view } of [a, b]) {
+        expect(view.state.doc.child(1).attrs).toMatchObject({ src, width: 40, alt: 'A cat' });
+      }
+      // Both add a caption: neither is lost, and the image isn't either.
+      for (const [side, text] of [
+        [a, 'Mine'],
+        [b, 'Yours'],
+      ] as const) {
+        run(side, editCaption);
+        side.view.dispatch(side.view.state.tr.insertText(text));
+      }
+      sync(a.ydoc, b.ydoc);
+      const captions = a.view.state.doc.child(1).content.content.map((one) => one.textContent);
+      expect([...captions].sort()).toEqual(['Mine', 'Yours']);
+      expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+      expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
+      expect(a.view.dom.querySelector('figure')?.dataset['state']).toBe('sending');
+      expect([...a.stops, ...b.stops]).toEqual([]);
+    });
+
+    it('one step back takes an image away, also after its size was found', () => {
+      const { a } = both('One', withImages);
+      insertImages(['https://example.com/a.png'])(a.view.state, a.view.dispatch);
+      const picture = a.view.dom.querySelector('img')!;
+      Object.defineProperties(picture, { naturalWidth: { value: 6 }, naturalHeight: { value: 4 } });
+      picture.dispatchEvent(new Event('load'));
+      expect(a.view.state.doc.child(1).attrs).toMatchObject({ pixel_width: 6, pixel_height: 4 });
+      undo(a.view.state);
+      expect(a.view.dom.querySelector('figure')).toBeNull();
+      redo(a.view.state);
+      expect(a.view.dom.querySelector('figure')?.dataset['state']).toBe('sending');
+    });
+
     it('random edits by two people always end the same, and valid', () => {
-      const { a, b } = both('Some words to begin with');
+      const { a, b } = both('Some words to begin with', withImages);
+      // Images don't live long among these commands, so some begin with a caption.
+      const addWithCaption: Command = (state, dispatch, view) =>
+        insertImages(['https://example.com/b.png'])(state, dispatch) &&
+        onImage(editCaption)(view!.state, dispatch, view);
       const commands = [
         ...([1, 2, 6] as const).map(setHeading),
         setParagraph,
@@ -800,6 +884,12 @@ describe('collaboration', () => {
         insertDivider,
         insertHardBreak,
         insertTable,
+        insertImages(['https://example.com/a.png']),
+        addWithCaption,
+        onImage(editCaption),
+        onImage(deleteImage),
+        onImage(resizeImage(-1)),
+        onImage(setImageDescription('A cat')),
         toggleBold,
         toggleList('bullet'),
         toggleList('ordered'),

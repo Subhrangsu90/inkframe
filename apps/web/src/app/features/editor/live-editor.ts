@@ -14,8 +14,16 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@nib0-ui/editor';
 import { collaboration } from '@nib0-ui/editor/collab';
-import { DEFAULT_EXTENSIONS, type EditorExtension } from '@nib0-ui/editor/core';
-import { FloatingMenu, LinkMenu, SlashMenu, TableTools, Toolbar } from '@nib0-ui/editor/toolbar';
+import { DEFAULT_EXTENSIONS, images, type EditorExtension } from '@nib0-ui/editor/core';
+import {
+  FloatingMenu,
+  ImageTools,
+  LinkMenu,
+  SlashMenu,
+  TableTools,
+  Toolbar,
+} from '@nib0-ui/editor/toolbar';
+import { createImageStore } from '../../core/documents/image-store';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
 import { Banner } from '../../shared/ui/banner';
@@ -42,6 +50,7 @@ const problems: Record<DocumentProblem, string> = {
     Editor,
     FloatingMenu,
     Icon,
+    ImageTools,
     RouterLink,
     SaveStatus,
     LinkMenu,
@@ -118,11 +127,14 @@ const problems: Record<DocumentProblem, string> = {
     <nib-slash-menu [service]="editor()?.service" />
     <nib-link-menu [service]="editor()?.service" />
     <nib-table-tools [service]="editor()?.service" />
+    <nib-image-tools [service]="editor()?.service" />
     <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
   host: {
     class: 'flex h-dvh flex-col bg-desk',
     '(window:beforeunload)': 'warnBeforeUnload($event)',
+    '(window:dragover)': 'refuseFiles($event)',
+    '(window:drop)': 'refuseFiles($event)',
   },
 })
 export class LiveEditor implements OnInit, OnDestroy {
@@ -152,9 +164,15 @@ export class LiveEditor implements OnInit, OnDestroy {
   );
 
   protected readonly renameProblem = signal('');
-  protected readonly shownStatus = computed(() =>
-    this.doc.viewOnly() && !this.doc.hasUnsaved() ? 'view_only' : this.doc.status(),
-  );
+  /** Images in the text whose files the server doesn't have yet. */
+  private readonly unsentImages = signal<'sending' | 'failed' | null>(null);
+  protected readonly shownStatus = computed(() => {
+    if (this.doc.viewOnly() && !this.doc.hasUnsaved()) return 'view_only';
+    const status = this.doc.status();
+    const images = this.unsentImages();
+    if (!images || (status !== 'saved' && status !== 'saving')) return status;
+    return images === 'failed' ? 'not_saved' : 'saving';
+  });
 
   /** One at a time, the most serious first. */
   protected readonly banner = computed<{ look: 'warning' | 'danger'; text: string } | null>(() => {
@@ -195,6 +213,9 @@ export class LiveEditor implements OnInit, OnDestroy {
     this.doc = new LiveDocument(this.documentId());
     this.extensions = [
       ...DEFAULT_EXTENSIONS,
+      images(createImageStore(this.documentId()), {
+        onUnfinished: (state) => this.unsentImages.set(state),
+      }),
       collaboration(this.doc.ydoc, {
         onUnknownContent: (shown) => {
           this.cannotShow.set(!shown);
@@ -223,11 +244,19 @@ export class LiveEditor implements OnInit, OnDestroy {
   }
 
   hasUnsaved(): boolean {
-    return this.doc.hasUnsaved();
+    return this.doc.hasUnsaved() || this.unsentImages() !== null;
   }
 
   protected reload(): void {
     location.reload();
+  }
+
+  /** A file dropped beside the text would open in the browser, and close the document. */
+  protected refuseFiles(event: DragEvent): void {
+    const { dataTransfer: data } = event;
+    if (event.defaultPrevented || !data?.types.includes('Files')) return;
+    event.preventDefault();
+    data.dropEffect = 'none';
   }
 
   /** The edits exist only in this tab, so closing it would lose them. */

@@ -9,6 +9,7 @@ A hosted copy for trying things out, with **made-up data only**. All parts use f
 | Job queue | Render Key Value | `render.yaml` |
 | Database | Neon, Singapore | `pnpm --filter @nib0/server db:create` |
 | Email | Resend, over SMTP | By hand |
+| Files, such as images | Amazon S3, Singapore | By hand |
 
 Both hosts deploy the `main` branch: Vercel at once, Render after CI passes.
 
@@ -40,6 +41,7 @@ Don't create the roles in Neon's console: roles made there can bypass row-level 
 | --- | --- |
 | `ORIGIN_SECRET` | From `.env.staging` |
 | `SERVER_URL` | From step 5, such as `https://inkframe-staging.onrender.com` |
+| `STORAGE_URL` | From step 8, the same as on Render. The app may then send files there |
 
 **5. Render.** Choose New, then Blueprint, and this repository. Check that both services are on the free plan. Render asks for these values:
 
@@ -51,6 +53,7 @@ Don't create the roles in Neon's console: roles made there can bypass row-level 
 | `SMTP_URL` | `smtps://resend:YOUR_API_KEY@smtp.resend.com:2465`. Not port 465: free Render services can't reach it |
 | `MAIL_FROM` | `nib0 <onboarding@resend.dev>` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | From step 7. Until then, only "Continue with Google" doesn't work |
+| `STORAGE_URL`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` | From step 8. Until then, only images don't work |
 
 **6. Vercel, second half.** Set `SERVER_URL` to the address Render shows, and deploy again.
 
@@ -63,6 +66,24 @@ https://YOUR-APP.vercel.app/api/auth/callback/google
 
 Put the client's id and secret in Render's Environment page, and in `apps/server/.env` for local use. While the project's audience is "Testing", only the test users listed there can sign in.
 
+**8. Amazon S3.** This is not set up yet. It must be there before images reach staging. Any storage that speaks the S3 API works too, with its own address and region.
+
+- Create a bucket in Singapore (`ap-southeast-1`). Leave "Block all public access" on.
+- Under the bucket's Permissions, add this CORS rule, with the Vercel address:
+
+  ```json
+  [
+    {
+      "AllowedOrigins": ["https://YOUR-APP.vercel.app"],
+      "AllowedMethods": ["PUT"],
+      "AllowedHeaders": ["*"]
+    }
+  ]
+  ```
+
+- Create an IAM user without console access, whose only policy allows `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on `arn:aws:s3:::YOUR-BUCKET/*`, and `s3:ListBucket` on `arn:aws:s3:::YOUR-BUCKET`. Without the last one, a missing file looks like a refused one.
+- `STORAGE_URL` is `https://YOUR-BUCKET.s3.ap-southeast-1.amazonaws.com`. Set it on Render and on Vercel, and the user's access key only on Render. Then deploy both again.
+
 ## Check it
 
 The first visit after a quiet time takes about a minute, because the server has to wake up.
@@ -72,6 +93,7 @@ The first visit after a quiet time takes about a minute, because the server has 
 3. On `<app>/signup`: create an account, open the link in the email, sign in, make a document, type, and see "Saved". Reload: the text is still there.
 4. Open the document in a second browser: both see each other's typing.
 5. **The visitor's address.** In Neon's SQL editor, choose the `inkframe` database and run `select ip_address, created_at from session order by created_at desc limit 5`. It must show your own public address, not one of Vercel's or Render's. Sign in from a phone without Wi-Fi: the address must differ. If either is wrong, sign-in limits don't work.
+6. Add an image to a document, reload, and see it again. In the browser's network tools, `/v1/images/…/file` answers 302 with an address of the bucket.
 
 ## Later: connect nib0.com
 
@@ -80,7 +102,8 @@ The first visit after a quiet time takes about a minute, because the server has 
 1. **Vercel.** Add `nib0.com` and `www.nib0.com` under the project's Domains, with `www` redirecting to `nib0.com`. Enter the DNS records Vercel shows in BigRock, under DNS Records.
 2. **Google.** Add `https://nib0.com/api/auth/callback/google` to the client's redirect URIs. Keep the old ones until everything works.
 3. **Resend.** Add `nib0.com` as a domain and enter the DNS records it shows in BigRock. Wait until it is verified.
-4. **Render.** Set `APP_ORIGIN` to `https://nib0.com` and `MAIL_FROM` to `nib0 <hello@nib0.com>`.
-5. Go through "Check it" again at the new address, and sign up with an address that isn't the Resend account's.
+4. **Amazon S3.** Add `https://nib0.com` to the bucket's CORS rule.
+5. **Render.** Set `APP_ORIGIN` to `https://nib0.com` and `MAIL_FROM` to `nib0 <hello@nib0.com>`.
+6. Go through "Check it" again at the new address, and sign up with an address that isn't the Resend account's.
 
 `SERVER_URL` can stay Render's address. Moving the server to `api.nib0.com` is a separate, later step.

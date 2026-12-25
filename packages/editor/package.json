@@ -20,6 +20,7 @@
     "@nib0-ui/model": "workspace:*",
     "highlight.js": "11.13.0",
     "prosemirror-commands": "^1.7.3",
+    "prosemirror-dropcursor": "^1.8.4",
     "prosemirror-history": "^1.5.3",
     "prosemirror-inputrules": "^1.7.0",
     "prosemirror-keymap": "^1.2.3",

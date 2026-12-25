@@ -7,6 +7,7 @@ import { v5 } from './v5';
 import { v6 } from './v6';
 import { v7 } from './v7';
 import { v8 } from './v8';
+import { v9 } from './v9';
 
 /** Upgrades a document's JSON by one version. */
 export interface Migration {
@@ -25,7 +26,7 @@ export interface Migration {
  * Every migration, oldest first: `v2.ts`, `v3.ts` and so on, each with a
  * fixture.
  */
-export const migrations: readonly Migration[] = [v2, v3, v4, v5, v6, v7, v8];
+export const migrations: readonly Migration[] = [v2, v3, v4, v5, v6, v7, v8, v9];
 
 export type MigrationErrorCode = 'invalid_version' | 'newer_version' | 'missing_migration';
 

@@ -28,6 +28,27 @@ const Env = z
     /** Signing in with Google. Without both, or with both empty, that button answers that it isn't set up. */
     GOOGLE_CLIENT_ID: z.string().optional(),
     GOOGLE_CLIENT_SECRET: z.string().optional(),
+    /**
+     * The address of the private bucket for files, with the bucket in it. Without
+     * these three, everything works except images.
+     */
+    STORAGE_URL: z.url({ protocol: /^https?$/ }).optional(),
+    STORAGE_REGION: z.string().min(1).default('us-east-1'),
+    STORAGE_ACCESS_KEY_ID: z.string().min(1).optional(),
+    STORAGE_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  })
+  .refine(
+    ({ STORAGE_URL, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY }) =>
+      !STORAGE_URL === !STORAGE_ACCESS_KEY_ID && !STORAGE_URL === !STORAGE_SECRET_ACCESS_KEY,
+    {
+      path: ['STORAGE_URL'],
+      error:
+        'STORAGE_URL, STORAGE_ACCESS_KEY_ID and STORAGE_SECRET_ACCESS_KEY belong together: set all or none',
+    },
+  )
+  .refine((env) => env.NODE_ENV !== 'production' || !env.STORAGE_URL?.startsWith('http:'), {
+    path: ['STORAGE_URL'],
+    error: 'Must be https in production',
   })
   .refine((env) => !env.GOOGLE_CLIENT_ID === !env.GOOGLE_CLIENT_SECRET, {
     path: ['GOOGLE_CLIENT_SECRET'],

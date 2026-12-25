@@ -3,6 +3,7 @@ import { createDb } from './common/config/db';
 import { createSendMail } from './common/config/email';
 import { loadConfig } from './common/config/env';
 import { createValkey } from './common/config/queue';
+import { createStorage } from './common/config/storage';
 import { captureConsole, log, logCrashes } from './common/utils/logger';
 import { createJobQueue } from './common/utils/jobs';
 import { createAuth } from './modules/auth/auth.service';
@@ -12,6 +13,7 @@ import { createCollabRepository } from './modules/collab/collab.repository';
 import { createCollabService } from './modules/collab/collab.service';
 import { createCollabTokens } from './modules/collab/collab.tokens';
 import { createDocumentsService } from './modules/documents/documents.service';
+import { createImagesService } from './modules/images/images.service';
 
 // Before the log takes over: a wrong setting is named on the console.
 const config = loadConfig();
@@ -26,6 +28,14 @@ const valkey = createValkey(config.VALKEY_URL, { failFast: true });
 const auth = createAuth({ config, db, sendMail: createSendMail(config) });
 const documents = createDocumentsService(db, (documentId) => live.accessChanged(documentId));
 const collab = createCollabService({ documents, tokens: createCollabTokens(valkey) });
+const storage = createStorage(config);
+// The local bucket is made here. A hosted one is made once, by hand (docs/staging.md).
+if (config.NODE_ENV !== 'production') {
+  await storage?.prepare(config.APP_ORIGIN).catch((error: unknown) => {
+    log.warn('file storage is not ready, images will not work', { error });
+  });
+}
+const images = createImagesService({ db, documents, storage });
 const repository = createCollabRepository(system.db);
 const mergeQueue = createJobQueue(createMergeJob(repository), valkey);
 const merges = createMergeRequests(mergeQueue);
@@ -42,6 +52,7 @@ const app = createApp({
   auth,
   documents,
   collab,
+  images,
 });
 const server = app.listen(config.PORT, (error) => {
   if (error) throw error;

@@ -8,6 +8,7 @@ import { createDb } from './common/config/db';
 import { output } from './common/utils/logger';
 import { createAuth } from './modules/auth/auth.service';
 import { createDocumentsService } from './modules/documents/documents.service';
+import { createImagesService } from './modules/images/images.service';
 import { createUnusedCollab } from './test/collab';
 
 let server: Server;
@@ -23,7 +24,8 @@ beforeAll(async () => {
   });
   const documents = createDocumentsService(db);
   const collab = createUnusedCollab(documents);
-  const app = createApp({ appOrigin: 'http://localhost:4200', auth, documents, collab });
+  const images = createImagesService({ db, documents });
+  const app = createApp({ appOrigin: 'http://localhost:4200', auth, documents, collab, images });
   server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });

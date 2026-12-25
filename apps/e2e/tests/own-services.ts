@@ -162,7 +162,16 @@ export const test = base.extend<{ own: OwnServices }>({
           const log = openSync(testInfo.outputPath(`${name}.log`), 'a');
           child = spawn(process.execPath, ['--import', 'tsx', `src/${name}.ts`], {
             cwd: serverDir,
-            env: { ...process.env, ...serverEnv, VALKEY_URL: valkey.url, ...env },
+            env: {
+              ...process.env,
+              ...serverEnv,
+              VALKEY_URL: valkey.url,
+              // Only one address may send files to the bucket, and that is the shared app's.
+              STORAGE_URL: undefined,
+              STORAGE_ACCESS_KEY_ID: undefined,
+              STORAGE_SECRET_ACCESS_KEY: undefined,
+              ...env,
+            },
             stdio: ['ignore', log, log],
           });
           closeSync(log);

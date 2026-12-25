@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: images. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: find and replace, paste cleanup and the status bar. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -111,13 +111,13 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Toolbar with undo, redo and the five text formats; one row that scrolls when it is too narrow
 - [x] "More tools" menu for toolbar items that don't fit, from 768 px. Phones keep one row that scrolls
 - [x] Floating menu above selected text, with the text formats; not on touch screens
-- [x] Slash menu: headings, lists, quote, divider, code, callout and table, searched as you type (EDT-01), and the hint "Type / for commands…" in an empty document (EDT-04)
+- [x] Slash menu: headings, lists, quote, divider, code, callout, table and image, searched as you type (EDT-01), and the hint "Type / for commands…" in an empty document (EDT-04)
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
 - [x] Bold, italic, underline, strikethrough and inline code, with shortcuts and Markdown (TXT-01); document format version 2
 - [x] Headings 1 to 6, quotes, dividers and line breaks inside a paragraph, with shortcuts, Markdown and a style list in the toolbar (BLK-01); document format version 3 ([decision 0013](decisions/0013-headings-quotes-dividers.md))
 - [ ] Changing a paragraph's style while someone else types in it can lose what they type at that moment. Solve before sharing (Phase 3)
 - [x] Typing over the whole document after Ctrl+A keeps the format and the style, as in Word
-- [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 4.4 s, mostly the editor's own code. A document full of tables takes 6.2 s, because it sends about four times as much data; that connection isn't compressed yet. The library is just over the limit, at 2.6 s
+- [ ] A document opens within 2.5 s on a slow phone, as [frontend-design.md](frontend-design.md#speed) asks. Now 4.4 s, mostly the editor's own code. A document full of tables takes 6.2 s, because it sends about four times as much data; that connection isn't compressed yet. One with 20 images takes 4.7 s. The library is just over the limit, at 2.6 s
 - [x] Links, text color, highlight, font, size, small, lowered and raised text, and clear formatting (TXT-02 to TXT-06, TXT-08, TXT-09); document format version 5 ([decision 0015](decisions/0015-text-styles.md))
 - [ ] The font of the whole document (TXT-07), with page setup
 - [x] Paragraph formatting: alignment, indent and line spacing (PAR-01 to PAR-03); document format version 6 ([decision 0016](decisions/0016-paragraph-format.md))
@@ -126,7 +126,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Indent buttons in the toolbar, so phones can nest list items too
 - [x] Code blocks with 15 languages, line numbers, wrapping and a copy button (BLK-03), and callouts of four kinds (BLK-04); document format version 7 ([decision 0017](decisions/0017-code-and-callouts.md))
 - [x] Tables with a header row, rows and columns, widths, cell colors and tools for mouse, keyboard and touch (BLK-05); document format version 8 ([decision 0018](decisions/0018-tables.md))
-- [ ] Images with upload to storage
+- [x] Images from this device, the clipboard, a drag or the web, with upload, retry, size, description, caption and a larger view (BLK-06); document format version 9 ([decision 0019](decisions/0019-images.md))
+- [ ] A bucket for staging, before images reach `main` ([staging.md](staging.md), step 8)
 - [ ] Find and replace, paste cleanup (also indent and line spacing from other programs), status bar
 
 **Gate**
@@ -148,7 +149,9 @@ After the gate:
 - [ ] Offline editing in an open tab
 - [ ] Safety net for unsaved edits (COL-04, [decision 0008](decisions/0008-unsaved-edits-in-the-browser.md))
 - [ ] Version history on Yjs states
-- [ ] Image quotas and cleanup
+- [ ] Image quotas and cleanup, and a limit on how often the server gets images from the web
+- [ ] An image pasted into another document gets a copy of its own, before documents can be deleted for good
+- [ ] Photos lose what the camera wrote into them, such as the place, before sharing (Phase 3)
 - [ ] Backup, restore, storage errors
 - [ ] Markdown, HTML and JSON
 - [ ] Installable app and offline page

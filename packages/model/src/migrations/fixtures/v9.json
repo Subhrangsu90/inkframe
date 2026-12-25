@@ -1,0 +1,389 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "table",
+      "attrs": {
+        "widths": [50, 25, 25]
+      },
+      "content": [
+        {
+          "type": "table_row",
+          "content": [
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": true,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Item"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": true,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": "right",
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "June"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": true,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": "right",
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "July"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table_row",
+          "content": [
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 2,
+                "header": null,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Paper"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "A4, 80 g"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": null,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": "right",
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "120"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": null,
+                "background": "yellow"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": "right",
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "95"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table_row",
+          "content": [
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 2,
+                "rowspan": 1,
+                "header": null,
+                "background": "green"
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Not ordered"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "attrs": {
+        "widths": null
+      },
+      "content": [
+        {
+          "type": "table_row",
+          "content": [
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": null,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  }
+                }
+              ]
+            },
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": null,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table_row",
+          "content": [
+            {
+              "type": "table_cell",
+              "attrs": {
+                "colspan": 1,
+                "rowspan": 1,
+                "header": null,
+                "background": null
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "attrs": {
+                    "align": null,
+                    "indent": null,
+                    "line_spacing": null
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "One cell is missing here"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "attrs": {
+        "src": "nib-image:0b9f6c1e-3d52-4c8a-9a67-5f2e8d4b7c01",
+        "alt": null,
+        "width": null,
+        "pixel_width": null,
+        "pixel_height": null
+      }
+    },
+    {
+      "type": "image",
+      "attrs": {
+        "src": "nib-image:0b9f6c1e-3d52-4c8a-9a67-5f2e8d4b7c02",
+        "alt": "A lighthouse at night",
+        "width": 62.5,
+        "pixel_width": 1600,
+        "pixel_height": 900
+      },
+      "content": [
+        {
+          "type": "caption",
+          "content": [
+            {
+              "type": "text",
+              "text": "The "
+            },
+            {
+              "type": "text",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ],
+              "text": "north"
+            },
+            {
+              "type": "text",
+              "text": " tower"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "attrs": {
+        "src": "nib-image:0b9f6c1e-3d52-4c8a-9a67-5f2e8d4b7c03",
+        "alt": null,
+        "width": null,
+        "pixel_width": 640,
+        "pixel_height": 480
+      },
+      "content": [
+        {
+          "type": "caption",
+          "content": [
+            {
+              "type": "text",
+              "text": "Added by one person"
+            }
+          ]
+        },
+        {
+          "type": "caption"
+        }
+      ]
+    },
+    {
+      "type": "blockquote",
+      "content": [
+        {
+          "type": "image",
+          "attrs": {
+            "src": "nib-image:0b9f6c1e-3d52-4c8a-9a67-5f2e8d4b7c01",
+            "alt": null,
+            "width": null,
+            "pixel_width": null,
+            "pixel_height": null
+          }
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "attrs": {
+        "align": null,
+        "indent": null,
+        "line_spacing": null
+      }
+    }
+  ]
+}

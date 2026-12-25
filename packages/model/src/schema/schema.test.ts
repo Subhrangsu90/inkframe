@@ -5,11 +5,15 @@ import {
   CODE_LANGUAGES,
   columnShares,
   HEADING_LEVELS,
+  IMAGE_WIDTH,
   INDENT,
   LINE_SPACINGS,
+  MAX_ALT_LENGTH,
   schema,
   toCalloutKind,
   toCodeLanguage,
+  toImageId,
+  toImageSource,
 } from './index';
 
 const plain = { align: null, indent: null, line_spacing: null };
@@ -34,6 +38,8 @@ describe('schema', () => {
       'table',
       'table_row',
       'table_cell',
+      'image',
+      'caption',
     ]);
     expect(Object.keys(schema.marks)).toEqual([
       'link',
@@ -306,6 +312,94 @@ describe('schema', () => {
         (type) => type.contentMatch.matchType(table) !== null,
       );
       expect(inside.map(({ name }) => name)).toEqual(['doc']);
+    });
+  });
+
+  describe('an image', () => {
+    const { image, caption } = schema.nodes;
+    const id = '0190f3a1-7d1c-7b6e-8a52-3f5c9d2e4b10';
+    const src = toImageSource(id);
+    const nothing = { alt: null, width: null, pixel_width: null, pixel_height: null };
+    const element = (data: Record<string, string>) => ({
+      getAttribute: (name: string) => data[name] ?? null,
+    });
+    const [readFigure, readImage] = image.spec.parseDOM!.map(({ getAttrs }) => getAttrs!);
+
+    test('stores the id of the file, never an address', () => {
+      expect(src).toBe(`nib-image:${id}`);
+      expect(toImageId(src)).toBe(id);
+      for (const other of ['https://example.com/a.png', 'nib-image:', `${src}/..`, 7, null]) {
+        expect(toImageId(other)).toBeNull();
+        expect(() => image.create({ src: other }).check()).toThrow();
+      }
+      expect(() => image.create()).toThrow();
+    });
+
+    test('is written as HTML, and read back', () => {
+      expect(image.spec.toDOM?.(image.create({ src }))).toEqual([
+        'figure',
+        ['img', { src, alt: '' }],
+        ['div', 0],
+      ]);
+      const attrs = { src, alt: 'A "cat"', width: 40.5, pixel_width: 800, pixel_height: 600 };
+      const html = {
+        src,
+        alt: 'A "cat"',
+        'data-width': 40.5,
+        style: 'width: 40.5%',
+        width: 800,
+        height: 600,
+      };
+      expect(image.spec.toDOM?.(image.create(attrs))).toEqual([
+        'figure',
+        ['img', html],
+        ['div', 0],
+      ]);
+      const data = { src, alt: 'A "cat"', 'data-width': '40.5', width: '800', height: '600' };
+      expect(readImage(element(data) as never)).toEqual(attrs);
+      expect(readImage(element({ src }) as never)).toEqual({ src, ...nothing });
+    });
+
+    test('is not read from other pages', () => {
+      const other = element({ src: 'https://example.com/a.png' });
+      expect(readImage(other as never)).toBe(false);
+      const figure = (inside: Record<string, unknown>) =>
+        readFigure({ querySelector: (name: string) => inside[name] ?? null } as never);
+      expect(figure({ ':scope > img': other, ':scope > div': {} })).toBe(false);
+      expect(figure({ ':scope > img': element({ src }) })).toBe(false);
+      expect(figure({ ':scope > img': element({ src }), ':scope > div': {} })).toEqual({
+        src,
+        ...nothing,
+      });
+    });
+
+    test('ignores sizes it can not have, and refuses them in a document', () => {
+      const wrong = { 'data-width': '500', width: '1e9', height: '-1' };
+      expect(readImage(element({ src, ...wrong }) as never)).toEqual({ src, ...nothing });
+      const long = 'a'.repeat(MAX_ALT_LENGTH + 1);
+      expect(readImage(element({ src, alt: long }) as never)).toMatchObject({
+        alt: long.slice(1),
+      });
+      const refused = [
+        { width: 5 },
+        { width: 101 },
+        { width: '50' },
+        { pixel_width: 0 },
+        { pixel_height: 1.5 },
+        { alt: long },
+      ];
+      for (const attrs of refused) {
+        expect(() => image.create({ src, ...attrs }).check()).toThrow();
+      }
+      expect(() => image.create({ src, width: IMAGE_WIDTH.min }).check()).not.toThrow();
+    });
+
+    test('can have a caption with formats, and more than one', () => {
+      const text = caption.create(null, schema.text('A cat', [schema.mark('italic')]));
+      for (const captions of [[], [text], [text, text]]) {
+        expect(() => image.create({ src }, captions).check()).not.toThrow();
+      }
+      expect(() => image.create({ src }, schema.node('paragraph')).check()).toThrow();
     });
   });
 

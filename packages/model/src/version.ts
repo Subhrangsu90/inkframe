@@ -3,4 +3,4 @@
  * migration with a fixture test (product plan, section 4.3). The server refuses
  * a client whose version is older than the document's.
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;

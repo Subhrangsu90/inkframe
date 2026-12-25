@@ -11,6 +11,8 @@ import type { CollabService } from './modules/collab/collab.service';
 import createDocumentsRoutes from './modules/documents/documents.routes';
 import type { DocumentsService } from './modules/documents/documents.service';
 import healthRoutes from './modules/health/health.routes';
+import { createDocumentImagesRoutes, createImagesRoutes } from './modules/images/images.routes';
+import type { ImagesService } from './modules/images/images.service';
 
 /** API responses are never cached (product plan, section 4.4). */
 const noStore: RequestHandler = (_req, res, next) => {
@@ -25,9 +27,17 @@ interface AppOptions {
   auth: Auth;
   documents: DocumentsService;
   collab: CollabService;
+  images: ImagesService;
 }
 
-const createApp = ({ appOrigin, originSecret, auth, documents, collab }: AppOptions): Express => {
+const createApp = ({
+  appOrigin,
+  originSecret,
+  auth,
+  documents,
+  collab,
+  images,
+}: AppOptions): Express => {
   const app = express();
   app.disable('x-powered-by');
 
@@ -42,7 +52,9 @@ const createApp = ({ appOrigin, originSecret, auth, documents, collab }: AppOpti
   app.use('/v1', requireOrigin(appOrigin), express.json({ limit: '100kb' }));
   const authenticate = createAuthenticate(auth);
   app.use('/v1/documents', createCollabRoutes(collab, authenticate));
+  app.use('/v1/documents', createDocumentImagesRoutes(images, authenticate));
   app.use('/v1/documents', createDocumentsRoutes(documents, authenticate));
+  app.use('/v1/images', createImagesRoutes(images, authenticate));
 
   app.use(notFound);
   app.use(errorHandler);

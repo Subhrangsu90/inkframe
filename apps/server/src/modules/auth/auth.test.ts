@@ -13,6 +13,7 @@ import { output } from '../../common/utils/logger';
 import { createUnusedCollab } from '../../test/collab';
 import { serviceUrl } from '../../test/services';
 import { createDocumentsService } from '../documents/documents.service';
+import { createImagesService } from '../images/images.service';
 import { createAuthenticate } from './auth.middleware';
 import { createAuth } from './auth.service';
 import { account, session, user, verification } from './auth.tables';
@@ -61,7 +62,13 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
     app.get('/me', createAuthenticate(auth), (req, res) => void res.json(req.user));
     const documents = createDocumentsService(appDb);
     app.use(
-      createApp({ appOrigin: ORIGIN, auth, documents, collab: createUnusedCollab(documents) }),
+      createApp({
+        appOrigin: ORIGIN,
+        auth,
+        documents,
+        collab: createUnusedCollab(documents),
+        images: createImagesService({ db: appDb, documents }),
+      }),
     );
     app.use(errorHandler);
     server = await new Promise<Server>((resolve) => {
@@ -170,7 +177,14 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
     const originSecret = 'o'.repeat(32);
     const documents = createDocumentsService(appDb);
     const collab = createUnusedCollab(documents);
-    const app = createApp({ appOrigin: ORIGIN, originSecret, auth, documents, collab });
+    const app = createApp({
+      appOrigin: ORIGIN,
+      originSecret,
+      auth,
+      documents,
+      collab,
+      images: createImagesService({ db: appDb, documents }),
+    });
     const hosted = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));
     });

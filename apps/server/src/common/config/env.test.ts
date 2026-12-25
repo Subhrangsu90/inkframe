@@ -17,6 +17,7 @@ describe('loadConfig', () => {
       NODE_ENV: 'development',
       PORT: 3000,
       APP_ORIGIN: 'http://localhost:4200',
+      STORAGE_REGION: 'us-east-1',
       ...required,
     });
   });
@@ -68,5 +69,32 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...required, DATABASE_URL: 'mysql://localhost/inkframe' })).toThrow(
       /DATABASE_URL/,
     );
+  });
+});
+
+describe('the storage settings', () => {
+  const all = {
+    STORAGE_URL: 'http://localhost:9000/inkframe',
+    STORAGE_ACCESS_KEY_ID: 'key',
+    STORAGE_SECRET_ACCESS_KEY: 'secret',
+  };
+
+  it('belong together', () => {
+    expect(loadConfig({ ...required, ...all })).toMatchObject(all);
+    for (const name of Object.keys(all)) {
+      expect(() => loadConfig({ ...required, ...all, [name]: undefined })).toThrow(/STORAGE_URL/);
+    }
+  });
+
+  it('need https in production', () => {
+    const production = {
+      ...required,
+      NODE_ENV: 'production',
+      APP_ORIGIN: 'https://nib0.test',
+      ORIGIN_SECRET: 'a-secret-that-is-long-enough-to-pass',
+    };
+    expect(() => loadConfig({ ...production, ...all })).toThrow(/https/);
+    const safe = { ...all, STORAGE_URL: 'https://files.nib0.test' };
+    expect(loadConfig({ ...production, ...safe })).toMatchObject(safe);
   });
 });

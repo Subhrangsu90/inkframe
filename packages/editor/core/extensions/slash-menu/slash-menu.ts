@@ -34,7 +34,7 @@ export const closeSlashMenu: Command = (state, dispatch) => {
  */
 export const insertSlashItem =
   (item: SlashItem): Command =>
-  (state, dispatch) => {
+  (state, dispatch, view) => {
     const query = slashQuery(state);
     if (!query) return false;
     const tr = state.tr.delete(query.from, query.to);
@@ -53,6 +53,7 @@ export const insertSlashItem =
     }
     if (!runOn(tr, item.command)) return false;
     dispatch?.(tr.setMeta(key, 'close').scrollIntoView());
+    if (dispatch && view) item.opens?.(view.state, view.dispatch, view);
     return true;
   };
 
@@ -90,7 +91,9 @@ export const slashMenu = createExtension({
           const isCode =
             !!$from.parent.type.spec.code ||
             (state.storedMarks ?? $from.marks()).some((m) => m.type.spec.code);
-          if (text !== '/' || !$from.parent.isTextblock || isCode) return false;
+          // Below a caption there is no place for another block.
+          const isCaption = $from.parent.type.name === 'caption';
+          if (text !== '/' || !$from.parent.isTextblock || isCode || isCaption) return false;
           view.dispatch(state.tr.insertText('/', from, to).setMeta(key, 'open').scrollIntoView());
           return true;
         },

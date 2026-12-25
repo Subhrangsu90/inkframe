@@ -6,15 +6,18 @@ if (!serverUrl) throw new Error('SERVER_URL is not set in the Vercel project.');
 const server = new URL(serverUrl).origin;
 if (!server.startsWith('https://')) throw new Error('SERVER_URL must start with https://');
 const liveServer = server.replace(/^https/, 'wss');
+/** Where the browser sends and gets files, such as https://BUCKET.s3.ap-southeast-1.amazonaws.com. */
+const storage = process.env['STORAGE_URL'] ? new URL(process.env['STORAGE_URL']).origin : '';
 
 const securityPolicy = [
   "default-src 'none'",
   "script-src 'self'",
   // Angular adds the styles of components to the page while it runs.
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self'",
+  // `blob:` shows an image while it is on its way to the storage.
+  `img-src 'self' blob: ${storage}`.trim(),
   "font-src 'self'",
-  `connect-src 'self' ${liveServer}`,
+  `connect-src 'self' ${liveServer} ${storage}`.trim(),
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",

@@ -1,8 +1,9 @@
 /*
  * @nib0-ui/editor/toolbar: the formatting bar, the floating menu, the slash menu, the link menu and
- * the tools of a table for one editor.
+ * the tools of a table and an image for one editor.
  */
 export { FloatingMenu } from './floating-menu';
+export { ImageTools } from './image-tools';
 export { LinkMenu } from './link-menu';
 export { SlashMenu } from './slash-menu';
 export { TableTools } from './table-tools';

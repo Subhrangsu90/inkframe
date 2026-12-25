@@ -499,6 +499,226 @@
   }
 }
 
+.nib-document figure {
+  margin-inline: 0;
+  break-inside: avoid;
+}
+.nib-image-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+/* Its own size, or less when that doesn't fit. */
+.nib-document figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.nib-image-frame[data-sized] img {
+  width: 100%;
+}
+/* Until it is here. */
+.nib-image:not([data-state='ready']) .nib-image-frame {
+  min-width: min(280px, 100%);
+  min-height: 132px;
+  background: var(--nib-hover);
+}
+.nib-image:not([data-state='ready'], [data-state='sending']) img {
+  opacity: 0;
+}
+.nib-image[data-state='sending'] img {
+  opacity: 0.5;
+}
+.nib-image-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nib-space-2);
+  padding: var(--nib-space-3);
+  font: var(--text-ui-small);
+  text-align: center;
+}
+.nib-image[data-state='ready'] .nib-image-status {
+  display: none;
+}
+.nib-image-status p {
+  max-width: 100%;
+  margin: 0;
+  padding: 2px var(--nib-space-2);
+  border-radius: var(--nib-radius-control);
+  background: var(--nib-page);
+  color: var(--nib-text);
+}
+.nib-image-status progress {
+  width: min(200px, 100%);
+  accent-color: var(--nib-accent);
+}
+.nib-image-status > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--nib-space-2);
+}
+.nib-image-status [hidden] {
+  display: none;
+}
+.nib-image-status button {
+  height: var(--nib-size-control);
+  padding: 0 var(--nib-space-3);
+  border: 1px solid var(--nib-control);
+  border-radius: var(--nib-radius-control);
+  background: var(--nib-page);
+  color: var(--nib-text);
+  font: var(--text-ui-strong);
+  cursor: pointer;
+}
+.nib-image-status button:hover {
+  background: var(--nib-hover);
+}
+:is(.nib-image-status button, .nib-image-frame, .nib-image-viewer button):focus-visible {
+  outline: 2px solid var(--nib-accent-text);
+  outline-offset: 2px;
+}
+.nib-image.ProseMirror-selectednode > .nib-image-frame {
+  outline: 2px solid var(--nib-accent-text);
+  outline-offset: 2px;
+}
+.nib-image-captions:empty {
+  display: none;
+}
+.nib-document figcaption {
+  position: relative;
+  min-height: 20px;
+  margin-top: var(--nib-space-2);
+  color: var(--nib-muted);
+  /* 10 points, a step below normal text. */
+  font-size: 13.333px;
+  line-height: 20px;
+}
+/* On the sides of the image. The tools beside it do the same without a mouse. */
+.nib-image-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.nib-image-grip[data-side='left'] {
+  left: 0;
+}
+.nib-image-grip[data-side='right'] {
+  right: 0;
+}
+.nib-image-grip::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - min(24px, 25%));
+  left: 3px;
+  box-sizing: border-box;
+  width: 6px;
+  height: min(48px, 50%);
+  /* Seen on any picture. */
+  border: 1px solid var(--nib-page);
+  border-radius: 3px;
+  background: var(--nib-accent-text);
+  opacity: 0;
+}
+.nib-image:is(:hover, .ProseMirror-selectednode, .is-resized) .nib-image-grip::after {
+  opacity: 1;
+}
+.nib-image:not([data-state='ready']) .nib-image-grip,
+.nib-document[aria-readonly='true'] .nib-image-grip {
+  display: none;
+}
+/* Where a dragged image or block would go. */
+.nib-drop-line {
+  background: var(--nib-accent-text);
+}
+.nib-image-viewer {
+  box-sizing: border-box;
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 56px var(--nib-space-4) var(--nib-space-4);
+  border: 0;
+  background: var(--nib-desk);
+  color: var(--nib-text);
+  font: var(--text-ui-body);
+}
+.nib-image-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nib-space-3);
+}
+.nib-image-viewer img {
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+}
+.nib-image-viewer p {
+  max-width: 640px;
+  max-height: 25%;
+  margin: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.nib-image-viewer button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--nib-size-touch);
+  height: var(--nib-size-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nib-radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.nib-image-viewer button:hover {
+  background: var(--nib-hover);
+}
+.nib-image-viewer svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (pointer: coarse), (width < 768px) {
+  .nib-image-status button {
+    height: var(--nib-size-touch);
+  }
+  .nib-image-grip {
+    display: none;
+  }
+}
+@media print {
+  .nib-image-status,
+  .nib-image-grip {
+    display: none;
+  }
+  .nib-image.ProseMirror-selectednode > .nib-image-frame {
+    outline: none;
+  }
+}
+
 /* Links are always underlined. */
 .nib-document a {
   color: var(--nib-accent-text);

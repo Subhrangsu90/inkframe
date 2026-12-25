@@ -24,6 +24,17 @@ const testDatabase = (name: string): string => {
   url.pathname = '/inkframe_test';
   return url.href;
 };
+/** Files of the tests go to a bucket of their own, as those of the server's tests. */
+const storage = new URL(
+  process.env['STORAGE_URL'] ?? fileEnv['STORAGE_URL'] ?? 'http://localhost:9000/inkframe',
+);
+storage.pathname = '/inkframe-test';
+export const storageUrl = storage.href;
+const storageValue = (name: string) => process.env[name] ?? fileEnv[name] ?? '';
+export const storageKeys = {
+  accessKeyId: storageValue('STORAGE_ACCESS_KEY_ID'),
+  secretAccessKey: storageValue('STORAGE_SECRET_ACCESS_KEY'),
+};
 const valkey = new URL(
   process.env['VALKEY_URL'] ?? fileEnv['VALKEY_URL'] ?? 'redis://localhost:6390',
 );
@@ -46,4 +57,5 @@ export const serverEnv = {
   DATABASE_OWNER_URL: ownerUrl,
   // Apart from the jobs of `pnpm dev`, whose worker uses the other database.
   VALKEY_URL: valkeyUrl,
+  STORAGE_URL: storageUrl,
 };

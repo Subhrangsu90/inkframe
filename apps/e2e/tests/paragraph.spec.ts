@@ -110,7 +110,7 @@ test.describe('in a narrow window', () => {
     await expect(more).toBeFocused();
     await page.keyboard.press('Enter');
     await page.keyboard.press('End');
-    await expect(page.getByRole('combobox', { name: 'Cell color' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Image', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Increase indent' }).focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Enter');

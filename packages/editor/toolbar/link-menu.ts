@@ -134,7 +134,7 @@ let menus = 0;
       color: var(--nib-text);
       font: var(--text-ui-body);
     }
-    :host(.hidden) {
+    :host(.unplaced) {
       visibility: hidden;
     }
     form {
@@ -249,7 +249,7 @@ let menus = 0;
     }
   `,
   host: {
-    '[class.hidden]': '!mode() || !place()',
+    '[class.unplaced]': '!mode() || !place()',
     '[style.top.px]': 'place()?.top',
     '[style.left.px]': 'place()?.left',
     '[style.width.px]': 'place()?.width',

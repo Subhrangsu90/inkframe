@@ -44,6 +44,14 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      - key: STORAGE_URL
+        sync: false
+      - key: STORAGE_REGION
+        value: ap-southeast-1
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
 
   # Loses its jobs in a restart. The worker finds unmerged edits again by itself.
   - type: keyvalue

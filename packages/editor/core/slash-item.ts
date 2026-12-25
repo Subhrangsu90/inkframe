@@ -17,4 +17,9 @@ export interface SlashItem {
    * nothing then.
    */
   readonly command: Command;
+  /**
+   * For a block that needs an answer first, such as which image. It runs after `command`,
+   * which then changes nothing itself.
+   */
+  readonly opens?: Command;
 }

@@ -30,11 +30,21 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+      # File storage. The keys are the made-up ones for development.
+      storage:
+        image: rustfs/rustfs:1.1.0
+        env:
+          RUSTFS_ACCESS_KEY: inkframe
+          RUSTFS_SECRET_KEY: inkframe-dev-secret
+        ports: ['9000:9000']
     env:
       DATABASE_URL: postgres://inkframe_app:inkframe_app@localhost:5432/inkframe
       DATABASE_SYSTEM_URL: postgres://inkframe_system:inkframe_system@localhost:5432/inkframe
       DATABASE_OWNER_URL: postgres://inkframe_owner:inkframe_owner@localhost:5432/inkframe
       VALKEY_URL: redis://localhost:6379
+      STORAGE_URL: http://localhost:9000/inkframe
+      STORAGE_ACCESS_KEY_ID: inkframe
+      STORAGE_SECRET_ACCESS_KEY: inkframe-dev-secret
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -68,6 +78,13 @@ jobs:
         ports: ['6390:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+      # File storage. The keys are the made-up ones for development.
+      storage:
+        image: rustfs/rustfs:1.1.0
+        env:
+          RUSTFS_ACCESS_KEY: inkframe
+          RUSTFS_SECRET_KEY: inkframe-dev-secret
+        ports: ['9000:9000']
       mailpit:
         image: axllent/mailpit:v1.35
         ports: ['1025:1025', '8025:8025']

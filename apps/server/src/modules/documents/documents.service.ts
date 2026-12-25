@@ -138,6 +138,17 @@ const createDocumentsService = (
       return { documentId: row.id, canEdit, schemaVersion: row.schemaVersion };
     },
 
+    /**
+     * For what belongs to a document, such as its images. Nothing in the trash can be
+     * edited. Someone without access is told that there is nothing here.
+     */
+    findToEdit: async (userId: string, id: string): Promise<{ documentId: string }> => {
+      checkId(id);
+      const row = await withUser(db, userId, (tx) => findFor(tx, userId, id, 'edit'));
+      if (!row || row.deletedAt) throw ApiError.notFound(NOT_FOUND);
+      return { documentId: row.id };
+    },
+
     rename: (userId: string, id: string, { title }: UpdateDocumentBody) =>
       change(userId, id, 'edit', () => ({ title, updatedAt: new Date() })),
 

@@ -21,6 +21,7 @@
     "@hocuspocus/server": "^4.11.0",
     "@nib0-ui/model": "workspace:*",
     "@nib0/contracts": "workspace:*",
+    "aws4fetch": "1.0.20",
     "better-auth": "^1.7.31",
     "bullmq": "^6.9.0",
     "drizzle-orm": "^0.45.4",

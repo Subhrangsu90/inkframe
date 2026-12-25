@@ -57,6 +57,31 @@ export {
 export { hardBreak, insertHardBreak } from './extensions/hard-break/hard-break';
 export { heading, setHeading, setParagraph } from './extensions/heading/heading';
 export { history } from './extensions/history/history';
+export {
+  addImage,
+  deleteImage,
+  editCaption,
+  insertImages,
+  resizeImage,
+  setImageDescription,
+  setImageWidth,
+  stopAddingImage,
+  viewImage,
+} from './extensions/image/image-commands';
+export { images, type ImagesOptions } from './extensions/image/image';
+export {
+  imageAt,
+  imagesKey,
+  isAddingImage,
+  selectedImage,
+  type ImageBlock,
+} from './extensions/image/image-state';
+export {
+  ImageStoreError,
+  type ImageProblem,
+  type ImageStore,
+  type UploadOptions,
+} from './extensions/image/image-store';
 export { indentItem, list, outdentItem, toggleList, toggleTask } from './extensions/list/list';
 export { setAlignment, textAlign } from './extensions/paragraph/alignment';
 export { decreaseIndent, increaseIndent, indent } from './extensions/paragraph/indent';

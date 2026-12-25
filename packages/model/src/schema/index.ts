@@ -17,6 +17,7 @@ import { divider } from './nodes/divider';
 import { doc } from './nodes/doc';
 import { hardBreak } from './nodes/hard-break';
 import { heading } from './nodes/heading';
+import { caption, image } from './nodes/image';
 import { list, listItem } from './nodes/list';
 import { paragraph } from './nodes/paragraph';
 import { table, tableCell, tableRow } from './nodes/table';
@@ -41,6 +42,7 @@ export {
 export { CALLOUT_KINDS, toCalloutKind, type CalloutKind } from './nodes/callout';
 export { CODE_LANGUAGES, toCodeLanguage, type CodeLanguage } from './nodes/code-block';
 export { HEADING_LEVELS, type HeadingLevel } from './nodes/heading';
+export { IMAGE_WIDTH, MAX_ALT_LENGTH, toImageId, toImageSource } from './nodes/image';
 export { LIST_KINDS, type ListKind } from './nodes/list';
 export { columnShares } from './nodes/table';
 
@@ -66,6 +68,8 @@ export const schema = new Schema({
     table,
     table_row: tableRow,
     table_cell: tableCell,
+    image,
+    caption,
   },
   marks: {
     // Outermost, so that a link with some bold words is one link.
