@@ -6,6 +6,13 @@
 @import '@inkframe-ui/editor/styles/type.css' layer(components);
 @import './theme.css';
 
+/* A text link. In documents and forms it is always underlined. */
+@utility link {
+  color: var(--if-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @layer base {
   body {
     background: var(--if-desk);

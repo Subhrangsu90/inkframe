@@ -1,15 +1,20 @@
 import {
   Component,
   computed,
+  effect,
+  inject,
+  Injector,
   input,
   linkedSignal,
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { Editor } from '@inkframe-ui/editor';
 import { createCollabPlugins } from '@inkframe-ui/editor/collab';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus } from '../../core/documents/save-tracker';
+import { Button } from '../../shared/ui/button';
 
 const labels: Record<SaveStatus, string> = {
   saved: 'Saved',
@@ -29,19 +34,15 @@ const problems: Record<DocumentProblem, string> = {
 /** One document in the editor. Its look comes with the design step (Phase 0, step 8). */
 @Component({
   selector: 'if-live-editor',
-  imports: [Editor],
+  imports: [Button, Editor],
   template: `
     @if (banner(); as text) {
       <p class="banner bg-warning-soft px-4 py-3">
         {{ text }}
         @if (doc.problem() === 'outdated') {
-          <button
-            type="button"
-            class="h-8 rounded-control border border-control bg-page px-3 ui-strong hover:bg-hover"
-            (click)="reload()"
-          >
-            Reload
-          </button>
+          <button type="button" ifButton (click)="reload()">Reload</button>
+        } @else if (doc.problem() === 'signed_out') {
+          <a class="link" href="/signin" target="_blank">Sign in</a>
         }
       </p>
     }
@@ -72,6 +73,8 @@ export class LiveEditor implements OnInit, OnDestroy {
   /** Read once. For another document, create another editor. */
   readonly documentId = input.required<string>();
 
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   protected doc!: LiveDocument;
   protected plugins: ReturnType<typeof createCollabPlugins> = [];
 
@@ -110,6 +113,20 @@ export class LiveEditor implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.doc = new LiveDocument(this.documentId());
     this.plugins = createCollabPlugins(this.doc.ydoc);
+
+    // Before the document opens there is nothing to lose, so the person signs in
+    // here and comes back.
+    effect(
+      () => {
+        if (this.doc.problem() === 'signed_out' && !this.doc.opened()) {
+          void this.router.navigate(['/signin'], {
+            queryParams: { next: `/doc/${this.documentId()}` },
+            replaceUrl: true,
+          });
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   ngOnDestroy(): void {

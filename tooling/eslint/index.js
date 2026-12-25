@@ -35,7 +35,11 @@ export default defineConfig(
     rules: {
       '@angular-eslint/component-selector': [
         'error',
-        { type: 'element', prefix: 'if', style: 'kebab-case' },
+        [
+          { type: 'element', prefix: 'if', style: 'kebab-case' },
+          // A component on a native element, such as button[ifButton].
+          { type: 'attribute', prefix: 'if', style: 'camelCase' },
+        ],
       ],
       '@angular-eslint/directive-selector': [
         'error',

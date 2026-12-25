@@ -175,14 +175,9 @@ test('an older app is asked to reload, and may copy what is not saved first', as
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });
 
-test('says why a document cannot be opened', async ({ page, context }) => {
+test('says why a document cannot be opened', async ({ page }) => {
   const banner = page.locator('.banner');
   await page.goto(`/doc/${crypto.randomUUID()}`);
   await expect(banner).toHaveText("This document doesn't exist.");
-
-  const id = await newDocument(page);
-  await context.clearCookies();
-  await page.goto(`/doc/${id}`);
-  await expect(banner).toContainText('You are signed out.');
   await expect(page.getByRole('textbox')).toHaveCount(0);
 });

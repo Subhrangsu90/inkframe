@@ -33,7 +33,7 @@ While `pnpm dev` runs:
 
 Ports can be changed with the `INKFRAME_*_PORT` variables in `infra/compose.yaml`. While `pnpm dev` runs, the app passes `/v1`, `/api` and the live connection at `/collab` on to the server, so the browser only talks to port 4200. Server settings go in `apps/server/.env`; copy `apps/server/.env.example` to `apps/server/.env` before the first `pnpm dev`.
 
-Until the sign-in and library screens exist, use <http://localhost:4200/dev> to create an account, sign in and open documents. The page is only in development builds.
+Create an account at <http://localhost:4200/signup>. Until the library exists, <http://localhost:4200/dev> lists your documents. That page is only in development and staging builds.
 
 The end-to-end tests start a server and an app of their own on ports 3300 and 4300 and use the `inkframe_test` database, so they can run next to `pnpm dev`, but not next to `pnpm test`, which uses the same database. They need the Docker services.
 

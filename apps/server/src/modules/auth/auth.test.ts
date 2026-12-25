@@ -290,6 +290,11 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
     expect(JSON.stringify(resets)).not.toContain(token);
   });
 
+  it('refuses a password under 10 characters', async () => {
+    expect((await signUp(newEmail(), 'nine char')).status).toBe(400);
+    expect((await signUp(newEmail(), 'ten chars!')).status).toBe(200);
+  });
+
   it('refuses a breached password', async () => {
     const hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(PASSWORD));
     const suffix = Buffer.from(hash).toString('hex').toUpperCase().slice(5);

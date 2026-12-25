@@ -59,6 +59,6 @@ The first visit after a quiet time takes about a minute, because the server has 
 
 1. `<server>/v1/health` answers `{"status":"ok",…}`.
 2. `<server>/v1/documents` answers 403 `invalid_origin`, because it was not asked through the app.
-3. On `<app>/dev`: create an account, open the link in the email, sign in, make a document, type, and see "Saved". Reload: the text is still there.
+3. On `<app>/signup`: create an account, open the link in the email, sign in, make a document, type, and see "Saved". Reload: the text is still there.
 4. Open the document in a second browser: both see each other's typing.
 5. **The visitor's address.** In Neon's SQL editor, choose the `inkframe` database and run `select ip_address, created_at from session order by created_at desc limit 5`. It must show your own public address, not one of Vercel's or Render's. Sign in from a phone without Wi-Fi: the address must differ. If either is wrong, sign-in limits don't work.

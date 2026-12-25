@@ -15,5 +15,8 @@ export const HealthResponse = z.object({
 });
 export type HealthResponse = z.infer<typeof HealthResponse>;
 
+/** For new passwords. Older, shorter ones still work. */
+export const PASSWORD_MIN_LENGTH = 10;
+
 export * from './documents';
 export * from './collab';

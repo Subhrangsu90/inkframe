@@ -1,3 +1,4 @@
+import { PASSWORD_MIN_LENGTH } from '@inkframe/contracts';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned';
@@ -45,6 +46,7 @@ const createAuth = ({ config, db, sendMail }: AuthOptions) => {
 
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: PASSWORD_MIN_LENGTH,
       // No session before the email is verified. This also makes signing up with
       // a known address answer the same as with a new one.
       requireEmailVerification: true,
