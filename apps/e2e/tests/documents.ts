@@ -28,6 +28,16 @@ const query = async <Row>(text: string, id: string): Promise<Row[]> => {
 export const makeNewer = (id: string) =>
   query('update documents set schema_version = schema_version + 1 where id = $1', id);
 
+/** A Yjs update with an empty block of a kind that doesn't exist, `video`. */
+const UNKNOWN_BLOCK = '01010100070104626f64790305766964656f00';
+
+/** As if a server without the version check had stored a newer app's edit. */
+export const addUnknownBlock = (id: string) =>
+  query(
+    `insert into document_updates (document_id, user_id, "update") values ($1, 'test', '\\x${UNKNOWN_BLOCK}')`,
+    id,
+  );
+
 /** As if the edits that wait for a merge had been stored some minutes ago. */
 export const ageEdits = (id: string) =>
   query(

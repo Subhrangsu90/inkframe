@@ -73,7 +73,7 @@ const problems: Record<DocumentProblem, string> = {
     }
 
     <main class="min-h-0 flex-1 overflow-y-auto max-md:bg-page md:p-6">
-      @if (doc.opened()) {
+      @if (doc.opened() && !cannotShow()) {
         <ink-editor
           class="doc-normal"
           [class]="sheet"
@@ -114,6 +114,9 @@ export class LiveEditor implements OnInit, OnDestroy {
    */
   protected readonly sheet =
     'mx-auto block bg-page md:min-h-[297mm] md:max-w-[210mm] md:shadow-page md:[&_.ProseMirror]:min-h-[297mm] md:[&_.ProseMirror]:p-24 max-md:[&_.ProseMirror]:min-h-[70dvh] max-md:[&_.ProseMirror]:px-4 max-md:[&_.ProseMirror]:py-5';
+
+  /** The document has content this version doesn't know, from the start. */
+  protected readonly cannotShow = signal(false);
 
   protected readonly renameProblem = signal('');
   protected readonly shownStatus = computed(() =>
@@ -157,7 +160,15 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.doc = new LiveDocument(this.documentId());
-    this.extensions = [...DEFAULT_EXTENSIONS, collaboration(this.doc.ydoc)];
+    this.extensions = [
+      ...DEFAULT_EXTENSIONS,
+      collaboration(this.doc.ydoc, {
+        onUnknownContent: (shown) => {
+          this.cannotShow.set(!shown);
+          this.doc.foundUnknownContent();
+        },
+      }),
+    ];
 
     // Before the document opens there is nothing to lose, so the person signs in
     // here and comes back.

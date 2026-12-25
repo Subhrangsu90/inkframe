@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: text and paragraph formatting, then the toolbar and menus. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: the toolbar and menus, then the rest of the formatting. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -71,7 +71,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **6. Version guards**
 
-- [x] Schema version guards: a tab older than the document is refused and asked to reload; a newer one upgrades the document after older tabs have saved and left ([decision 0006](decisions/0006-upgrading-live-documents.md)). The third guard, unknown blocks shown as read-only, is in Phase 1
+- [x] Schema version guards: a tab older than the document is refused and asked to reload; a newer one upgrades the document after older tabs have saved and left ([decision 0006](decisions/0006-upgrading-live-documents.md)). The third guard is in Phase 1
 
 **7. Staging**
 
@@ -107,10 +107,11 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 ## Phase 1: Editor
 
 - [x] Extension system: content, shortcuts, input rules, plugins and node views, also with two people editing ([decision 0010](decisions/0010-editor-extensions.md)). Menu items join it with the menus
-- [ ] Unknown blocks shown as read-only and kept, the third version guard; before the document format first changes
+- [x] The third version guard: an editor that meets content it doesn't know stops and leaves it untouched ([decision 0011](decisions/0011-unknown-content.md))
 - [ ] Toolbar, floating menu, slash menu
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
-- [ ] Text and paragraph formatting
+- [x] Bold, italic, underline, strikethrough and inline code, with shortcuts and Markdown (TXT-01); document format version 2
+- [ ] The rest of text and paragraph formatting (TXT-02 to TXT-09, PAR-01 to PAR-03)
 - [ ] Lists, code, callouts
 - [ ] Tables
 - [ ] Images with upload to storage

@@ -1,11 +1,15 @@
+import {
+  changeSetup,
+  createExtension,
+  createSetup,
+  history,
+  type EditorExtension,
+} from '@inkframe-ui/editor/core';
 import { schema as documentSchema } from '@inkframe-ui/model';
 import { toggleMark } from 'prosemirror-commands';
 import { InputRule } from 'prosemirror-inputrules';
 import { EditorState, Plugin, PluginKey, type Command } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
-import { createExtension, type EditorExtension } from './extension';
-import { history } from './extensions/history/history';
-import { changeSetup, createSetup } from './setup';
 
 const toggleStar: Command = (state, dispatch) =>
   toggleMark(state.schema.marks['star'])(state, dispatch);

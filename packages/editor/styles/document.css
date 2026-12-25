@@ -1,0 +1,14 @@
+/* How a document's content looks, on the screen and later in print. */
+.ink-document strong {
+  font-weight: 600;
+}
+/* Its size follows the text around it, so it also fits in a heading. */
+.ink-document code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--if-hover);
+  font-family: var(--font-mono);
+  font-size: 0.909em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

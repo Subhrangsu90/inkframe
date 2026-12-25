@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  addUnknownBlock,
   controlConnection,
   makeNewer,
+  mergeState,
   newDocument,
   openDocument,
   otherBrowser,
@@ -174,6 +176,17 @@ test('an older app is asked to reload, and may copy what is not saved first', as
   await banner.getByRole('button', { name: 'Reload' }).click();
   await expect(banner).toContainText('Inkframe has been updated. Reload to keep editing.');
   await expect(page.getByRole('textbox')).toHaveCount(0);
+});
+
+test('a document with content this version does not know is left alone', async ({ page }) => {
+  const id = await newDocument(page);
+  await addUnknownBlock(id);
+  await page.goto(`/doc/${id}`);
+  await expect(page.locator('.banner')).toContainText('Inkframe has been updated.');
+  await expect(page.getByRole('textbox', { name: 'Document' })).toHaveCount(0);
+  // Deleting the block would have been stored as a second edit.
+  await page.waitForTimeout(1_000);
+  expect((await mergeState(id)).waiting).toBe(1);
 });
 
 test('says why a document cannot be opened', async ({ page }) => {

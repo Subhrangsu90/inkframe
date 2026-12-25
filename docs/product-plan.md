@@ -331,7 +331,7 @@ Each document is one Yjs document with these parts:
 - **Mixed versions are the main data-loss danger.** An old app that joins a newer document can delete blocks it doesn't know. Three guards prevent this:
   1. The client sends its schema version when connecting. The server refuses a client older than the document and asks it to reload.
   2. When a document is upgraded, the server disconnects older clients first.
-  3. Unknown blocks load as a read-only "unsupported block" that keeps its data.
+  3. An editor that meets content it doesn't know stops before it can delete it, and the app asks for a reload. Why the whole document and not one block: `docs/decisions/0011-unknown-content.md`.
 
 ### 4.4 Storage, saving and collaboration
 
@@ -1339,7 +1339,7 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | Inserts | `table`, `callout`, `link`, `image` |
 | Aids | `search`, `placeholder`, `paste_cleanup` |
 | Pages | `page_setup` (with `page_break`) |
-| Word and review | `named_styles`, `paragraph_spacing`, `footnote`, `table_of_contents`, `bookmark`, `header_footer`, `suggestions`, `comments`, `collaboration`, `unsupported_block` |
+| Word and review | `named_styles`, `paragraph_spacing`, `footnote`, `table_of_contents`, `bookmark`, `header_footer`, `suggestions`, `comments`, `collaboration` |
 | Block mode | `block_handles`, `toggle`, `page_link`, `columns` |
 | Later | `math`, `diagram`, `ai` |
 

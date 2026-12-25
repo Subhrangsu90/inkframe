@@ -28,7 +28,7 @@ export type DocumentProblem =
   | 'no_access'
   | 'not_found'
   | 'too_large'
-  /** The document is newer than this tab. */
+  /** The document is newer than this tab, or has content this tab doesn't know. */
   | 'outdated';
 
 const MIN_RETRY_MS = 1_000;
@@ -54,12 +54,15 @@ export class LiveDocument {
   private readonly hasUnsavedEdits = signal(false);
   private readonly isOpened = signal(false);
   private readonly currentProblem = signal<DocumentProblem | null>(null);
+  private readonly hasUnknownContent = signal(false);
   private readonly isViewOnly = signal(false);
   private readonly isPaused = signal(false);
 
   /** The document has arrived once. Before that there is nothing to show. */
   readonly opened = this.isOpened.asReadonly();
-  readonly problem = this.currentProblem.asReadonly();
+  readonly problem = computed<DocumentProblem | null>(() =>
+    this.hasUnknownContent() ? 'outdated' : this.currentProblem(),
+  );
   /** The person may read, but not edit. */
   readonly viewOnly = this.isViewOnly.asReadonly();
   readonly hasUnsaved = this.hasUnsavedEdits.asReadonly();
@@ -129,6 +132,14 @@ export class LiveDocument {
     window.addEventListener('online', this.onOnline);
     this.tracker.disconnected();
     this.provider.attach();
+  }
+
+  /**
+   * The editor stopped, because it would delete content it doesn't know. The
+   * connection stays, so edits made before are still saved.
+   */
+  foundUnknownContent(): void {
+    this.hasUnknownContent.set(true);
   }
 
   destroy(): void {

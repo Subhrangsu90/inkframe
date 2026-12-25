@@ -1,5 +1,5 @@
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from '@hocuspocus/provider';
-import type { Migration } from '@inkframe-ui/model';
+import { SCHEMA_VERSION, type Migration } from '@inkframe-ui/model';
 import { CollabServerMessage, CollabToken, ErrorBody } from '@inkframe/contracts';
 import { eq, inArray } from 'drizzle-orm';
 import express, { type RequestHandler } from 'express';
@@ -32,6 +32,8 @@ const appUrl = serviceUrl('DATABASE_URL');
 const systemUrl = serviceUrl('DATABASE_SYSTEM_URL');
 const ownerUrl = serviceUrl('DATABASE_OWNER_URL');
 const valkeyUrl = serviceUrl('VALKEY_URL');
+/** The version after this one, as a newer app or server has. */
+const NEXT = SCHEMA_VERSION + 1;
 const ORIGIN = 'http://localhost:4200';
 
 /** Browsers send `Origin` by themselves. */
@@ -111,7 +113,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     live.attach(server);
     const address = `127.0.0.1:${(server.address() as AddressInfo).port}`;
 
-    const post = async (person: string | null, path: string, schemaVersion = 1) => {
+    const post = async (person: string | null, path: string, schemaVersion = SCHEMA_VERSION) => {
       const res = await fetch(`http://${address}/v1/documents/${path}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...(person && { 'x-test-user': person }) },
@@ -119,7 +121,11 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
       });
       return { status: res.status, body: (await res.json()) as unknown };
     };
-    const newToken = async (id: string, person = alice, schemaVersion = 1): Promise<CollabToken> =>
+    const newToken = async (
+      id: string,
+      person = alice,
+      schemaVersion = SCHEMA_VERSION,
+    ): Promise<CollabToken> =>
       CollabToken.parse((await post(person, `${id}/collab-token`, schemaVersion)).body);
 
     let stopped: Promise<void> | undefined;
@@ -132,7 +138,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     running.push(stop);
 
     /** One browser tab. Without a token it asks for one each time it connects. */
-    const open = (id: string, token?: string, schemaVersion = 1) => {
+    const open = (id: string, token?: string, schemaVersion = SCHEMA_VERSION) => {
       const doc = new Doc();
       const messages: CollabServerMessage[] = [];
       const refusals: string[] = [];
@@ -184,7 +190,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
   const newDocument = async (): Promise<string> => {
     const [row] = await tableOwner
       .insert(documents)
-      .values({ ownerId: alice, schemaVersion: 1 })
+      .values({ ownerId: alice, schemaVersion: SCHEMA_VERSION })
       .returning({ id: documents.id });
     return row!.id;
   };
@@ -361,12 +367,12 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
   describe('schema versions', () => {
     const migrations: Migration[] = [
       {
-        version: 2,
+        version: NEXT,
         migrate: (doc) => doc,
         migrateYDoc: (ydoc) => ydoc.getText('t').insert(0, 'v2:'),
       },
     ];
-    const newer = createCollabRepository(connect(systemUrl ?? ''), { version: 2, migrations });
+    const newer = createCollabRepository(connect(systemUrl ?? ''), { version: NEXT, migrations });
     const versionOf = async (id: string) => {
       const [row] = await tableOwner.select().from(documents).where(eq(documents.id, id));
       return row!.schemaVersion;
@@ -383,8 +389,11 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
       const id = await newDocument();
       const { post, newToken, open } = await start();
       const { token } = await newToken(id);
-      await setVersion(id, 2);
-      expect(errorOf(await post(alice, `${id}/collab-token`, 1))).toEqual([409, 'client_outdated']);
+      await setVersion(id, NEXT);
+      expect(errorOf(await post(alice, `${id}/collab-token`, SCHEMA_VERSION))).toEqual([
+        409,
+        'client_outdated',
+      ]);
       const tab = open(id, token);
       await vi.waitFor(() => expect(tab.refusals).toEqual(['client_outdated']));
       expect(tab.provider.synced).toBe(false);
@@ -393,19 +402,19 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     it('asks a tab newer than the server to wait, and leaves the document alone', async () => {
       const id = await newDocument();
       const { post } = await start();
-      expect(errorOf(await post(alice, `${id}/collab-token`, 2))).toEqual([503, 'unavailable']);
-      expect(await versionOf(id)).toBe(1);
+      expect(errorOf(await post(alice, `${id}/collab-token`, NEXT))).toEqual([503, 'unavailable']);
+      expect(await versionOf(id)).toBe(SCHEMA_VERSION);
     });
 
     it('upgrades once for newer tabs, after the older ones have saved and left', async () => {
       const id = await newDocument();
-      const { open } = await start(newer, { supported: 2 });
+      const { open } = await start(newer, { supported: NEXT });
       const old = open(id);
       await old.ready();
       old.type('hello');
       const first = old.askSaved();
       await vi.waitFor(() => expect(old.isSaved(first)).toBe(true));
-      const tabs = [open(id, undefined, 2), open(id, undefined, 2)];
+      const tabs = [open(id, undefined, NEXT), open(id, undefined, NEXT)];
       // Typed while the upgrade begins. The tab hears that it must pause.
       await vi.waitFor(() => expect(old.messages).toContainEqual({ type: 'paused', paused: true }));
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -420,11 +429,11 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
       expect(old.closes()).toBeGreaterThan(0);
       expect(old.provider.synced).toBe(false);
       expect(old.text()).toBe('hello world');
-      expect(await versionOf(id)).toBe(2);
+      expect(await versionOf(id)).toBe(NEXT);
       tabs[0]!.type('!');
       await vi.waitFor(() => expect(tabs[1]!.text()).toBe('v2:hello world!'));
 
-      const again = (await start(newer, { supported: 2 })).open(id, undefined, 2);
+      const again = (await start(newer, { supported: NEXT })).open(id, undefined, NEXT);
       const last = tabs[0]!.askSaved();
       await vi.waitFor(() => expect(tabs[0]!.isSaved(last)).toBe(true));
       await again.ready();
@@ -454,10 +463,10 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
           return update;
         },
       };
-      const { open } = await start(repository, { supported: 2 });
+      const { open } = await start(repository, { supported: NEXT });
       const old = open(id);
       await vi.waitFor(() => expect(loads).toBe(1));
-      const tab = open(id, undefined, 2);
+      const tab = open(id, undefined, NEXT);
       await tab.ready();
       expect(tab.text()).toBe('v2:hello');
       // It never receives the document, not even for a moment.
@@ -471,20 +480,20 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
         await server.post(alice, `${id}/trash`);
         return newer.upgrade(...args);
       };
-      const server = await start({ ...newer, upgrade }, { supported: 2 });
-      const tab = server.open(id, undefined, 2);
+      const server = await start({ ...newer, upgrade }, { supported: NEXT });
+      const tab = server.open(id, undefined, NEXT);
       await vi.waitFor(() => expect(tab.closes()).toBeGreaterThan(0));
       expect(tab.text()).toBe('');
     });
 
     it('leaves the tabs of other documents alone', async () => {
       const [id, other] = [await newDocument(), await newDocument()];
-      const { open, post } = await start(newer, { supported: 2 });
+      const { open, post } = await start(newer, { supported: NEXT });
       const tab = open(other);
       await tab.ready();
       await post(alice, `${id}/trash`);
-      await open(id, undefined, 2).ready();
-      expect(await versionOf(id)).toBe(2);
+      await open(id, undefined, NEXT).ready();
+      expect(await versionOf(id)).toBe(NEXT);
       tab.type('still here');
       const save = tab.askSaved();
       await vi.waitFor(() => expect(tab.isSaved(save)).toBe(true));
@@ -494,14 +503,14 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     it('keeps the old version when the upgrade fails, and tries again', async () => {
       const id = await newDocument();
       const upgrade = vi.fn(newer.upgrade).mockRejectedValueOnce(new Error('down'));
-      const { open } = await start({ ...newer, upgrade }, { supported: 2 });
-      const tab = open(id, undefined, 2);
+      const { open } = await start({ ...newer, upgrade }, { supported: NEXT });
+      const tab = open(id, undefined, NEXT);
       await vi.waitFor(() => expect(tab.refusals).toEqual(['unavailable']));
-      expect(await versionOf(id)).toBe(1);
-      const next = open(id, undefined, 2);
+      expect(await versionOf(id)).toBe(SCHEMA_VERSION);
+      const next = open(id, undefined, NEXT);
       await next.ready();
       expect(next.text()).toBe('v2:');
-      expect(await versionOf(id)).toBe(2);
+      expect(await versionOf(id)).toBe(NEXT);
     });
   });
 
@@ -540,7 +549,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
       const token = await createCollabTokens(valkey).issue({
         userId: alice,
         documentId: id,
-        schemaVersion: 1,
+        schemaVersion: SCHEMA_VERSION,
       });
       const { createHash } = await import('node:crypto');
       const hash = createHash('sha256').update(token).digest('hex');

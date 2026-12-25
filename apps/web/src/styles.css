@@ -4,6 +4,7 @@
 @import '@inkframe-ui/editor/styles/fonts.css';
 @import '@inkframe-ui/editor/styles/tokens.css';
 @import '@inkframe-ui/editor/styles/type.css' layer(components);
+@import '@inkframe-ui/editor/styles/document.css';
 @import './theme.css';
 
 /* A text link. In documents and forms it is always underlined. */

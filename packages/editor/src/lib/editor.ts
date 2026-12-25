@@ -75,6 +75,7 @@ export class Editor {
         plugins: [this.service.connect(this.readOnly)],
         editable: () => !this.readOnly(),
         attributes: () => ({
+          class: 'ink-document',
           role: 'textbox',
           'aria-multiline': 'true',
           'aria-readonly': String(this.readOnly()),

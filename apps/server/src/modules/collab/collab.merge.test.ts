@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from '@inkframe-ui/model';
 import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
@@ -117,7 +118,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('merging in Postgres', () => {
   const newDocument = async (): Promise<string> => {
     const [row] = await tableOwner
       .insert(documents)
-      .values({ ownerId: alice, schemaVersion: 1 })
+      .values({ ownerId: alice, schemaVersion: SCHEMA_VERSION })
       .returning({ id: documents.id });
     return row!.id;
   };
@@ -317,15 +318,21 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('merging in Postgres', () => {
       type: 'doc',
       content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Upgraded' }] }],
     }));
-    const migrations = [{ version: 2, migrate, migrateYDoc: null }];
-    const newer = createCollabRepository(system, { version: 2, migrations });
+    const migrations = [{ version: SCHEMA_VERSION + 1, migrate, migrateYDoc: null }];
+    const newer = createCollabRepository(system, { version: SCHEMA_VERSION + 1, migrations });
 
-    await tableOwner.update(documents).set({ schemaVersion: 2 }).where(eq(documents.id, id));
+    await tableOwner
+      .update(documents)
+      .set({ schemaVersion: SCHEMA_VERSION + 1 })
+      .where(eq(documents.id, id));
     const newerThanCode = { status: 'held', reason: 'newer_version' };
     expect(await repository.merge(id)).toMatchObject(newerThanCode);
     expect(await waiting(id)).toBe(1);
 
-    await tableOwner.update(documents).set({ schemaVersion: 1 }).where(eq(documents.id, id));
+    await tableOwner
+      .update(documents)
+      .set({ schemaVersion: SCHEMA_VERSION })
+      .where(eq(documents.id, id));
     expect(await newer.merge(id)).toEqual({ status: 'merged' });
     expect((await content(id))?.plainText).toBe('Upgraded');
     expect(await loaded(id)).toBe('Text');

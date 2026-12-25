@@ -1,3 +1,4 @@
+import { SCHEMA_VERSION } from '@inkframe-ui/model';
 import { ErrorBody, HealthResponse } from '@inkframe/contracts';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -36,7 +37,10 @@ describe('GET /v1/health', () => {
     const res = await fetch(`${base}/v1/health`);
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(HealthResponse.parse(await res.json())).toEqual({ status: 'ok', schemaVersion: 1 });
+    expect(HealthResponse.parse(await res.json())).toEqual({
+      status: 'ok',
+      schemaVersion: SCHEMA_VERSION,
+    });
   });
 
   it('does not say which framework serves it', async () => {

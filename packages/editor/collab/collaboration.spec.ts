@@ -2,16 +2,22 @@ import {
   changeSetup,
   createExtension,
   createSetup,
+  DEFAULT_EXTENSIONS,
   history,
+  toggleBold,
+  toggleCode,
+  toggleItalic,
+  toggleStrike,
+  toggleUnderline,
   type EditorExtension,
 } from '@inkframe-ui/editor/core';
-import { validateDocument } from '@inkframe-ui/model';
+import { schema, validateDocument } from '@inkframe-ui/model';
 import { createYDoc, getBody, type YDoc } from '@inkframe-ui/model/ydoc';
 import { toggleMark } from 'prosemirror-commands';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { redo, undo } from 'y-prosemirror';
-import { applyUpdate, encodeStateAsUpdate, encodeStateVector } from 'yjs';
+import { applyUpdate, encodeStateAsUpdate, encodeStateVector, XmlElement, XmlText } from 'yjs';
 import { collaboration } from './collaboration';
 
 /** Swaps what each side is missing, as the server will after a reconnect. */
@@ -34,7 +40,8 @@ describe('collaboration', () => {
   });
 
   function open(ydoc = createYDoc(), extensions: readonly EditorExtension[] = [history]) {
-    const binding = collaboration(ydoc);
+    const stops: boolean[] = [];
+    const binding = collaboration(ydoc, { onUnknownContent: (shown) => stops.push(shown) });
     let setup = createSetup([...extensions, binding]);
     const view = new EditorView(document.createElement('div'), {
       state: EditorState.create({ schema: setup.schema, plugins: [...setup.plugins] }),
@@ -49,7 +56,7 @@ describe('collaboration', () => {
       view.destroy();
       ydoc.destroy();
     });
-    return { ydoc, view, change };
+    return { ydoc, view, change, stops };
   }
 
   const paragraphs = (view: EditorView) =>
@@ -182,5 +189,135 @@ describe('collaboration', () => {
     expect(b.view.dom.querySelector('b')?.textContent).toBe('Hel');
     expect(paragraphs(a.view)).toEqual(['Hello there']);
     expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+  });
+
+  it('formats that two people add at the same moment are both kept', () => {
+    const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+    const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+    typeAtStart(a.view, 'Hello world');
+    sync(a.ydoc, b.ydoc);
+    const toggles = [toggleBold, toggleItalic, toggleUnderline, toggleStrike, toggleCode];
+
+    // The same "random" steps each time, so a failure can be repeated.
+    let seed = 1;
+    const random = (below: number) => (seed = (seed * 48271) % 2147483647) % below;
+    for (let round = 0; round < 60; round++) {
+      for (const { view } of [a, b]) {
+        const { size } = view.state.doc.content;
+        const [from, to] = [1 + random(size - 1), 1 + random(size - 1)];
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+        toggles[random(toggles.length)](view.state, view.dispatch, view);
+        if (random(3) === 0) view.dispatch(view.state.tr.insertText('x', from));
+      }
+      sync(a.ydoc, b.ydoc);
+      expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
+      // The server holds back a document that is not valid.
+      expect(validateDocument(a.view.state.doc.toJSON()).ok).toBe(true);
+    }
+    expect(a.stops).toEqual([]);
+  });
+
+  describe('content the editor does not know', () => {
+    const block = () => new XmlElement('video');
+    const inside = () => {
+      const paragraph = new XmlElement('paragraph');
+      paragraph.insert(0, [new XmlElement('video')]);
+      return paragraph;
+    };
+    const attribute = () => {
+      const paragraph = new XmlElement('paragraph');
+      paragraph.setAttribute('align', 'center');
+      return paragraph;
+    };
+    const format = () => {
+      const paragraph = new XmlElement('paragraph');
+      const text = new XmlText();
+      text.applyDelta([{ insert: 'New', attributes: { glow: {} } }]);
+      paragraph.insert(0, [text]);
+      return paragraph;
+    };
+    const kinds = Object.entries({ block, inside, attribute, format });
+
+    it.each(kinds)('is not deleted when it is there from the start: %s', (_, make) => {
+      const ydoc = createYDoc();
+      getBody(ydoc).insert(0, [make()]);
+      const before = getBody(ydoc).toString();
+      const { view, stops, change } = open(ydoc);
+      expect(stops).toEqual([false]);
+      typeAtStart(view, 'x');
+      press(view, 'z');
+      change([createExtension({ name: 'other' })]);
+      expect(getBody(ydoc).toString()).toBe(before);
+      expect(view.editable).toBe(false);
+    });
+
+    it.each(kinds)('is not deleted when it arrives later: %s', (_, make) => {
+      const a = open();
+      typeAtStart(a.view, 'Known');
+      const newer = createYDoc();
+      sync(a.ydoc, newer);
+      getBody(newer).push([make()]);
+      sync(a.ydoc, newer);
+
+      expect(a.stops).toEqual([true]);
+      expect(paragraphs(a.view)).toEqual(['Known']);
+      expect(a.view.editable).toBe(false);
+      typeAtStart(a.view, 'x');
+      a.view.dispatch(a.view.state.tr.delete(0, a.view.state.doc.content.size));
+      // Nothing is shown that would never be saved.
+      expect(paragraphs(a.view)).toEqual(['Known']);
+      sync(a.ydoc, newer);
+      expect(getBody(a.ydoc).toString()).toBe(getBody(newer).toString());
+      expect(getBody(newer).length).toBe(2);
+      expect(getBody(newer).toString()).toContain('Known');
+    });
+
+    it('is not deleted when a known block or text changes into it', () => {
+      const a = open();
+      typeAtStart(a.view, 'Known');
+      const newer = createYDoc();
+      sync(a.ydoc, newer);
+      const paragraph = getBody(newer).get(0) as XmlElement;
+      (paragraph.get(0) as XmlText).format(0, 2, { glow: {} });
+      sync(a.ydoc, newer);
+      expect(a.stops).toEqual([true]);
+      expect(paragraph.toString()).toContain('glow');
+
+      const b = open();
+      typeAtStart(b.view, 'Known');
+      const other = createYDoc();
+      sync(b.ydoc, other);
+      (getBody(other).get(0) as XmlElement).setAttribute('align', 'center');
+      sync(b.ydoc, other);
+      expect(b.stops).toEqual([true]);
+      expect(getBody(b.ydoc).toString()).toContain('align');
+    });
+
+    it('works again once an extension that knows it is there', () => {
+      const ydoc = createYDoc();
+      const paragraph = new XmlElement('paragraph');
+      const text = new XmlText();
+      text.applyDelta([{ insert: 'Shiny', attributes: { star: {} } }]);
+      paragraph.insert(0, [text]);
+      getBody(ydoc).insert(0, [paragraph]);
+      const { view, change, stops } = open(ydoc);
+      expect(stops).toEqual([false]);
+      change([star]);
+      expect(view.dom.querySelector('b')?.textContent).toBe('Shiny');
+      expect(view.editable).toBe(true);
+    });
+
+    it('covers everything the schema has: nothing known stops the editor', () => {
+      expect(schema.marks['bold']).toBeDefined();
+      const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+      const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+      typeAtStart(a.view, 'Hello');
+      const { tr } = a.view.state;
+      for (const mark of Object.values(schema.marks)) tr.addMark(1, 6, mark.create());
+      a.view.dispatch(tr);
+      sync(a.ydoc, b.ydoc);
+      expect(b.stops).toEqual([]);
+      expect(b.view.state.doc.firstChild?.firstChild?.marks.length).toBe(5);
+    });
   });
 });
