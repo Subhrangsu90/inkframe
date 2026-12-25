@@ -1,1 +1,31 @@
-/* You can add global styles to this file, and also import other style files */
+/* Tailwind reads class names from the app only, not from the whole repository. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss' source('./app');
+@import '@inkframe-ui/editor/styles/fonts.css';
+@import '@inkframe-ui/editor/styles/tokens.css';
+@import '@inkframe-ui/editor/styles/type.css' layer(components);
+@import './theme.css';
+
+@layer base {
+  body {
+    background: var(--if-desk);
+    color: var(--if-text);
+    font: var(--text-ui-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--if-accent-text);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}

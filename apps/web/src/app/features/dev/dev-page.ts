@@ -12,33 +12,56 @@ import { ApiError, callApi } from '../../core/api';
   selector: 'if-dev-page',
   imports: [RouterLink],
   template: `
-    <h2>Development sign-in</h2>
+    <h2 class="ui-title">Development sign-in</h2>
     @if (message(); as text) {
-      <p role="status">{{ text }}</p>
+      <p role="status" class="rounded-surface bg-info-soft p-3">{{ text }}</p>
     }
     @if (email(); as address) {
       <p>
         Signed in as {{ address }}
-        <button type="button" (click)="signOut()">Sign out</button>
+        <button
+          type="button"
+          class="h-8 rounded-control border border-control bg-page px-3 ui-strong hover:bg-hover"
+          (click)="signOut()"
+        >
+          Sign out
+        </button>
       </p>
-      <button type="button" (click)="createDocument()">New document</button>
+      <button
+        type="button"
+        class="h-8 rounded-control bg-accent px-3 ui-strong text-on-accent hover:bg-accent-hover"
+        (click)="createDocument()"
+      >
+        New document
+      </button>
       <ul>
         @for (document of documents(); track document.id) {
           <li>
-            <a [routerLink]="['/doc', document.id]">{{ document.title || document.id }}</a>
+            <a class="text-accent-text underline" [routerLink]="['/doc', document.id]">{{
+              document.title || document.id
+            }}</a>
           </li>
         }
       </ul>
     } @else {
-      <form (submit)="signIn($event, address.value, password.value)">
+      <form class="grid gap-4" (submit)="signIn($event, address.value, password.value)">
         <p>
-          <label>Email <input #address type="email" autocomplete="username" required /></label>
+          <label class="ui-strong"
+            >Email
+            <input
+              #address
+              class="mt-1 block h-9 w-full rounded-control border border-control bg-page px-3 font-normal"
+              type="email"
+              autocomplete="username"
+              required
+          /></label>
         </p>
         <p>
-          <label>
+          <label class="ui-strong">
             Password
             <input
               #password
+              class="mt-1 block h-9 w-full rounded-control border border-control bg-page px-3 font-normal"
               type="password"
               autocomplete="current-password"
               minlength="8"
@@ -46,16 +69,33 @@ import { ApiError, callApi } from '../../core/api';
             />
           </label>
         </p>
-        <button type="submit">Sign in</button>
-        <button type="button" (click)="signUp(address.value, password.value)">
+        <button
+          type="submit"
+          class="h-8 rounded-control bg-accent px-3 ui-strong text-on-accent hover:bg-accent-hover"
+        >
+          Sign in
+        </button>
+        <button
+          type="button"
+          class="h-8 rounded-control border border-control bg-page px-3 ui-strong hover:bg-hover"
+          (click)="signUp(address.value, password.value)"
+        >
           Create account
         </button>
       </form>
       @if (hasLocalMail) {
-        <p>Emails arrive at <a href="http://localhost:8025" target="_blank">localhost:8025</a>.</p>
+        <p>
+          Emails arrive at
+          <a class="text-accent-text underline" href="http://localhost:8025" target="_blank"
+            >localhost:8025</a
+          >.
+        </p>
       }
     }
   `,
+  host: {
+    class: 'mx-auto my-8 grid max-w-md gap-4 rounded-surface border border-line bg-page p-6',
+  },
 })
 export class DevPage {
   protected readonly hasLocalMail = isDevMode();

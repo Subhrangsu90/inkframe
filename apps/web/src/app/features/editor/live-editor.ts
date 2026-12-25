@@ -32,18 +32,28 @@ const problems: Record<DocumentProblem, string> = {
   imports: [Editor],
   template: `
     @if (banner(); as text) {
-      <p class="banner">
+      <p class="banner bg-warning-soft px-4 py-3">
         {{ text }}
         @if (doc.problem() === 'outdated') {
-          <button type="button" (click)="reload()">Reload</button>
+          <button
+            type="button"
+            class="h-8 rounded-control border border-control bg-page px-3 ui-strong hover:bg-hover"
+            (click)="reload()"
+          >
+            Reload
+          </button>
         }
       </p>
     }
     @if (doc.opened()) {
-      <p class="save-status">{{ label() }}</p>
-      <ink-editor [plugins]="plugins" [readOnly]="doc.readOnly()" />
+      <p class="save-status ui-caption px-4 py-2 text-muted">{{ label() }}</p>
+      <ink-editor
+        class="doc-normal mx-auto my-6 max-w-3xl bg-page p-12 shadow-page"
+        [plugins]="plugins"
+        [readOnly]="doc.readOnly()"
+      />
     } @else if (!banner()) {
-      <p>Opening…</p>
+      <p class="p-4 text-muted">Opening…</p>
     }
     <p class="announcement" role="status">{{ announcement() }}</p>
   `,

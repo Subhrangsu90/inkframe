@@ -1,0 +1,65 @@
+/* One class for each text style: its font token and its letter spacing. */
+.ui-display {
+  font: var(--text-ui-display);
+  letter-spacing: -0.02em;
+}
+.ui-heading {
+  font: var(--text-ui-heading);
+  letter-spacing: -0.01em;
+}
+.ui-title {
+  font: var(--text-ui-title);
+  letter-spacing: 0;
+}
+.ui-input {
+  font: var(--text-ui-input);
+  letter-spacing: 0;
+}
+.ui-body {
+  font: var(--text-ui-body);
+  letter-spacing: 0;
+}
+.ui-strong {
+  font: var(--text-ui-strong);
+  letter-spacing: 0;
+}
+.ui-small {
+  font: var(--text-ui-small);
+  letter-spacing: 0;
+}
+.ui-caption {
+  font: var(--text-ui-caption);
+  letter-spacing: 0;
+}
+.doc-title {
+  font: var(--text-doc-title);
+  letter-spacing: -0.01em;
+}
+.doc-subtitle {
+  font: var(--text-doc-subtitle);
+  letter-spacing: 0;
+}
+.doc-h1 {
+  font: var(--text-doc-h1);
+  letter-spacing: 0;
+}
+.doc-h2 {
+  font: var(--text-doc-h2);
+  letter-spacing: 0;
+}
+.doc-h3 {
+  font: var(--text-doc-h3);
+  letter-spacing: 0;
+}
+.doc-h4 {
+  font: var(--text-doc-h4);
+  letter-spacing: 0;
+}
+.doc-normal {
+  font: var(--text-doc-normal);
+  letter-spacing: 0;
+}
+.doc-code {
+  font: var(--text-doc-code);
+  letter-spacing: 0;
+}

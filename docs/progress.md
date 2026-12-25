@@ -80,7 +80,8 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **8. Design**
 
-- [ ] Design tokens in the app
+- [x] Design tokens in the app: light and dark, fonts, Tailwind ([decision 0009](decisions/0009-design-tokens-in-code.md))
+- [ ] Tokens mapped to Angular Material, with the first screen that uses it
 - [ ] Six key screens in both themes
 
 **Gate**

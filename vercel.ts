@@ -45,7 +45,7 @@ export const config = {
     },
     {
       // Their names change with their contents.
-      src: '/[^/]+-[\\w-]{8}\\.(?:js|css)',
+      src: '/(?:media/)?[^/]+-[\\w-]{8}\\.(?:js|css|woff2)',
       headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
       continue: true,
     },

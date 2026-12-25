@@ -23,6 +23,11 @@
               {
                 "glob": "**/*",
                 "input": "apps/web/public"
+              },
+              {
+                "glob": "LICENSE.txt",
+                "input": "packages/editor/styles/fonts",
+                "output": "licenses/ibm-plex"
               }
             ],
             "styles": ["apps/web/src/styles.css"],
@@ -105,6 +110,13 @@
               "^y-prosemirror$",
               "^y-protocols$",
               "^yjs$"
+            ],
+            "assets": [
+              {
+                "glob": "**/*.{css,woff2,txt}",
+                "input": "packages/editor/styles",
+                "output": "styles"
+              }
             ]
           },
           "configurations": {

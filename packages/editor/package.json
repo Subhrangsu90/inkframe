@@ -6,10 +6,13 @@
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/public-api.ts",
-    "./collab": "./collab/public-api.ts"
+    "./collab": "./collab/public-api.ts",
+    "./styles/*": "./styles/*"
   },
   "dependencies": {
     "@inkframe-ui/model": "workspace:*",

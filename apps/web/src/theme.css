@@ -1,0 +1,41 @@
+/*
+ * Maps the design tokens to Tailwind, so that `bg-page` is `--if-page`. Tailwind's own
+ * colors, corners and shadows are removed: only tokens can be used.
+ */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  --spacing: 4px;
+
+  --color-desk: var(--if-desk);
+  --color-page: var(--if-page);
+  --color-panel: var(--if-panel);
+  --color-hover: var(--if-hover);
+  --color-line: var(--if-line);
+  --color-control: var(--if-control);
+  --color-text: var(--if-text);
+  --color-muted: var(--if-muted);
+  --color-accent: var(--if-accent);
+  --color-accent-hover: var(--if-accent-hover);
+  --color-on-accent: var(--if-on-accent);
+  --color-accent-text: var(--if-accent-text);
+  --color-accent-soft: var(--if-accent-soft);
+  --color-info: var(--if-info);
+  --color-info-soft: var(--if-info-soft);
+  --color-success: var(--if-success);
+  --color-success-soft: var(--if-success-soft);
+  --color-warning: var(--if-warning);
+  --color-warning-soft: var(--if-warning-soft);
+  --color-danger: var(--if-danger);
+  --color-danger-soft: var(--if-danger-soft);
+  --color-on-danger: var(--if-on-danger);
+
+  --radius-control: var(--if-radius-control);
+  --radius-surface: var(--if-radius-surface);
+  --radius-full: var(--if-radius-full);
+
+  --shadow-page: var(--if-shadow-page);
+  --shadow-menu: var(--if-shadow-menu);
+}
