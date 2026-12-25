@@ -37,15 +37,22 @@ const areas = {
   docx: { files: ['packages/docx/**'], allowed: ['@inkframe-ui/model'], isPackage: true },
   editor: {
     files: ['packages/editor/**'],
-    allowed: ['@inkframe-ui/model', '@inkframe-ui/convert'],
+    // Its entry points import each other by name, so each is built once.
+    allowed: ['@inkframe-ui/model', '@inkframe-ui/convert', '@inkframe-ui/editor'],
     isPackage: true,
   },
   // Everything outside /collab stays free of Yjs (product plan, section 8).
   'editor without /collab': {
-    files: ['packages/editor/src/**'],
-    allowed: ['@inkframe-ui/model', '@inkframe-ui/convert'],
+    files: ['packages/editor/{core,src}/**'],
+    allowed: ['@inkframe-ui/model', '@inkframe-ui/convert', '@inkframe-ui/editor'],
     isPackage: true,
-    banned: ['yjs', 'y-prosemirror', 'y-protocols', '@inkframe-ui/model/ydoc'],
+    banned: [
+      'yjs',
+      'y-prosemirror',
+      'y-protocols',
+      '@inkframe-ui/model/ydoc',
+      '@inkframe-ui/editor/collab',
+    ],
   },
   web: {
     files: ['apps/web/**'],

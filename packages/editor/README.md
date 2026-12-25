@@ -1,64 +1,36 @@
-# Editor
+# @inkframe-ui/editor
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Inkframe's document editor as an Angular library. Not published yet.
 
-## Code scaffolding
+```ts
+import { Editor } from '@inkframe-ui/editor';
+import { createExtension, DEFAULT_EXTENSIONS } from '@inkframe-ui/editor/core';
+import type { Command } from 'prosemirror-state';
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+const insertDate: Command = (state, dispatch) => {
+  dispatch?.(state.tr.insertText(new Date().toLocaleDateString()));
+  return true;
+};
+const date = createExtension({ name: 'date', shortcuts: { 'Mod-Shift-d': insertDate } });
 
-```bash
-ng generate component component-name
+@Component({
+  imports: [Editor],
+  template: `
+    <button (click)="editor.service.run(insertDate)">Date</button>
+    <ink-editor #editor label="Letter" [extensions]="extensions" />
+  `,
+})
+export class Letter {
+  protected readonly insertDate = insertDate;
+  protected readonly extensions = [...DEFAULT_EXTENSIONS, date];
+}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+| Entry point                    | Holds                                        |
+| ------------------------------ | -------------------------------------------- |
+| `@inkframe-ui/editor`          | `<ink-editor>`                               |
+| `@inkframe-ui/editor/core`     | Extensions and `EditorService`               |
+| `@inkframe-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs |
+| `@inkframe-ui/editor/styles/*` | Design tokens, fonts and text styles         |
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the library, run:
-
-```bash
-ng build editor
-```
-
-This command will compile your project, and the build artifacts will be placed in the `dist/` directory.
-
-### Publishing the Library
-
-Once the project is built, you can publish your library by following these steps:
-
-1. Navigate to the `dist` directory:
-
-   ```bash
-   cd dist/editor
-   ```
-
-2. Run the `npm publish` command to publish your library to the npm registry:
-   ```bash
-   npm publish
-   ```
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+How extensions work, and why: [decision 0010](../../docs/decisions/0010-editor-extensions.md).

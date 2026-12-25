@@ -10,3 +10,9 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# Dependencies that a package uses but forgets to declare.
+packageExtensions:
+  prosemirror-inputrules@>=1.6.0:
+    dependencies:
+      prosemirror-model: ^1.26.0

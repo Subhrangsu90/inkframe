@@ -2,13 +2,13 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** the end of Phase 0. Open: one sign-in with the real Google. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: text and paragraph formatting, then the toolbar and menus. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
 | --- | --- |
-| 0. Foundation | In progress |
-| 1. Editor | Not started |
+| 0. Foundation | Complete |
+| 1. Editor | In progress |
 | 2. Documents | Not started |
 | 3. Sharing → Alpha | Not started |
 | 4. Pages | Not started |
@@ -52,7 +52,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 - [x] Email and password: sign-up, verification, sign-in, reset, sign-out (server only; the screens come with step 8)
 - [x] Google sign-in: joins an existing account only when its email is verified, and keeps none of Google's tokens. Tested with a stand-in for Google
-- [ ] Signed in once with the real Google, locally and on staging (needs the redirect addresses in Google's console, [staging.md](staging.md))
+- [x] Signed in with the real Google, locally and on staging
 - [x] `documents` table, first migration and row-level security
 - [x] `documents` REST routes: create, list, open, rename, trash, restore
 - [x] Access function, with all four roles; only the owner can hold one until sharing (Phase 3)
@@ -71,7 +71,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 **6. Version guards**
 
-- [x] Schema version guards: a tab older than the document is refused and asked to reload; a newer one upgrades the document after older tabs have saved and left ([decision 0006](decisions/0006-upgrading-live-documents.md)). The third guard, unknown blocks shown as read-only, comes with the extension system in Phase 1
+- [x] Schema version guards: a tab older than the document is refused and asked to reload; a newer one upgrades the document after older tabs have saved and left ([decision 0006](decisions/0006-upgrading-live-documents.md)). The third guard, unknown blocks shown as read-only, is in Phase 1
 
 **7. Staging**
 
@@ -82,7 +82,6 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 **8. Design**
 
 - [x] Design tokens in the app: light and dark, fonts, Tailwind ([decision 0009](decisions/0009-design-tokens-in-code.md))
-- [ ] Tokens mapped to Angular Material, with the first screen that uses it
 - [x] Six key screens in both themes: three built, three designed in `docs/design-system` and built with their features
   - [x] Sign-in: create an account, verify, sign in, reset the password (the email link follows in Phase 2)
   - [x] Library: all documents, trash, new, rename, restore, grid and list, phone layout. Typing in a document updates its "Edited" time. Search, sorting, folders, templates and deleting for good follow in Phase 2
@@ -107,8 +106,10 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 ## Phase 1: Editor
 
-- [ ] Extension system
+- [x] Extension system: content, shortcuts, input rules, plugins and node views, also with two people editing ([decision 0010](decisions/0010-editor-extensions.md)). Menu items join it with the menus
+- [ ] Unknown blocks shown as read-only and kept, the third version guard; before the document format first changes
 - [ ] Toolbar, floating menu, slash menu
+- [ ] Design tokens mapped to Angular Material, with the first screen that uses it
 - [ ] Text and paragraph formatting
 - [ ] Lists, code, callouts
 - [ ] Tables

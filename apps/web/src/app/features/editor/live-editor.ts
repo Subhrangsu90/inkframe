@@ -12,7 +12,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@inkframe-ui/editor';
-import { createCollabPlugins } from '@inkframe-ui/editor/collab';
+import { collaboration } from '@inkframe-ui/editor/collab';
+import { DEFAULT_EXTENSIONS, type EditorExtension } from '@inkframe-ui/editor/core';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
 import { Banner } from '../../shared/ui/banner';
@@ -76,7 +77,7 @@ const problems: Record<DocumentProblem, string> = {
         <ink-editor
           class="doc-normal"
           [class]="sheet"
-          [plugins]="plugins"
+          [extensions]="extensions"
           [readOnly]="doc.readOnly()"
         />
       } @else if (!banner()) {
@@ -104,7 +105,7 @@ export class LiveEditor implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   protected doc!: LiveDocument;
-  protected plugins: ReturnType<typeof createCollabPlugins> = [];
+  protected extensions: readonly EditorExtension[] = [];
 
   /**
    * An A4 sheet with 1-inch margins, until page setup exists. The margins belong to
@@ -156,7 +157,7 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.doc = new LiveDocument(this.documentId());
-    this.plugins = createCollabPlugins(this.doc.ydoc);
+    this.extensions = [...DEFAULT_EXTENSIONS, collaboration(this.doc.ydoc)];
 
     // Before the document opens there is nothing to lose, so the person signs in
     // here and comes back.

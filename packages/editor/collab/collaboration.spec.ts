@@ -1,10 +1,18 @@
-import { schema, validateDocument } from '@inkframe-ui/model';
+import {
+  changeSetup,
+  createExtension,
+  createSetup,
+  history,
+  type EditorExtension,
+} from '@inkframe-ui/editor/core';
+import { validateDocument } from '@inkframe-ui/model';
 import { createYDoc, getBody, type YDoc } from '@inkframe-ui/model/ydoc';
-import { EditorState } from 'prosemirror-state';
+import { toggleMark } from 'prosemirror-commands';
+import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { redo, undo } from 'y-prosemirror';
 import { applyUpdate, encodeStateAsUpdate, encodeStateVector } from 'yjs';
-import { createCollabPlugins } from './collab-plugins';
+import { collaboration } from './collaboration';
 
 /** Swaps what each side is missing, as the server will after a reconnect. */
 function sync(a: YDoc, b: YDoc): void {
@@ -14,21 +22,34 @@ function sync(a: YDoc, b: YDoc): void {
   applyUpdate(a, forA, 'remote');
 }
 
-describe('createCollabPlugins', () => {
+const star = createExtension({
+  name: 'star',
+  marks: { star: { parseDOM: [{ tag: 'b' }], toDOM: () => ['b', 0] } },
+});
+
+describe('collaboration', () => {
   const cleanups: (() => void)[] = [];
   afterEach(() => {
     for (const cleanup of cleanups.splice(0).reverse()) cleanup();
   });
 
-  function open(ydoc = createYDoc()) {
+  function open(ydoc = createYDoc(), extensions: readonly EditorExtension[] = [history]) {
+    const binding = collaboration(ydoc);
+    let setup = createSetup([...extensions, binding]);
     const view = new EditorView(document.createElement('div'), {
-      state: EditorState.create({ schema, plugins: createCollabPlugins(ydoc) }),
+      state: EditorState.create({ schema: setup.schema, plugins: [...setup.plugins] }),
     });
+    const change = (next: readonly EditorExtension[]) => {
+      setup = createSetup([...next, binding], setup);
+      const state = changeSetup(view.state, setup);
+      if (!state) throw new Error('The document needs the old extensions.');
+      view.updateState(state);
+    };
     cleanups.push(() => {
       view.destroy();
       ydoc.destroy();
     });
-    return { ydoc, view };
+    return { ydoc, view, change };
   }
 
   const paragraphs = (view: EditorView) =>
@@ -102,5 +123,64 @@ describe('createCollabPlugins', () => {
     expect(paragraphs(view)).toEqual(['']);
     press(view, 'y');
     expect(paragraphs(view)).toEqual(['Hello']);
+  });
+
+  describe('when the list of extensions changes', () => {
+    const other = createExtension({ name: 'other' });
+
+    // The second list also changes the schema, so the whole state is created again.
+    for (const [name, next] of [
+      ['a plain extension', [other]],
+      ['an extension with its own content', [star]],
+    ] as const) {
+      it(`${name}: keeps syncing, the cursor and undo`, () => {
+        const a = open();
+        const b = open();
+        typeAtStart(a.view, 'one');
+        a.view.dispatch(a.view.state.tr.setSelection(TextSelection.create(a.view.state.doc, 2)));
+        a.change(next);
+        expect(a.view.state.selection.from).toBe(2);
+
+        sync(a.ydoc, b.ydoc);
+        typeAtEnd(b.view, ' theirs');
+        sync(a.ydoc, b.ydoc);
+        expect(paragraphs(a.view)).toEqual(['one theirs']);
+
+        press(a.view, 'z');
+        expect(paragraphs(a.view)).toEqual([' theirs']);
+        press(a.view, 'y');
+        expect(paragraphs(a.view)).toEqual(['one theirs']);
+
+        // Edits made after the change can be undone too.
+        typeAtStart(a.view, 'new ');
+        press(a.view, 'z');
+        expect(paragraphs(a.view)[0]).not.toContain('new');
+        sync(a.ydoc, b.ydoc);
+        expect(paragraphs(b.view)).toEqual(paragraphs(a.view));
+      });
+    }
+
+    it('writes nothing to an empty document', () => {
+      const { ydoc, change } = open();
+      change([star]);
+      expect(getBody(ydoc).length).toBe(0);
+    });
+  });
+
+  it('two people can use content that an extension added', () => {
+    const a = open(createYDoc(), [star]);
+    const b = open(createYDoc(), [star]);
+    typeAtStart(a.view, 'Hello');
+    sync(a.ydoc, b.ydoc);
+
+    const { doc, tr, schema } = a.view.state;
+    a.view.dispatch(tr.setSelection(TextSelection.create(doc, 1, 4)));
+    toggleMark(schema.marks['star'])(a.view.state, a.view.dispatch);
+    typeAtEnd(b.view, ' there');
+    sync(a.ydoc, b.ydoc);
+
+    expect(b.view.dom.querySelector('b')?.textContent).toBe('Hel');
+    expect(paragraphs(a.view)).toEqual(['Hello there']);
+    expect(b.view.state.doc.toJSON()).toEqual(a.view.state.doc.toJSON());
   });
 });

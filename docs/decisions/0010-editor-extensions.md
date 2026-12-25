@@ -1,0 +1,18 @@
+# 0010: Editor extensions
+
+**Date:** 2026-12-25
+
+## Decision
+
+- An extension is a plain object made with `createExtension`: content (nodes and marks), shortcuts, input rules, plugins and node views. `<ink-editor>` takes a list of them, and each editor gets its own plugins.
+- Extensions only add to the schema in `@inkframe-ui/model`. That schema is always complete, whatever the list, because the Yjs binding deletes content it doesn't know. Built-in content is therefore defined in `model`, and its extension adds only behavior.
+- Commands are ordinary ProseMirror commands that find types in `state.schema`. There is no list of command names: `editor.service.run(command)` and `can(command)` take the function itself, so types are checked and unused commands aren't loaded.
+- The list can change while a document is open. Extensions that stay keep their state. If the document still has content from a removed one, the old list stays.
+- `collaboration(ydoc)` is an extension that replaces `history`.
+- The entry points import each other by package name, so `/core` exists once in an app.
+
+## Consequences
+
+- Content that only an extension defines works in an editor of its own, not in Inkframe's documents: the server checks those against `model` and holds back a merge with unknown content.
+- ProseMirror restarts every plugin when the list changes. y-prosemirror's undo stops for good when that happens, so `/collab` starts it only once. Check this again when y-prosemirror is updated; `collaboration.spec.ts` covers it.
+- Toolbar, slash and floating menu items join the extension object together with those menus, and so does `EditorHooks`, the way for a plugin to reach Angular.
