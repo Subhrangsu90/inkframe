@@ -76,8 +76,8 @@ export const openDocument = async (page: Page, id: string, appUrl = webUrl) => {
  * A live connection that can be cut and restored. Call it before opening the
  * page. The browser's own offline mode leaves open WebSockets connected.
  */
-export const controlConnection = async (page: Page) => {
-  let isCut = false;
+export const controlConnection = async (page: Page, { startCut = false } = {}) => {
+  let isCut = startCut;
   const open = new Set<() => void>();
   await page.routeWebSocket(/\/collab$/, (socket: WebSocketRoute) => {
     if (isCut) {

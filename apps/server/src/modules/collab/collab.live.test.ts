@@ -10,7 +10,7 @@ import type { AddressInfo } from 'node:net';
 import type { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
-import { Doc, encodeStateAsUpdate } from 'yjs';
+import { applyUpdate, Doc, encodeStateAsUpdate } from 'yjs';
 import { createDb, type Db } from '../../common/config/db';
 import { createValkey } from '../../common/config/queue';
 import { errorHandler } from '../../common/middleware/error.middleware';
@@ -97,6 +97,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     const service = createCollabService({
       documents: documentsService,
       tokens: createCollabTokens(valkey),
+      repository,
       supported,
     });
     live = createCollabLive({
@@ -124,6 +125,21 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
         body: JSON.stringify({ schemaVersion }),
       });
       return { status: res.status, body: (await res.json()) as unknown };
+    };
+    /** The stored text, as the browser asks for it while the editor's code is on its way. */
+    const readState = async (
+      id: string,
+      person = alice,
+      schemaVersion: unknown = SCHEMA_VERSION,
+    ) => {
+      const path = `${id}/state?schemaVersion=${String(schemaVersion)}`;
+      const res = await fetch(`http://${address}/v1/documents/${path}`, {
+        headers: { 'x-test-user': person },
+      });
+      if (!res.ok) return [res.status, ErrorBody.parse(await res.json()).code];
+      const doc = new Doc();
+      applyUpdate(doc, new Uint8Array(await res.arrayBuffer()));
+      return { text: doc.getText('t').toString(), encoding: res.headers.get('content-encoding') };
     };
     const newToken = async (
       id: string,
@@ -188,7 +204,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
           messages.some((message) => message.type === 'saved' && message.id === save),
       };
     };
-    return { address, post, newToken, open, stop };
+    return { address, post, readState, newToken, open, stop };
   };
 
   const newDocument = async (): Promise<string> => {
@@ -259,6 +275,40 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     const again = (await start()).open(id);
     await again.ready();
     expect(again.text()).toBe('world');
+  });
+
+  it('answers with what is stored, before there is a live connection', async () => {
+    const id = await newDocument();
+    const { open, readState } = await start();
+    expect(await readState(id)).toEqual({ text: '', encoding: null });
+
+    const tab = open(id);
+    await tab.ready();
+    // In several edits, so that they have to be put together.
+    for (const text of ['hello', ' world', '!']) {
+      tab.type(text);
+      const save = tab.askSaved();
+      await vi.waitFor(() => expect(tab.isSaved(save)).toBe(true));
+    }
+    expect((await storedRows(id)).length).toBeGreaterThan(1);
+    expect(await readState(id)).toEqual({ text: 'hello world!', encoding: null });
+
+    tab.type('a'.repeat(5_000));
+    const save = tab.askSaved();
+    await vi.waitFor(() => expect(tab.isSaved(save)).toBe(true));
+    expect(await readState(id)).toEqual({
+      text: `hello world!${'a'.repeat(5_000)}`,
+      encoding: 'gzip',
+    });
+  });
+
+  it('gives the stored text only to someone who can open the document', async () => {
+    const id = await newDocument();
+    const { readState } = await start();
+    expect(await readState(id, bob)).toEqual([403, 'no_access']);
+    expect(await readState(randomUUID())).toEqual([404, 'not_found']);
+    expect(await readState('nonsense')).toEqual([404, 'not_found']);
+    expect(await readState(id, alice, 'x')).toEqual([400, 'bad_request']);
   });
 
   it('says saved only after the edit is in the database', async () => {
@@ -408,6 +458,15 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
       const { post } = await start();
       expect(errorOf(await post(alice, `${id}/collab-token`, NEXT))).toEqual([503, 'unavailable']);
       expect(await versionOf(id)).toBe(SCHEMA_VERSION);
+    });
+
+    it('gives the stored text only to a tab of the same version', async () => {
+      const id = await newDocument();
+      const { readState } = await start(newer, { supported: NEXT });
+      expect(await readState(id, alice, NEXT)).toEqual([409, 'not_upgraded']);
+      await setVersion(id, NEXT);
+      expect(await readState(id, alice, SCHEMA_VERSION)).toEqual([409, 'client_outdated']);
+      expect(await readState(id, alice, NEXT)).toEqual({ text: '', encoding: null });
     });
 
     it('upgrades once for newer tabs, after the older ones have saved and left', async () => {

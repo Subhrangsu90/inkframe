@@ -22,7 +22,8 @@
     "test:e2e:long": "pnpm --filter @nib0/e2e e2e:long",
     "db:generate": "pnpm --filter @nib0/server db:generate",
     "db:migrate": "pnpm --filter @nib0/server db:migrate",
-    "build": "ng build editor && ng build web && pnpm --filter @nib0/server build"
+    "build": "ng build editor && pnpm build:web && pnpm --filter @nib0/server build",
+    "build:web": "ng build web && node apps/web/document-page.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^22.3.5",

@@ -137,6 +137,8 @@ test('someone else can type meanwhile, and a reader can find but not replace', a
   await trash(page, id);
   await page.reload();
   await expect(editor).toHaveAttribute('aria-readonly', 'true');
+  // The latest edits of the other person are here too.
+  await expect(status).toHaveText('View only');
   await page.keyboard.press('ControlOrMeta+h');
   await expect(find).toBeFocused();
   await page.keyboard.type('one');

@@ -199,5 +199,5 @@ const createCollabRepository = (db: Db, schema: Schema = { version: SCHEMA_VERSI
 
 type CollabRepository = ReturnType<typeof createCollabRepository>;
 
-export { createCollabRepository, DocumentGoneError };
+export { createCollabRepository, DocumentGoneError, EMPTY_STATE };
 export type { CollabRepository, MergeResult, NewUpdate };

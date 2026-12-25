@@ -27,7 +27,6 @@ const valkey = createValkey(config.VALKEY_URL, { failFast: true });
 
 const auth = createAuth({ config, db, sendMail: createSendMail(config) });
 const documents = createDocumentsService(db, (documentId) => live.accessChanged(documentId));
-const collab = createCollabService({ documents, tokens: createCollabTokens(valkey) });
 const storage = createStorage(config);
 // The local bucket is made here. A hosted one is made once, by hand (docs/staging.md).
 if (config.NODE_ENV !== 'production') {
@@ -37,6 +36,11 @@ if (config.NODE_ENV !== 'production') {
 }
 const images = createImagesService({ db, documents, storage });
 const repository = createCollabRepository(system.db);
+const collab = createCollabService({
+  documents,
+  tokens: createCollabTokens(valkey),
+  repository,
+});
 const mergeQueue = createJobQueue(createMergeJob(repository), valkey);
 const merges = createMergeRequests(mergeQueue);
 const live = createCollabLive({

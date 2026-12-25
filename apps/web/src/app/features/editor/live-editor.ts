@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   Component,
   computed,
   effect,
@@ -15,16 +16,16 @@ import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@nib0-ui/editor';
 import { collaboration } from '@nib0-ui/editor/collab';
 import { DEFAULT_EXTENSIONS, images, type EditorExtension } from '@nib0-ui/editor/core';
+import { StatusBar, Toolbar } from '@nib0-ui/editor/toolbar';
+// Loaded after the text. That works only when the class doesn't use them, except as types.
 import {
   FindBar,
   FloatingMenu,
   ImageTools,
   LinkMenu,
   SlashMenu,
-  StatusBar,
   TableTools,
-  Toolbar,
-} from '@nib0-ui/editor/toolbar';
+} from '@nib0-ui/editor/toolbar/menus';
 import { createImageStore } from '../../core/documents/image-store';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
@@ -80,16 +81,18 @@ const problems: Record<DocumentProblem, string> = {
         [connected]="doc.opened() && doc.status() !== 'offline'"
         (problem)="renameProblem.set($event)"
       />
-      @if (doc.opened()) {
+      @if (doc.opened() || doc.hasUnsaved()) {
         <app-save-status class="max-md:pr-2" [status]="shownStatus()" />
       }
     </header>
 
     @if (showToolbar()) {
-      <nib-toolbar [service]="editor()?.service" />
+      <nib-toolbar [service]="tools()" />
     }
 
-    <nib-find-bar [service]="editor()?.service" />
+    @defer (when tools()) {
+      <nib-find-bar #findBar [service]="tools()" />
+    }
 
     @if (banner(); as banner) {
       <app-banner
@@ -111,7 +114,7 @@ const problems: Record<DocumentProblem, string> = {
       class="min-h-0 flex-1 overflow-y-auto max-md:bg-page md:p-6"
       [attr.tabindex]="doc.readOnly() ? null : -1"
     >
-      @if (doc.opened() && !cannotShow()) {
+      @if (doc.shown() && !cannotShow()) {
         <nib-editor
           class="doc-normal"
           [class]="sheet"
@@ -131,14 +134,16 @@ const problems: Record<DocumentProblem, string> = {
     </main>
     @if (editor() || !banner()) {
       <footer class="shrink-0">
-        <nib-status-bar [service]="editor()?.service" />
+        <nib-status-bar [service]="tools()" />
       </footer>
     }
-    <nib-floating-menu [service]="editor()?.service" />
-    <nib-slash-menu [service]="editor()?.service" />
-    <nib-link-menu [service]="editor()?.service" />
-    <nib-table-tools [service]="editor()?.service" />
-    <nib-image-tools [service]="editor()?.service" />
+    @defer (when tools()) {
+      <nib-floating-menu [service]="tools()" />
+      <nib-slash-menu [service]="tools()" />
+      <nib-link-menu [service]="tools()" />
+      <nib-table-tools [service]="tools()" />
+      <nib-image-tools [service]="tools()" />
+    }
     <p class="sr-only" role="status">{{ announcement() }}</p>
   `,
   host: {
@@ -170,7 +175,12 @@ export class LiveEditor implements OnInit, OnDestroy {
   protected readonly cannotShow = signal(false);
 
   protected readonly editor = viewChild(Editor);
-  private readonly findBar = viewChild.required(FindBar);
+  private readonly isTextShown = signal(false);
+  /** The text comes first. What works on it is loaded and drawn after it. */
+  protected readonly tools = computed(() =>
+    this.isTextShown() ? this.editor()?.service : undefined,
+  );
+  private readonly findBar = viewChild<FindBar>('findBar');
   /** Also while the document opens, so the page doesn't jump. */
   protected readonly showToolbar = computed(
     () => !this.doc.viewOnly() && (!!this.editor() || !this.banner()),
@@ -199,7 +209,7 @@ export class LiveEditor implements OnInit, OnDestroy {
     }
     if (problem) return { look, text: problems[problem] };
     if (status === 'offline') {
-      const text = this.doc.opened()
+      const text = this.doc.shown()
         ? "You're offline. Keep this tab open. Your changes will be saved when you're back online."
         : "The document can't be reached. Trying again…";
       return { look, text };
@@ -237,11 +247,21 @@ export class LiveEditor implements OnInit, OnDestroy {
       }),
     ];
 
+    effect(
+      () => {
+        if (!this.editor()) return;
+        // The timer starts in the frame that draws the text, so it ends after it.
+        const show = () => setTimeout(() => this.isTextShown.set(true));
+        afterNextRender(() => requestAnimationFrame(show), { injector: this.injector });
+      },
+      { injector: this.injector },
+    );
+
     // Before the document opens there is nothing to lose, so the person signs in
     // here and comes back.
     effect(
       () => {
-        if (this.doc.problem() === 'signed_out' && !this.doc.opened()) {
+        if (this.doc.problem() === 'signed_out' && !this.doc.shown()) {
           void this.router.navigate(['/signin'], {
             queryParams: { next: `/doc/${this.documentId()}` },
             replaceUrl: true,
@@ -266,7 +286,7 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   /** Ctrl+F searches the document wherever the focus is, but not behind a larger image. */
   protected find(event: KeyboardEvent): void {
-    if (!document.querySelector('dialog[open]')) this.findBar().press(event);
+    if (!document.querySelector('dialog[open]')) this.findBar()?.press(event);
   }
 
   /** A file dropped beside the text would open in the browser, and close the document. */

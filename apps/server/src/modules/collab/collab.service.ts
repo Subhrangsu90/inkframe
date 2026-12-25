@@ -1,8 +1,15 @@
 import { SCHEMA_VERSION } from '@nib0-ui/model';
-import type { CollabRefusal, CollabToken, CreateCollabTokenBody } from '@nib0/contracts';
+import type {
+  CollabRefusal,
+  CollabToken,
+  CreateCollabTokenBody,
+  DocumentStateQuery,
+} from '@nib0/contracts';
+import { mergeUpdates } from 'yjs';
 import ApiError from '../../common/utils/api-error';
 import { log } from '../../common/utils/logger';
 import type { DocumentsService } from '../documents/documents.service';
+import { EMPTY_STATE, type CollabRepository } from './collab.repository';
 import type { CollabTokens } from './collab.tokens';
 
 /**
@@ -21,6 +28,7 @@ class RefusedError extends Error {
 interface CollabServiceOptions {
   documents: Pick<DocumentsService, 'access'>;
   tokens: CollabTokens;
+  repository: Pick<CollabRepository, 'load'>;
   /** The newest document schema this server knows. */
   supported?: number;
 }
@@ -35,6 +43,7 @@ interface Admission {
 const createCollabService = ({
   documents,
   tokens,
+  repository,
   supported = SCHEMA_VERSION,
 }: CollabServiceOptions) => {
   /**
@@ -60,6 +69,22 @@ const createCollabService = ({
     return { token, documentId, readOnly: !canEdit };
   };
 
+  /** What is stored, which can be a moment behind the live document. */
+  const readState = async (
+    userId: string,
+    id: string,
+    { schemaVersion }: DocumentStateQuery,
+  ): Promise<Uint8Array> => {
+    const access = await documents.access(userId, id);
+    checkVersion(schemaVersion, access.schemaVersion);
+    // The live connection upgrades it, and brings the result.
+    if (schemaVersion > access.schemaVersion) {
+      throw ApiError.conflict('This document has to be upgraded first.', 'not_upgraded');
+    }
+    const updates = await repository.load(access.documentId);
+    return updates.length > 0 ? mergeUpdates(updates) : EMPTY_STATE;
+  };
+
   /** Everything is checked again, as it may have changed since the token was issued. */
   const connect = async (token: string, documentId: string): Promise<Admission> => {
     try {
@@ -80,7 +105,7 @@ const createCollabService = ({
     }
   };
 
-  return { issueToken, connect };
+  return { issueToken, readState, connect };
 };
 
 type CollabService = ReturnType<typeof createCollabService>;

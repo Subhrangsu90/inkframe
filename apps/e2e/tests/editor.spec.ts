@@ -190,6 +190,88 @@ test('a document with content this version does not know is left alone', async (
   expect((await mergeState(id)).waiting).toBe(1);
 });
 
+test('the stored text can be edited before the live connection is there', async ({ page }) => {
+  const id = await newDocument(page);
+  const { editor, status } = await openDocument(page, id);
+  await editor.click();
+  await page.keyboard.type('Stored text');
+  await expect(status).toHaveText('Saved');
+
+  const connection = await controlConnection(page, { startCut: true });
+  await page.reload();
+  await expect(editor).toHaveText('Stored text');
+  // Nothing has been said about saving yet, and nothing was edited.
+  await expect(status).toHaveCount(0);
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type(', and more');
+  await expect(status).toHaveText('Saving…');
+  await expect(editor).toHaveText('Stored text, and more');
+  await expect(page.locator('.banner')).toContainText('Keep this tab open', { timeout: 10_000 });
+
+  connection.restore();
+  await expect(status).toHaveText('Saved', { timeout: 15_000 });
+  await page.reload();
+  await expect(editor).toHaveText('Stored text, and more');
+});
+
+test('showing the stored text is not an edit', async ({ page }) => {
+  const id = await newDocument(page);
+  const { editor, status } = await openDocument(page, id);
+  await editor.click();
+  await page.keyboard.type('Stored text');
+  await expect(status).toHaveText('Saved');
+  const { waiting } = await mergeState(id);
+  await page.reload();
+  await expect(status).toHaveText('Saved');
+  await page.waitForTimeout(500);
+  expect((await mergeState(id)).waiting).toBe(waiting);
+});
+
+test('a document in the trash cannot be edited before the live connection is there', async ({
+  page,
+}) => {
+  const id = await newDocument(page);
+  await trash(page, id);
+  await controlConnection(page, { startCut: true });
+  const { editor } = await openDocument(page, id);
+  await page.waitForTimeout(500);
+  await expect(editor).toHaveAttribute('contenteditable', 'false');
+  await expect(page.getByRole('toolbar', { name: 'Formatting' })).toHaveCount(0);
+});
+
+test('a document opens also when its stored text cannot be read', async ({ page }) => {
+  const id = await newDocument(page);
+  const { editor, status } = await openDocument(page, id);
+  await editor.click();
+  await page.keyboard.type('Only live');
+  await expect(status).toHaveText('Saved');
+  await page.route('**/state?*', (route) => route.abort());
+  await page.reload();
+  await expect(status).toHaveText('Saved');
+  await expect(editor).toHaveText('Only live');
+});
+
+test('what someone else typed since the text was stored appears too', async ({ page, browser }) => {
+  const id = await newDocument(page);
+  const there = await openDocument(await otherBrowser(page, browser), id);
+  await there.editor.click();
+  await there.editor.pressSequentially('First.');
+  await expect(there.status).toHaveText('Saved');
+
+  const connection = await controlConnection(page, { startCut: true });
+  await page.goto(`/doc/${id}`);
+  const editor = page.getByRole('textbox', { name: 'Document' });
+  await expect(editor).toHaveText('First.');
+  await there.editor.pressSequentially(' Second.');
+  connection.restore();
+  await expect(editor).toHaveText('First. Second.', { timeout: 15_000 });
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type(' Third.');
+  await expect(there.editor).toHaveText('First. Second. Third.');
+});
+
 test('says why a document cannot be opened', async ({ page }) => {
   const banner = page.locator('.banner');
   await page.goto(`/doc/${crypto.randomUUID()}`);

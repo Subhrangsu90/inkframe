@@ -4,16 +4,17 @@ import {
   HocuspocusProviderWebsocket,
   WebSocketStatus,
 } from '@hocuspocus/provider';
-import { SCHEMA_VERSION } from '@nib0-ui/model';
 import { createYDoc } from '@nib0-ui/model/ydoc';
 import {
   CollabServerMessage,
   CollabToken,
   type CollabClientMessage,
   type CollabRefusal,
-  type CreateCollabTokenBody,
 } from '@nib0/contracts';
-import { ApiError, callApi } from '../api';
+import { applyUpdate } from 'yjs';
+import { ApiError, readAnswer } from '../api';
+import type { Answer } from '../send';
+import { askForToken, openingOf, type Opening } from './opening';
 import { SaveTracker, type SaveStatus } from './save-tracker';
 
 /**
@@ -52,13 +53,16 @@ export class LiveDocument {
 
   private readonly trackerStatus = signal<SaveStatus>('saving');
   private readonly hasUnsavedEdits = signal(false);
+  private readonly isShown = signal(false);
   private readonly isOpened = signal(false);
   private readonly currentProblem = signal<DocumentProblem | null>(null);
   private readonly hasUnknownContent = signal(false);
   private readonly isViewOnly = signal(false);
   private readonly isPaused = signal(false);
 
-  /** The document has arrived once. Before that there is nothing to show. */
+  /** There is a text to show. Until `opened` it can miss the latest edits of others. */
+  readonly shown = this.isShown.asReadonly();
+  /** The live connection has been there once. */
   readonly opened = this.isOpened.asReadonly();
   readonly problem = computed<DocumentProblem | null>(() =>
     this.hasUnknownContent() ? 'outdated' : this.currentProblem(),
@@ -69,7 +73,8 @@ export class LiveDocument {
   /** The server is behind with storing, or can't take edits at all. */
   readonly readOnly = computed(() => {
     const problem = this.problem();
-    return this.viewOnly() || this.isPaused() || (problem !== null && problem !== 'signed_out');
+    const isRefused = problem !== null && problem !== 'signed_out';
+    return this.viewOnly() || this.isPaused() || isRefused;
   });
   readonly status = computed<SaveStatus>(() => {
     const problem = this.problem();
@@ -94,14 +99,16 @@ export class LiveDocument {
   /** Asked for while the connection opens, so that opening waits for one of them only. */
   private firstToken?: Promise<string>;
   private failures = 0;
+  private isDestroyed = false;
   private retryTimer?: ReturnType<typeof setTimeout>;
   private readonly onOnline = () => {
     // Doesn't wait for the next attempt once the computer is back online.
     if (this.socket.status !== WebSocketStatus.Connected) void this.socket.connect();
   };
 
-  constructor(private readonly id: string) {
-    this.firstToken = this.fetchToken();
+  constructor(id: string) {
+    const { token, stored } = openingOf(id);
+    this.firstToken = this.readToken(token);
     // It failed, so the connection asks for another when it opens.
     this.firstToken.catch(() => (this.firstToken = undefined));
     this.socket = new HocuspocusProviderWebsocket({
@@ -114,7 +121,7 @@ export class LiveDocument {
       websocketProvider: this.socket,
       token: () => {
         // Works once. If it is too old by now, the server says so and the next one is new.
-        const token = this.firstToken ?? this.fetchToken();
+        const token = this.firstToken ?? this.readToken(askForToken(id));
         this.firstToken = undefined;
         return token;
       },
@@ -128,6 +135,7 @@ export class LiveDocument {
     this.provider.on('synced', () => {
       this.failures = 0;
       this.currentProblem.set(null);
+      this.isShown.set(true);
       this.isOpened.set(true);
       this.tracker.connected();
     });
@@ -142,6 +150,7 @@ export class LiveDocument {
     window.addEventListener('online', this.onOnline);
     this.tracker.disconnected();
     this.provider.attach();
+    void this.showEarly(this.firstToken, stored);
   }
 
   /**
@@ -153,6 +162,7 @@ export class LiveDocument {
   }
 
   destroy(): void {
+    this.isDestroyed = true;
     window.removeEventListener('online', this.onOnline);
     clearTimeout(this.retryTimer);
     this.tracker.destroy();
@@ -161,11 +171,29 @@ export class LiveDocument {
     this.ydoc.destroy();
   }
 
-  private async fetchToken(): Promise<string> {
+  /**
+   * Shows the stored text once the server has said whether the person may edit, so that
+   * typing can start at once. The live connection then brings only what is newer.
+   */
+  private async showEarly(token: Promise<string>, stored: Opening['stored']): Promise<void> {
+    const [update, isAllowed] = await Promise.all([
+      stored,
+      token.then(
+        () => true,
+        () => false,
+      ),
+    ]);
+    if (!update || !isAllowed || this.isDestroyed || this.opened()) return;
+    // As if it came over the connection, so it isn't sent back as an edit.
+    applyUpdate(this.ydoc, update, this.provider);
+    this.isShown.set(true);
+  }
+
+  private async readToken(answer: Promise<Answer>): Promise<string> {
     try {
-      const path = `/v1/documents/${encodeURIComponent(this.id)}/collab-token`;
-      const body: CreateCollabTokenBody = { schemaVersion: SCHEMA_VERSION };
-      return CollabToken.parse(await callApi('POST', path, body)).token;
+      const { token, readOnly } = CollabToken.parse(readAnswer(await answer));
+      this.isViewOnly.set(readOnly);
+      return token;
     } catch (error) {
       this.currentProblem.set(problemOf(error));
       throw error;

@@ -1,4 +1,5 @@
 import { ErrorBody } from '@nib0/contracts';
+import { send, type Answer } from './send';
 
 /** An answer from the server that isn't a success. */
 export class ApiError extends Error {
@@ -13,17 +14,11 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls the server through the app's own address, so the session cookie is sent. */
-export async function callApi(method: 'GET' | 'POST' | 'PATCH', path: string, body?: object) {
-  const response = await fetch(path, {
-    method,
-    headers: body && { 'content-type': 'application/json' },
-    body: body && JSON.stringify(body),
-  });
-  const answer: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = ErrorBody.safeParse(answer);
-    throw new ApiError(response.status, error.data?.code ?? 'unknown');
-  }
-  return answer;
-}
+/** The data in an answer. Throws an `ApiError` when the server refused. */
+export const readAnswer = ({ ok, status, body }: Answer): unknown => {
+  if (!ok) throw new ApiError(status, ErrorBody.safeParse(body).data?.code ?? 'unknown');
+  return body;
+};
+
+export const callApi = async (...request: Parameters<typeof send>) =>
+  readAnswer(await send(...request));

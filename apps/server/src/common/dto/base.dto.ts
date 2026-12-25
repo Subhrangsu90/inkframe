@@ -6,11 +6,11 @@ import ApiError from '../utils/api-error';
  * `class CreateDocumentDto extends BaseDto { static override schema = CreateDocumentBody; }`
  */
 class BaseDto {
-  static schema: z.ZodType = z.object({});
+  static schema: z.core.$ZodType = z.object({});
 
   /** Returns the checked data without unknown fields, or throws a 400 that lists every problem. */
-  static validate<T>(this: { schema: z.ZodType<T> }, data: unknown): T {
-    const result = this.schema.safeParse(data);
+  static validate<T>(this: { schema: z.core.$ZodType<T> }, data: unknown): T {
+    const result = z.safeParse(this.schema, data);
     if (result.success) return result.data;
 
     const details = result.error.issues.map(({ path, message }) => ({

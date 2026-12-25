@@ -68,8 +68,8 @@ test('the menu follows the text when it scrolls, and never covers the bars', asy
   await expect(menu(page)).toBeVisible();
 
   await page.keyboard.press('ControlOrMeta+a');
-  await expect(menu(page)).toBeVisible();
-  expect((await menu(page).boundingBox())!.y).toBeGreaterThanOrEqual(52 + 48);
+  // It hides for a moment, and comes back in its new place.
+  await expect.poll(top).toBeGreaterThanOrEqual(52 + 48);
 });
 
 test.describe('on a touch screen', () => {

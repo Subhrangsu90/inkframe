@@ -16,6 +16,8 @@ const createCollabRoutes = (service: CollabService, authenticate: RequestHandler
     controller.issueToken,
   );
 
+  router.get('/:id/state', authenticate, controller.readState);
+
   return router;
 };
 

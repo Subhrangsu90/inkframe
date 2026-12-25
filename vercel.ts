@@ -26,7 +26,8 @@ const securityPolicy = [
 export const config = {
   framework: null,
   // Vercel refuses a computed value here, so the shell fills in the server's address.
-  buildCommand: 'pnpm ng build web --define LIVE_SERVER="\'wss://${SERVER_URL#https://}\'"',
+  buildCommand:
+    'pnpm ng build web --define LIVE_SERVER="\'wss://${SERVER_URL#https://}\'" && node apps/web/document-page.mjs',
   outputDirectory: 'dist/web/browser',
   // Sign-in and the live connection accept only the main address.
   git: { deploymentEnabled: { '*': false, main: true } },
@@ -64,7 +65,8 @@ export const config = {
       ],
     },
     { handle: 'filesystem' },
-    // Pages that exist only in the browser.
-    { src: '/(?:docs|docs/trash|doc/[^/]+|signin|signup|reset)', dest: '/index.csr.html' },
+    // Pages that exist only in the browser. A document's names the editor's files as well.
+    { src: '/doc/[^/]+', dest: '/doc.html' },
+    { src: '/(?:docs|docs/trash|signin|signup|reset)', dest: '/index.csr.html' },
   ],
 };

@@ -350,6 +350,13 @@ Each document is one Yjs document with these parts:
 
 API and document responses are sent with `Cache-Control: no-store`, and the service worker ignores `/v1`, `/api/auth` and image requests.
 
+**How a document opens**
+
+1. The page names all files of the editor, so the browser loads them at once.
+2. Meanwhile the app asks for a token and for the stored text (`GET /v1/documents/:id/state`).
+3. The text is shown as soon as the editor has started, and can be edited. The menus load after it.
+4. The live connection opens with the token, and both sides exchange what the other is missing ([decision 0022](decisions/0022-opening-a-document-fast.md)).
+
 **How an edit travels**
 
 1. The user types. ProseMirror updates and the binding writes to the Yjs document in memory.
@@ -616,7 +623,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 - REST under `/v1`, versioned. Fields may be added; breaking changes need a new version. Requests and responses are defined once in `packages/contracts`, and an OpenAPI file is generated from them.
 - Errors are `{ code, message, details? }`. Lists use cursors. Creating requests accept an idempotency key.
 - Slow work returns a job id; the client polls `/v1/jobs/:id`.
-- **Access errors.** Opening one document by its id (`GET /v1/documents/:id` and the collaboration token) returns 403 with code `no_access` to a signed-in person who has no access, so the app can offer "Request access". Document ids are random UUIDs, so this tells them only that the link they already hold is real. It returns 401 to a signed-out person. Every other endpoint (lists, search, comments, versions, images, sharing) returns 404 for documents the person can't open, so nothing can be found by searching or guessing.
+- **Access errors.** Opening one document by its id (`GET /v1/documents/:id`, its stored text and the collaboration token) returns 403 with code `no_access` to a signed-in person who has no access, so the app can offer "Request access". Document ids are random UUIDs, so this tells them only that the link they already hold is real. It returns 401 to a signed-out person. Every other endpoint (lists, search, comments, versions, images, sharing) returns 404 for documents the person can't open, so nothing can be found by searching or guessing.
 
 ### 4.15 Hosting and environments
 

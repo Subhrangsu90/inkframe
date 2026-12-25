@@ -14,8 +14,11 @@ import { countSelected, countText, type EditorService, type TextCount } from '@n
 const DELAY = 300;
 const WORDS_PER_MINUTE = 240;
 
+/** `toLocaleString` does the same, but its first use takes a slow phone 0.2 s. */
+const withCommas = (count: number) => String(count).replace(/\B(?=(\d{3})+$)/g, ',');
+
 const amount = (count: number, one: string) =>
-  `${count.toLocaleString('en')} ${count === 1 ? one : `${one}s`}`;
+  `${withCommas(count)} ${count === 1 ? one : `${one}s`}`;
 
 /** How long the text is, or the selected part of it. Phones have no room for it. */
 @Component({

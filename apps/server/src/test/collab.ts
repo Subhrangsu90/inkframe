@@ -9,6 +9,7 @@ const createUnusedCollab = (documents: DocumentsService): CollabService =>
       issue: () => Promise.reject(new Error('not used in this test')),
       redeem: () => Promise.reject(new Error('not used in this test')),
     },
+    repository: { load: () => Promise.reject(new Error('not used in this test')) },
   });
 
 export { createUnusedCollab };
