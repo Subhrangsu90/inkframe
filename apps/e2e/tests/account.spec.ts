@@ -101,7 +101,7 @@ test('a forgotten password is replaced through the email', async ({ page }) => {
   await press(page, 'Change password');
   await expect(page.getByRole('status')).toContainText('Your password is changed.');
   await signIn(page, changed);
-  await expect(page).toHaveURL('/dev');
+  await expect(page).toHaveURL('/docs');
 
   await page.goto(link);
   await field(page, 'New password').fill(person.password);

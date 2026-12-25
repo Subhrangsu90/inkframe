@@ -1,0 +1,14 @@
+import type { FieldTree } from '@angular/forms/signals';
+
+export const UNREACHABLE = "Inkframe can't be reached. Check your connection, then try again.";
+
+/** What went wrong, for the whole form unless `field` is given. */
+export const failure = (message: string, field?: FieldTree<string>) => ({
+  kind: 'server',
+  message,
+  ...(field && { fieldTree: field }),
+});
+
+/** Goes to the first field that needs attention. */
+export const focusFirstError = (form: FieldTree<unknown>): void =>
+  form().errorSummary()[0]?.fieldTree().focusBoundControl();

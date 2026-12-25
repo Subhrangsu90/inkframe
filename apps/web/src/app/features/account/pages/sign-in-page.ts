@@ -2,11 +2,12 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { pageAfterSignIn } from '../../../core/home';
+import { failure, focusFirstError } from '../../../shared/forms';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
-import { askAuth, emailRules, failure, focusFirstError } from '../account-form';
+import { askAuth, emailRules } from '../account-form';
 import { AccountFrame } from '../account-frame';
-import { FormError } from '../form-error';
+import { FormError } from '../../../shared/ui/form-error';
 
 /** `/signin`. The inputs come from the address. */
 @Component({

@@ -13,6 +13,127 @@
   text-underline-offset: 3px;
 }
 
+/* A button with only an icon. It needs an aria-label. */
+@utility icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--if-size-control);
+  height: var(--if-size-control);
+  border-radius: var(--if-radius-control);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--if-hover);
+  }
+  &[aria-expanded='true'] {
+    background: var(--if-accent-soft);
+    color: var(--if-accent-text);
+  }
+  @media (pointer: coarse), (width < 768px) {
+    width: var(--if-size-touch);
+    height: var(--if-size-touch);
+  }
+}
+
+@utility menu {
+  width: 240px;
+  padding: var(--if-space-1);
+  border: 1px solid var(--if-line);
+  border-radius: var(--if-radius-surface);
+  background: var(--if-page);
+  box-shadow: var(--if-shadow-menu);
+}
+
+@utility menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--if-space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 6px var(--if-space-2);
+  border-radius: var(--if-radius-control);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--if-hover);
+  }
+  @media (pointer: coarse) {
+    min-height: var(--if-size-touch);
+  }
+}
+
+@utility nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--if-space-2);
+  height: 32px;
+  padding: 0 var(--if-space-2);
+  border-radius: var(--if-radius-control);
+
+  &:hover {
+    background: var(--if-hover);
+  }
+  &[aria-current] {
+    background: var(--if-accent-soft);
+    color: var(--if-accent-text);
+    font-weight: 600;
+  }
+  @media (pointer: coarse), (width < 768px) {
+    height: var(--if-size-touch);
+  }
+}
+
+/* Appears after 200 ms, so a fast answer doesn't make it flash. */
+@utility skeleton {
+  border-radius: var(--if-radius-control);
+  background: var(--if-line);
+  animation:
+    skeleton-appear 1ms 200ms backwards,
+    skeleton-pulse 1.4s 200ms ease-in-out infinite alternate;
+}
+@keyframes skeleton-appear {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Panels that Angular's CDK opens above the page. Not in a layer, and with the CDK's
+   own class: its styles would win otherwise. */
+.cdk-overlay-backdrop.backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+.cdk-overlay-pane.dialog {
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--if-radius-surface);
+  background: var(--if-page);
+  box-shadow: var(--if-shadow-menu);
+
+  /* A sheet from the bottom on phones. */
+  @media (width < 768px) {
+    align-self: flex-end;
+    max-width: 100%;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+.cdk-overlay-pane.drawer {
+  width: var(--if-size-outline);
+  height: 100%;
+  margin-right: auto;
+  padding: var(--if-space-3);
+  background: var(--if-panel);
+}
+
 @layer base {
   body {
     background: var(--if-desk);

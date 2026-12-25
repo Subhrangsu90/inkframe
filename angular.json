@@ -34,8 +34,7 @@
             "server": "apps/web/src/main.server.ts",
             "outputMode": "static",
             "define": {
-              "LIVE_SERVER": "''",
-              "SHOW_DEV_PAGE": "false"
+              "LIVE_SERVER": "''"
             },
             "security": {
               "allowedHosts": []

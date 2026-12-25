@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
-import { Icon } from '../../shared/ui/icon';
+import { Icon } from './icon';
 
 /** An error about the whole form, not about one field. */
 @Component({

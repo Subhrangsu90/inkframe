@@ -1,0 +1,101 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import type { Document } from '@inkframe/contracts';
+import { LibraryStore } from './library-store';
+
+const newDocument = (title: string, minute: number): Document => ({
+  id: crypto.randomUUID(),
+  title,
+  schemaVersion: 1,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: `2026-01-01T00:${String(minute).padStart(2, '0')}:00.000Z`,
+  deletedAt: null,
+});
+
+describe('LibraryStore', () => {
+  let email: string;
+  let answers: (() => object | Promise<object>)[];
+  let store: LibraryStore;
+  const titles = () => store.list('all')?.items.map(({ title }) => title);
+  const page = (...items: Document[]) => ({ items, nextCursor: null });
+
+  beforeEach(() => {
+    email = 'asha@example.test';
+    answers = [];
+    vi.stubGlobal('fetch', async (path: string) => {
+      if (path === '/api/auth/get-session') return Response.json({ user: { name: 'A', email } });
+      return Response.json(await answers.shift()!());
+    });
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    store = TestBed.inject(LibraryStore);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps the list when a refresh fails, and says so', async () => {
+    answers = [
+      () => page(newDocument('Letter', 1)),
+      () => {
+        throw new TypeError('Failed to fetch');
+      },
+    ];
+    await store.refresh('all');
+    await store.refresh('all');
+    expect(titles()).toEqual(['Letter']);
+    expect(store.unreachable()).toBe(true);
+  });
+
+  it('asks again when a change overtook the refresh', async () => {
+    const old = newDocument('Old', 1);
+    const renamed = { ...old, title: 'New', updatedAt: '2026-01-01T00:09:00.000Z' };
+    let answerLate = (_: object) => undefined as void;
+    answers = [
+      () => page(old),
+      () => new Promise<object>((resolve) => (answerLate = resolve)),
+      () => renamed,
+      () => page(renamed),
+    ];
+    await store.refresh('all');
+    const refreshing = store.refresh('all');
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    await store.rename(old.id, 'New');
+    expect(titles()).toEqual(['New']);
+    answerLate(page(old));
+    await refreshing;
+    expect(titles()).toEqual(['New']);
+    expect(answers).toHaveLength(0);
+  });
+
+  it('moves a document between the lists it has loaded', async () => {
+    const [first, second] = [newDocument('First', 1), newDocument('Second', 2)];
+    answers = [
+      () => page(second, first),
+      () => page(),
+      () => ({ ...second, deletedAt: '2026-01-02T00:00:00.000Z' }),
+      () => second,
+    ];
+    await store.refresh('all');
+    await store.refresh('trash');
+    await store.trash(second.id);
+    expect(titles()).toEqual(['First']);
+    expect(store.list('trash')?.items).toHaveLength(1);
+    await store.restore(second.id);
+    expect(titles()).toEqual(['Second', 'First']);
+    expect(store.list('trash')?.items).toHaveLength(0);
+  });
+
+  it("never shows one person's list to the next", async () => {
+    let shownMeanwhile: unknown;
+    answers = [
+      () => page(newDocument('Private', 1)),
+      () => {
+        shownMeanwhile = store.list('all');
+        return page();
+      },
+    ];
+    await store.refresh('all');
+    email = 'ravi@example.test';
+    await store.refresh('all');
+    expect(shownMeanwhile).toBeNull();
+    expect(titles()).toEqual([]);
+  });
+});

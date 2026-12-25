@@ -63,7 +63,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 - [x] Collaboration endpoint on the server: single-use token, access checks, loading, live editing, size limits
 - [x] Write queue and the `document_updates` table; live editing stores every edit through it
-- [x] The editor page edits the live document, with a development-only page (`/dev`) for signing in until step 8
+- [x] The editor page edits the live document, with a development-only page for signing in, since replaced by the screens of step 8
 - [x] Save confirmations, sent only after the database write; the app shows "Saved" only after one
 - [x] Connection-loss rules: "Offline" and its banner after 5 seconds, typing goes on, a warning before leaving with unsaved edits. The 10-minute reminder, "Download a copy" and the expired-session window are in Phase 2
 - [x] Background job that merges updates and refreshes the JSON copy; an invalid document is held back with its edits kept, and the worker looks for missed ones every minute
@@ -84,7 +84,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [ ] Tokens mapped to Angular Material, with the first screen that uses it
 - [ ] Six key screens in both themes
   - [x] Sign-in: create an account, verify, sign in, reset the password (Google follows with its keys, the email link in Phase 2)
-  - [ ] Library
+  - [x] Library: all documents, trash, new, rename, restore, grid and list, phone layout. Typing in a document updates its "Edited" time. Search, sorting, folders, templates and deleting for good follow in Phase 2
   - [ ] Editor
   - [ ] Share dialog
   - [ ] Page setup
@@ -127,7 +127,7 @@ After the gate:
 ## Phase 2: Documents
 
 - [ ] Library, folders, templates, trash
-- [ ] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
+- [x] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
 - [ ] Accounts, settings, deletion, export
 - [ ] Save status, recovery, sessions
 - [ ] Offline editing in an open tab

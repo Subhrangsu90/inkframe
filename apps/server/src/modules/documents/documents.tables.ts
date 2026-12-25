@@ -22,7 +22,7 @@ const isOwner = sql`owner_id = ${currentUserId}`;
  * One row for each document. The text itself is stored apart from it (product
  * plan, section 4.6). Privileges are granted in the migration: `inkframe_app`
  * can't delete rows or change an owner, and `inkframe_system` can only read and
- * raise the schema version.
+ * change the schema version and the time of the last edit.
  */
 const documents = pgTable(
   'documents',

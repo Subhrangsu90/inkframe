@@ -50,6 +50,13 @@
       "when": 1798070080624,
       "tag": "0006_schema_version_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798159601659,
+      "tag": "0007_documents_last_edited",
+      "breakpoints": true
     }
   ]
 }

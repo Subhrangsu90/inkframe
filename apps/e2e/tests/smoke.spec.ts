@@ -9,7 +9,7 @@ test('the app loads', async ({ page }) => {
 });
 
 // U4 and PLT-02: no tracking and no third-party requests. Add every new page here.
-const pages = ['/', '/dev', '/signin', '/signup', '/reset'];
+const pages = ['/', '/docs', '/docs/trash', '/signin', '/signup', '/reset'];
 
 // The design tokens (product plan, 7.1): --if-desk and --if-text in each theme.
 for (const [theme, desk, text] of [

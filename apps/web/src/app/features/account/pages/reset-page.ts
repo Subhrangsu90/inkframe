@@ -1,18 +1,18 @@
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { focusFirstError } from '../../../shared/forms';
 import { Button } from '../../../shared/ui/button';
 import { Field } from '../../../shared/ui/field';
 import {
   askAuth,
   emailRules,
-  focusFirstError,
   newPasswordRules,
   PASSWORD_HELP,
   passwordRefusal,
 } from '../account-form';
 import { AccountFrame } from '../account-frame';
-import { FormError } from '../form-error';
+import { FormError } from '../../../shared/ui/form-error';
 
 type Step = 'ask' | 'sent' | 'choose' | 'expired';
 

@@ -111,6 +111,33 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('storing edits in Postgres', () 
     ]);
   });
 
+  it('notes when a document was last edited, but not for every key', async () => {
+    const id = await newDocument();
+    const { append } = createCollabRepository(system);
+    const edit = { userId: alice, update: Uint8Array.of(1) };
+    const setTime = (ago: string) =>
+      tableOwner
+        .update(documents)
+        .set({ updatedAt: sql`now() - ${ago}::interval` })
+        .where(eq(documents.id, id));
+    const secondsAgo = async () => {
+      const [row] = await tableOwner
+        .select({ seconds: sql<number>`extract(epoch from now() - updated_at)::float` })
+        .from(documents)
+        .where(eq(documents.id, id));
+      return row!.seconds;
+    };
+
+    await setTime('1 hour');
+    await append(id, [edit]);
+    expect(await secondsAgo()).toBeLessThan(4);
+
+    await setTime('4 seconds');
+    await append(id, [edit]);
+    expect(await secondsAgo()).toBeGreaterThanOrEqual(4);
+    expect(await stored(id)).toHaveLength(2);
+  });
+
   it('has committed an edit by the time it counts as saved', async () => {
     const id = await newDocument();
     const queue = createWriteQueue({ store: createCollabRepository(system).append, intervalMs: 5 });

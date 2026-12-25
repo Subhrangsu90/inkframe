@@ -22,12 +22,7 @@ const securityPolicy = [
 
 export const config = {
   framework: null,
-  buildCommand: [
-    'pnpm ng build web',
-    `--define LIVE_SERVER="'${liveServer}'"`,
-    // Staging has no library yet (Phase 0, step 8).
-    '--define SHOW_DEV_PAGE=true',
-  ].join(' '),
+  buildCommand: ['pnpm ng build web', `--define LIVE_SERVER="'${liveServer}'"`].join(' '),
   outputDirectory: 'dist/web/browser',
   // Sign-in and the live connection accept only the main address.
   git: { deploymentEnabled: { '*': false, main: true } },
@@ -66,6 +61,6 @@ export const config = {
     },
     { handle: 'filesystem' },
     // Pages that exist only in the browser.
-    { src: '/(?:doc/[^/]+|dev|signin|signup|reset)', dest: '/index.csr.html' },
+    { src: '/(?:docs|docs/trash|doc/[^/]+|signin|signup|reset)', dest: '/index.csr.html' },
   ],
 };

@@ -1,6 +1,6 @@
 import { SCHEMA_VERSION } from '@inkframe-ui/model';
 import { createYDoc, migrateYDoc } from '@inkframe-ui/model/ydoc';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, lt, sql } from 'drizzle-orm';
 import { applyUpdate, encodeStateAsUpdate, encodeStateVector } from 'yjs';
 import type { Db, Tx } from '../../common/config/db';
 import { documents } from '../documents/documents.tables';
@@ -61,14 +61,28 @@ const loadUpdates = async (db: Db | Tx, documentId: string): Promise<Uint8Array[
 /** `db` is connected as `inkframe_system`. */
 const createCollabRepository = (db: Db, schema: Schema = { version: SCHEMA_VERSION }) => ({
   /**
-   * Stores the updates in the order given. One statement, so either all of them
-   * are stored or none.
+   * Stores the updates in the order given, and notes when the document was last
+   * edited. One statement, so either all of it is stored or none. While someone
+   * types, the time is written only every few seconds.
    */
   append: async (documentId: string, updates: NewUpdate[]): Promise<void> => {
     try {
+      const added = db.$with('added').as(
+        db
+          .insert(documentUpdates)
+          .values(updates.map(({ userId, update }) => ({ documentId, userId, update })))
+          .returning({ seq: documentUpdates.seq }),
+      );
       await db
-        .insert(documentUpdates)
-        .values(updates.map(({ userId, update }) => ({ documentId, userId, update })));
+        .with(added)
+        .update(documents)
+        .set({ updatedAt: sql`now()` })
+        .where(
+          and(
+            eq(documents.id, documentId),
+            lt(documents.updatedAt, sql`now() - interval '5 seconds'`),
+          ),
+        );
     } catch (error) {
       if (isDocumentGone(error)) throw new DocumentGoneError();
       throw error;
