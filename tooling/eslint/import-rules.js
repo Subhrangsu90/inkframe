@@ -43,7 +43,7 @@ const areas = {
   },
   // Everything outside /collab stays free of Yjs (product plan, section 8).
   'editor without /collab': {
-    files: ['packages/editor/{core,src}/**'],
+    files: ['packages/editor/{core,src,toolbar}/**'],
     allowed: ['@inkframe-ui/model', '@inkframe-ui/convert', '@inkframe-ui/editor'],
     isPackage: true,
     banned: [

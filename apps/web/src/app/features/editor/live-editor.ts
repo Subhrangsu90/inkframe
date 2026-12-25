@@ -7,6 +7,7 @@ import {
   input,
   linkedSignal,
   signal,
+  viewChild,
   type OnDestroy,
   type OnInit,
 } from '@angular/core';
@@ -14,6 +15,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@inkframe-ui/editor';
 import { collaboration } from '@inkframe-ui/editor/collab';
 import { DEFAULT_EXTENSIONS, type EditorExtension } from '@inkframe-ui/editor/core';
+import { Toolbar } from '@inkframe-ui/editor/toolbar';
 import { LiveDocument, type DocumentProblem } from '../../core/documents/live-document';
 import type { SaveStatus as Status } from '../../core/documents/save-tracker';
 import { Banner } from '../../shared/ui/banner';
@@ -33,7 +35,7 @@ const problems: Record<DocumentProblem, string> = {
 /** One document in the editor: the title bar, and the page on the desk. */
 @Component({
   selector: 'if-live-editor',
-  imports: [Banner, Button, DocumentTitle, Editor, Icon, RouterLink, SaveStatus],
+  imports: [Banner, Button, DocumentTitle, Editor, Icon, RouterLink, SaveStatus, Toolbar],
   template: `
     <header
       class="flex h-(--if-size-titlebar) shrink-0 items-center gap-2 border-b border-line bg-panel px-3 max-md:h-12 max-md:gap-1 max-md:px-1"
@@ -56,6 +58,10 @@ const problems: Record<DocumentProblem, string> = {
         <if-save-status class="max-md:pr-2" [status]="shownStatus()" />
       }
     </header>
+
+    @if (showToolbar()) {
+      <ink-toolbar [service]="editor()?.service" />
+    }
 
     @if (banner(); as banner) {
       <if-banner
@@ -117,6 +123,12 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   /** The document has content this version doesn't know, from the start. */
   protected readonly cannotShow = signal(false);
+
+  protected readonly editor = viewChild(Editor);
+  /** Also while the document opens, so the page doesn't jump. */
+  protected readonly showToolbar = computed(
+    () => !this.doc.viewOnly() && (!!this.editor() || !this.banner()),
+  );
 
   protected readonly renameProblem = signal('');
   protected readonly shownStatus = computed(() =>

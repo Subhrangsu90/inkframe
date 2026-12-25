@@ -171,6 +171,7 @@ test('an older app is asked to reload, and may copy what is not saved first', as
   await expect(status).toHaveText('Not saved');
   await expect(editor).toHaveText('Saved. Only here.');
   await expect(editor).toHaveAttribute('contenteditable', 'false');
+  await expect(page.getByRole('button', { name: 'Bold' })).toBeDisabled();
 
   page.on('dialog', (dialog) => void dialog.accept());
   await banner.getByRole('button', { name: 'Reload' }).click();
@@ -248,8 +249,8 @@ test('a click on the empty part of the page starts typing there', async ({ page 
   expect(Math.round(page1.width)).toBe(794);
   await page.mouse.click(page1.x + page1.width / 2, page1.y + 500);
   await page.keyboard.type('Here');
-  // The desk above the page stays in view: 24 px under the title bar.
-  expect((await editor.boundingBox())!.y).toBe(52 + 24);
+  // The desk above the page stays in view: 24 px under the title bar and the toolbar.
+  expect((await editor.boundingBox())!.y).toBe(52 + 48 + 24);
   await expect(editor).toHaveText('Here');
 });
 

@@ -1,7 +1,7 @@
-import { createExtension, type EditorExtension } from '@inkframe-ui/editor/core';
+import { createExtension, historyButtons, type EditorExtension } from '@inkframe-ui/editor/core';
 import { getBody, type YDoc } from '@inkframe-ui/model/ydoc';
 import { Plugin, type Command, type PluginView } from 'prosemirror-state';
-import { redo, undo, ySyncPlugin, yUndoPlugin } from 'y-prosemirror';
+import { redo, redoCommand, undo, undoCommand, ySyncPlugin, yUndoPlugin } from 'y-prosemirror';
 import type { Transaction } from 'yjs';
 import { changesAreKnown, isKnownFragment } from './unknown-content';
 
@@ -39,6 +39,7 @@ export const collaboration = (
     shortcuts: { 'Mod-z': undoKey, 'Mod-y': redoKey, 'Shift-Mod-z': redoKey },
     // The undo plugin reads the sync plugin's state, so sync comes first.
     plugins: () => [guardedSyncPlugin(ydoc, onUnknownContent), lastingUndoPlugin()],
+    toolbar: historyButtons(undoCommand, redoCommand),
   });
 
 /**

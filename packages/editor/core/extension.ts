@@ -2,6 +2,7 @@ import type { MarkSpec, NodeSpec, Schema } from 'prosemirror-model';
 import type { InputRule } from 'prosemirror-inputrules';
 import type { Command, Plugin } from 'prosemirror-state';
 import type { NodeViewConstructor } from 'prosemirror-view';
+import type { ToolbarButton } from './toolbar-button';
 
 /**
  * One feature of the editor. Extensions run in the order they are listed.
@@ -37,6 +38,9 @@ export interface EditorExtension {
 
   /** How nodes are drawn. The first extension that draws a node wins. */
   readonly nodeViews?: Readonly<Record<string, NodeViewConstructor>>;
+
+  /** Buttons for `<ink-toolbar>`. */
+  readonly toolbar?: readonly ToolbarButton[];
 }
 
 /** Checks an extension's type where it is written. */

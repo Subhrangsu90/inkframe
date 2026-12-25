@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: the toolbar and menus, then the rest of the formatting. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: the floating and slash menus, then the rest of the formatting. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -106,11 +106,14 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 ## Phase 1: Editor
 
-- [x] Extension system: content, shortcuts, input rules, plugins and node views, also with two people editing ([decision 0010](decisions/0010-editor-extensions.md)). Menu items join it with the menus
+- [x] Extension system: content, shortcuts, input rules, plugins and node views, also with two people editing ([decision 0010](decisions/0010-editor-extensions.md)). Slash and floating menu items join it with those menus
 - [x] The third version guard: an editor that meets content it doesn't know stops and leaves it untouched ([decision 0011](decisions/0011-unknown-content.md))
-- [ ] Toolbar, floating menu, slash menu
+- [x] Toolbar with undo, redo and the five text formats; one row that scrolls when it is too narrow
+- [ ] "More tools" menu for toolbar items that don't fit, once there are enough items
+- [ ] Floating menu, slash menu
 - [ ] Design tokens mapped to Angular Material, with the first screen that uses it
 - [x] Bold, italic, underline, strikethrough and inline code, with shortcuts and Markdown (TXT-01); document format version 2
+- [ ] Typing over the whole document after Ctrl+A keeps the format, as in Word
 - [ ] The rest of text and paragraph formatting (TXT-02 to TXT-09, PAR-01 to PAR-03)
 - [ ] Lists, code, callouts
 - [ ] Tables

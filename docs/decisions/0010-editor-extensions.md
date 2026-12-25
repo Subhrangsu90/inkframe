@@ -15,4 +15,5 @@
 
 - Content that only an extension defines works in an editor of its own, not in Inkframe's documents: the server checks those against `model` and holds back a merge with unknown content.
 - ProseMirror restarts every plugin when the list changes. y-prosemirror's undo stops for good when that happens, so `/collab` starts it only once. Check this again when y-prosemirror is updated; `collaboration.spec.ts` covers it.
-- Toolbar, slash and floating menu items join the extension object together with those menus, and so does `EditorHooks`, the way for a plugin to reach Angular.
+- An extension lists its toolbar buttons itself, so `<ink-toolbar>` always fits the editor it belongs to, and undo works the same with and without Yjs. A button's command is also called without `dispatch`, to see whether it applies, and must change nothing then.
+- Slash and floating menu items join the extension object together with those menus, and so does `EditorHooks`, the way for a plugin to reach Angular.

@@ -13,6 +13,7 @@
     ".": "./src/public-api.ts",
     "./collab": "./collab/public-api.ts",
     "./core": "./core/public-api.ts",
+    "./toolbar": "./toolbar/public-api.ts",
     "./styles/*": "./styles/*"
   },
   "dependencies": {

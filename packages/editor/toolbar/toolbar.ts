@@ -1,0 +1,164 @@
+import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { TOOLBAR_GROUPS, type EditorService, type ToolbarButton } from '@inkframe-ui/editor/core';
+import { ariaShortcut, shortcutText } from './shortcut';
+
+/**
+ * The formatting bar. It shows the buttons of the editor's extensions, and is
+ * empty while there is no editor. Pressing a button keeps the selection.
+ */
+@Component({
+  selector: 'ink-toolbar',
+  template: `
+    @for (group of groups(); track group[0].name; let first = $first) {
+      @if (!first) {
+        <span class="line" role="separator" aria-orientation="vertical"></span>
+      }
+      @for (button of group; track button.name) {
+        <button
+          type="button"
+          [tabIndex]="button.name === tabStop() ? 0 : -1"
+          [title]="button.title"
+          [attr.aria-label]="button.label"
+          [attr.aria-keyshortcuts]="button.keys"
+          [attr.aria-pressed]="button.isActive ? isActive(button) : null"
+          [attr.aria-disabled]="service()?.can(button.command) ? null : true"
+          (focus)="focused.set(button.name)"
+          (mousedown)="$event.preventDefault()"
+          (click)="press(button, $event)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="button.icon" /></svg>
+        </button>
+      }
+    }
+  `,
+  styles: `
+    :host {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 2px;
+      height: var(--if-size-toolbar);
+      padding: 0 var(--if-space-3);
+      border-bottom: 1px solid var(--if-line);
+      background: var(--if-panel);
+      /* One row that scrolls, never a second row. */
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    button {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--if-size-control);
+      height: var(--if-size-control);
+      padding: 0;
+      border: 0;
+      border-radius: var(--if-radius-control);
+      background: transparent;
+      color: var(--if-text);
+      cursor: pointer;
+    }
+    button:hover {
+      background: var(--if-hover);
+    }
+    button[aria-pressed='true'] {
+      background: var(--if-accent-soft);
+      color: var(--if-accent-text);
+    }
+    button[aria-disabled] {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    /* Inside the button, because a scrolling row cuts off what is outside. */
+    button:focus-visible {
+      outline: 2px solid var(--if-accent-text);
+      outline-offset: -2px;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .line {
+      flex: none;
+      width: 1px;
+      height: 20px;
+      margin: 0 var(--if-space-1);
+      background: var(--if-line);
+    }
+    @media (pointer: coarse), (width < 768px) {
+      :host {
+        padding: 0 var(--if-space-1);
+      }
+      button {
+        width: var(--if-size-touch);
+        height: var(--if-size-touch);
+      }
+    }
+  `,
+  host: {
+    role: 'toolbar',
+    'aria-label': 'Formatting',
+    '(keydown)': 'move($event)',
+  },
+})
+export class Toolbar {
+  /** The `service` of the `<ink-editor>` this bar belongs to. */
+  readonly service = input<EditorService | null | undefined>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  protected readonly groups = computed(() => {
+    const buttons = (this.service()?.extensions() ?? [])
+      .flatMap((extension) => extension.toolbar ?? [])
+      .map((button) => ({
+        ...button,
+        title: button.shortcut
+          ? `${button.label} (${shortcutText(button.shortcut)})`
+          : button.label,
+        keys: button.shortcut ? ariaShortcut(button.shortcut) : null,
+      }));
+    return TOOLBAR_GROUPS.map((group) => buttons.filter((button) => button.group === group)).filter(
+      (group) => group.length,
+    );
+  });
+
+  /** Tab stops once in the bar: at the button that had the focus last. */
+  protected readonly focused = signal('');
+  protected readonly tabStop = computed(() => {
+    const names = this.groups().flatMap((group) => group.map((button) => button.name));
+    return names.includes(this.focused()) ? this.focused() : names[0];
+  });
+
+  protected isActive(button: ToolbarButton): boolean {
+    const state = this.service()?.state();
+    return !!state && !!button.isActive?.(state);
+  }
+
+  protected press(button: ToolbarButton, event: MouseEvent): void {
+    const service = this.service();
+    // A click has a count, a key press has none. With the keyboard the focus stays
+    // here, so that several buttons can be pressed in a row.
+    if (service?.run(button.command) && event.detail > 0) service.focus();
+  }
+
+  protected move(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    const buttons = [...this.host.nativeElement.querySelectorAll('button')];
+    const at = buttons.findIndex((button) => button === event.target);
+    const next = {
+      ArrowRight: (at + 1) % buttons.length,
+      ArrowLeft: (at - 1 + buttons.length) % buttons.length,
+      Home: 0,
+      End: buttons.length - 1,
+    }[event.key];
+    if (at < 0 || next === undefined) return;
+    event.preventDefault();
+    buttons[next].focus();
+  }
+}

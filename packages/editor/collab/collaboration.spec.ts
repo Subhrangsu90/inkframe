@@ -121,6 +121,22 @@ describe('collaboration', () => {
     expect(paragraphs(a.view)).toEqual(['mine theirs']);
   });
 
+  it('has toolbar buttons that know whether there is something to undo or redo', () => {
+    const { ydoc, view } = open();
+    const [undo, redo] = collaboration(ydoc).toolbar!.map(({ command }) => command);
+    const can = () => [undo(view.state), redo(view.state)];
+    expect(can()).toEqual([false, false]);
+    typeAtStart(view, 'a');
+    expect(can()).toEqual([true, false]);
+    // Asking must not undo anything.
+    expect(paragraphs(view)).toEqual(['a']);
+    undo(view.state, view.dispatch, view);
+    expect(paragraphs(view).join('')).toBe('');
+    expect(can()).toEqual([false, true]);
+    redo(view.state, view.dispatch, view);
+    expect(paragraphs(view)).toEqual(['a']);
+  });
+
   it('handles the undo and redo keys even with nothing to undo', () => {
     const { view } = open();
     expect(press(view, 'z')).toBe(true);

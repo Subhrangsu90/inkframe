@@ -69,7 +69,7 @@ export class Editor {
 
     // ProseMirror needs a browser, so nothing here runs during server rendering.
     afterNextRender(() => {
-      const { schema, plugins } = (this.setup = createSetup(this.extensions()));
+      const { schema, plugins, made } = (this.setup = createSetup(this.extensions()));
       this.view = new EditorView(host.nativeElement, {
         state: EditorState.create({ schema, plugins: [...plugins] }),
         plugins: [this.service.connect(this.readOnly)],
@@ -82,6 +82,7 @@ export class Editor {
           'aria-label': this.label(),
         }),
       });
+      this.service.use(made.keys());
     });
     // ProseMirror asks for `editable` again only when its props are set.
     effect(() => {
@@ -106,6 +107,7 @@ export class Editor {
     if (state) {
       this.setup = next;
       view.updateState(state);
+      this.service.use(next.made.keys());
     } else if (isDevMode()) {
       console.warn('The document still needs a removed extension, so the old list stays.');
     }

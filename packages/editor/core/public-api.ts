@@ -19,3 +19,9 @@ export {
 } from './extensions/formatting/formatting';
 export { history } from './extensions/history/history';
 export { changeSetup, createSetup, type EditorSetup } from './setup';
+export {
+  historyButtons,
+  TOOLBAR_GROUPS,
+  type ToolbarButton,
+  type ToolbarGroup,
+} from './toolbar-button';

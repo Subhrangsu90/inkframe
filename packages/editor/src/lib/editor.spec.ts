@@ -57,6 +57,18 @@ describe('Editor', () => {
       expect(service.can(write('Hi'))).toBe(false);
     });
 
+    it('knows which extensions are at work, also after the list changes', async () => {
+      const { fixture } = await render();
+      const { service } = fixture.componentInstance;
+      expect(service.extensions()).toEqual(DEFAULT_EXTENSIONS);
+      const other = createExtension({ name: 'other', replaces: ['history'] });
+      fixture.componentRef.setInput('extensions', [...DEFAULT_EXTENSIONS, other]);
+      await fixture.whenStable();
+      expect(service.extensions()).toEqual([...DEFAULT_EXTENSIONS.slice(1), other]);
+      fixture.destroy();
+      expect(service.extensions()).toEqual([]);
+    });
+
     it('changes nothing while the editor is read-only', async () => {
       const { fixture } = await render();
       const { service } = fixture.componentInstance;

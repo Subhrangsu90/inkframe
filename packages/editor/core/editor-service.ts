@@ -2,6 +2,7 @@ import { Injectable, signal, type Signal } from '@angular/core';
 import type { Command, EditorState } from 'prosemirror-state';
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import type { EditorExtension } from './extension';
 
 /**
  * Reads one editor and sends it commands. Each `<ink-editor>` has its own, as
@@ -13,6 +14,11 @@ export class EditorService {
     null,
   );
   private readonly current = signal<EditorState | null>(null);
+
+  private readonly used = signal<readonly EditorExtension[]>([]);
+
+  /** The extensions at work, without those that another one replaces. */
+  readonly extensions = this.used.asReadonly();
 
   /** What ProseMirror holds now, or null while there is no editor, as on the server. */
   readonly state = this.current.asReadonly();
@@ -33,6 +39,16 @@ export class EditorService {
     return command(state, undefined, connection.view);
   }
 
+  /** Puts the cursor back where it was in the text. */
+  focus(): void {
+    this.connection()?.view.focus();
+  }
+
+  /** @internal */
+  use(extensions: Iterable<EditorExtension>): void {
+    this.used.set([...extensions]);
+  }
+
   /** @internal For `<ink-editor>`: the view plugin that reports each new state. */
   connect(readOnly: Signal<boolean>): Plugin {
     return new Plugin({
@@ -48,5 +64,6 @@ export class EditorService {
   disconnect(): void {
     this.connection.set(null);
     this.current.set(null);
+    this.used.set([]);
   }
 }
