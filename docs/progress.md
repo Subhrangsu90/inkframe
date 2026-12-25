@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: paste cleanup and the status bar. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Next: faster opening of documents, then the Phase 1 gate. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-25
 
 | Phase | Status |
@@ -129,13 +129,13 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Images from this device, the clipboard, a drag or the web, with upload, retry, size, description, caption and a larger view (BLK-06); document format version 9 ([decision 0019](decisions/0019-images.md))
 - [ ] A bucket for staging, before images reach `main` ([staging.md](staging.md), step 8)
 - [x] Find and replace: match case, all matches marked, replace one or all in one step to undo (EDT-05) ([decision 0020](decisions/0020-find-and-replace.md))
-- [ ] Paste cleanup (also indent and line spacing from other programs), status bar
+- [x] Paste cleanup for Word, Excel, Google Docs and Sheets, VS Code and web pages (EDT-06), and a status bar with words, characters and reading time (EDT-07) ([decision 0021](decisions/0021-paste-cleanup-and-status-bar.md))
 
 **Gate**
 
 - [ ] Every feature passes its tests alone and with two people editing at once
 - [ ] Typing stays under 16 ms per key on a 5,000-word document
-- [ ] Paste tests use real clipboard captures
+- [ ] Paste tests use real clipboard captures. Now they use HTML that Word and Excel saved, and samples written by hand for the others
 
 After the gate:
 

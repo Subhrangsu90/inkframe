@@ -86,6 +86,7 @@ export { indentItem, list, outdentItem, toggleList, toggleTask } from './extensi
 export { setAlignment, textAlign } from './extensions/paragraph/alignment';
 export { decreaseIndent, increaseIndent, indent } from './extensions/paragraph/indent';
 export { lineSpacings, setLineSpacing } from './extensions/paragraph/line-spacing';
+export { pasteCleanup } from './extensions/paste/paste';
 export { placeholder } from './extensions/placeholder/placeholder';
 export type { Match, SearchQuery } from './extensions/search/finder';
 export { search, searchShortcuts } from './extensions/search/search';
@@ -125,6 +126,7 @@ export {
 } from './extensions/table/table';
 export { changeSetup, createSetup, type EditorSetup } from './setup';
 export type { SlashItem } from './slash-item';
+export { countSelected, countText, type TextCount } from './text-count';
 export { asOwnUndoStep, isOwnUndoStep } from './undo-step';
 export {
   historyButtons,

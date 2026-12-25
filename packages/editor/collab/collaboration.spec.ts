@@ -967,6 +967,31 @@ describe('collaboration', () => {
       expect(a.view.dom.querySelector('figure')?.dataset['state']).toBe('sending');
     });
 
+    it('what one person pastes and what another types at the same moment both stay', () => {
+      const a = open(createYDoc(), DEFAULT_EXTENSIONS);
+      const b = open(createYDoc(), DEFAULT_EXTENSIONS);
+      typeAtStart(a.view, 'start');
+      sync(a.ydoc, b.ydoc);
+      const { view } = a;
+      // The simulated browser has none.
+      globalThis.ClipboardEvent ??= class extends Event {} as unknown as typeof ClipboardEvent;
+      view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+      const item = (text: string, level: number) =>
+        `<p style='mso-list:l0 level${level} lfo1'><span style='mso-list:Ignore'>·</span>${text}</p>`;
+      view.pasteHTML(
+        `<p class=MsoNormal>and</p>${item('one', 1)}${item('two', 2)}<table><tr><td>cell</td></tr></table>`,
+      );
+      typeAtStart(b.view, 'We ');
+      sync(a.ydoc, b.ydoc);
+      for (const { view, stops } of [a, b]) {
+        expect(view.state.doc.textContent).toBe('We startandonetwocell');
+        expect(view.state.doc.child(1).type.name).toBe('list');
+        view.state.doc.check();
+        expect(stops).not.toContain(true);
+      }
+      expect(b.view.state.doc.toJSON()).toEqual(view.state.doc.toJSON());
+    });
+
     it('random edits by two people always end the same, and valid', () => {
       const { a, b } = both('Some words to begin with', withImages);
       // Images don't live long among these commands, so some begin with a caption.

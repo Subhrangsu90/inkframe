@@ -9,14 +9,14 @@ export const insertDivider: Command = outsideCells((state, dispatch) => {
   const tr = state.tr.deleteSelection();
   const { $from } = tr.selection;
   if (!$from.parent.isTextblock) return false;
+  // Before the split: a caption can't be split.
+  const place = $from.index(-1);
+  if (!$from.node(-1).canReplaceWith(place, place, divider)) return false;
   if ($from.parentOffset > 0) {
     const atEnd = $from.parentOffset === $from.parent.content.size;
     tr.split($from.pos, 1, atEnd ? [{ type: paragraph }] : undefined);
   }
-  const { $from: $below } = tr.selection;
-  const index = $below.index(-1);
-  if (!$below.node(-1).canReplaceWith(index, index, divider)) return false;
-  dispatch?.(tr.insert($below.before(), divider.create()).scrollIntoView());
+  dispatch?.(tr.insert(tr.selection.$from.before(), divider.create()).scrollIntoView());
   return true;
 });
 

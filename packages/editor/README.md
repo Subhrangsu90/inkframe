@@ -26,13 +26,13 @@ export class Letter {
 }
 ```
 
-| Entry point                | Holds                                                                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@nib0-ui/editor`          | `<nib-editor>`                                                                                                                                                            |
-| `@nib0-ui/editor/core`     | Extensions and `EditorService`                                                                                                                                            |
-| `@nib0-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                                                                                                                              |
-| `@nib0-ui/editor/toolbar`  | `<nib-toolbar [service]="editor.service" />`, `<nib-find-bar>`, `<nib-floating-menu>`, `<nib-slash-menu>`, `<nib-link-menu>`, `<nib-table-tools>` and `<nib-image-tools>` |
-| `@nib0-ui/editor/styles/*` | Design tokens, fonts and text styles                                                                                                                                      |
+| Entry point                | Holds                                                                                                                                                                                         |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@nib0-ui/editor`          | `<nib-editor>`                                                                                                                                                                                |
+| `@nib0-ui/editor/core`     | Extensions and `EditorService`                                                                                                                                                                |
+| `@nib0-ui/editor/collab`   | `collaboration(ydoc)`: live editing with Yjs                                                                                                                                                  |
+| `@nib0-ui/editor/toolbar`  | `<nib-toolbar [service]="editor.service" />`, `<nib-find-bar>`, `<nib-floating-menu>`, `<nib-slash-menu>`, `<nib-link-menu>`, `<nib-table-tools>`, `<nib-image-tools>` and `<nib-status-bar>` |
+| `@nib0-ui/editor/styles/*` | Design tokens, fonts and text styles                                                                                                                                                          |
 
 Images need a place for their files, so they are not in `DEFAULT_EXTENSIONS`. Add `images(store)` with an `ImageStore` of your own.
 

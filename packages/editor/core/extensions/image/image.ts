@@ -17,6 +17,7 @@ import type { ImageStore } from './image-store';
 import { ImageUploads } from './image-uploads';
 import { imageView } from './image-view';
 import { openImageViewer } from './image-viewer';
+import { PastedImages } from './pasted-images';
 
 export interface ImagesOptions {
   /**
@@ -44,6 +45,7 @@ const frameOf = ({ target }: Event): Element | null =>
 
 function uploadsPlugin(store: ImageStore, { onUnfinished }: ImagesOptions): Plugin<ImagesState> {
   const uploads = new ImageUploads(store);
+  const pasted = new PastedImages((source, id) => uploads.add(source, id));
   return new Plugin<ImagesState>({
     key: imagesKey,
     state: {
@@ -98,6 +100,11 @@ function uploadsPlugin(store: ImageStore, { onUnfinished }: ImagesOptions): Plug
         if (node.type.name !== 'image' || !frameOf(event) || !view.editable) return false;
         openImageViewer(view, pos);
         return true;
+      },
+      transformPastedHTML: (html) => pasted.read(html),
+      transformPasted(slice) {
+        pasted.send(slice);
+        return slice;
       },
       handlePaste(view, event) {
         const files = pastedFiles(event);

@@ -24,6 +24,7 @@ The app gives `images(store)` an `ImageStore` with `upload`, `copy`, `url` and `
 ## Tools
 
 - The design system has no image yet. The tools follow the link menu and the table tools: a row beside the selected image, and a form for the description and for a new image. The larger view fills the window with the color of the desk.
+- Pictures in text from Google Docs are kept too ([decision 0021](0021-paste-cleanup-and-status-bar.md)).
 - With the keyboard, the arrow keys stop at an image, and Tab then goes to its tools, or to "Try again" when it failed.
 
 ## Known limits

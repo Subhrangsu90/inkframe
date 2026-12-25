@@ -6,6 +6,7 @@ import {
   editCaption,
   images,
   ImageStoreError,
+  insertDivider,
   insertImages,
   isAddingImage,
   resizeImage,
@@ -32,6 +33,8 @@ const settle = () => new Promise((done) => setTimeout(done));
 describe('images', () => {
   const cleanups: (() => void)[] = [];
   beforeAll(() => {
+    // The simulated browser has none.
+    globalThis.ClipboardEvent ??= class extends Event {} as unknown as typeof ClipboardEvent;
     Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
     Range.prototype.getBoundingClientRect = () => new DOMRect();
     URL.createObjectURL = vi.fn(() => 'blob:preview');
@@ -465,6 +468,15 @@ describe('images', () => {
       expect(view.state.selection.from).toBe(8);
     });
 
+    it('has no divider, and the toolbar can ask', () => {
+      const { run, at, shape } = open([image({}, caption('Cat')), p('b')]);
+      for (const pos of [2, 3, 5]) {
+        at(pos);
+        expect(run(insertDivider)).toBe(false);
+      }
+      expect(shape()).toBe('image+:Cat paragraph:b');
+    });
+
     it('is removed with Backspace when it is empty, and kept when it is not', () => {
       const empty = open([image({}, caption()), p('b')]);
       empty.at(2);
@@ -570,6 +582,41 @@ describe('images', () => {
       expect(paste(view, data([file()], '', '<p>Budget</p>'))).toBe(false);
       expect(paste(view, data([]))).toBe(false);
       expect(shape()).toBe('paragraph');
+    });
+
+    it('sends the pictures in text from Google Docs, and shows them at once', () => {
+      const { view, calls, shape, block } = open([p()]);
+      const google = 'https://lh7-rt.googleusercontent.com/docsz/a?key=b';
+      const picture = (src: string) => `<span><img src="${src}" width="301" height="9"></span>`;
+      view.pasteHTML(
+        `<b id="docs-internal-guid-1"><p>one${picture('data:image/png;base64,AAAA')}</p>
+<p>two${picture(google)}${picture('data:image/png;base64,?')}</p></b>`,
+      );
+      expect(shape()).toBe('paragraph:one image paragraph:two image');
+      expect(calls.map(({ id }) => id)).toEqual([idOf(view), idOf(view, 1)]);
+      const [first, second] = calls;
+      expect(first!.what).toMatchObject({ type: 'image/png', size: 3 });
+      expect(second!.what).toBe(google);
+      expect(block(0).querySelector('img')!.src).toBe('blob:preview');
+      // The store has no file yet, so it isn't asked for one.
+      expect(block(1).querySelector('img')!.hasAttribute('src')).toBe(false);
+      expect(view.state.doc.child(1).attrs['width']).toBe(50.1);
+    });
+
+    it('sends nothing for a picture that does not stay', () => {
+      const { view, calls } = open([p()]);
+      view.someProp('transformPastedHTML', (read) => {
+        read(
+          '<b id="docs-internal-guid-1"><img data-copy-from="data:image/png;base64,AAAA"></b>',
+          view,
+        );
+      });
+      view.pasteHTML('<p>text</p>');
+      // Nor for a page that knows how nib0 marks them.
+      const forged = '<img data-copy-from="https://evil.example/a.png">';
+      view.pasteHTML(`<p>a${forged}</p>`);
+      view.pasteHTML(`<p data-pm-slice="0 0 []">b${forged}</p>`);
+      expect(calls).toEqual([]);
     });
 
     it('adds a dropped file between the blocks where it was dropped', () => {

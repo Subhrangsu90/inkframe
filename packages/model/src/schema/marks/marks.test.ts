@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { validateDocument } from '../../validate';
-import { nearestTextColor, TEXT_COLOR_VALUES, TEXT_COLORS } from './colors';
+import {
+  isDarkColor,
+  nearestHighlight,
+  nearestTextColor,
+  TEXT_COLOR_VALUES,
+  TEXT_COLORS,
+} from './colors';
 import { isSafeHref, toSafeHref } from './link';
 
 const withMark = (type: string, attrs: object) =>
@@ -87,4 +93,27 @@ test.each<[string, object, boolean]>([
   ['text_color', { color: 'toString' }, false],
 ])('%s with %j is valid: %s', (type, attrs, valid) => {
   expect(withMark(type, attrs)).toBe(valid);
+});
+
+describe('the background of pasted text', () => {
+  test.each([
+    ['yellow', 'yellow'],
+    ['#ffff00', 'yellow'],
+    ['lime', 'green'],
+    ['aqua', 'teal'],
+    ['fuchsia', 'pink'],
+    ['rgb(0, 0, 255)', 'blue'],
+    ['red', 'red'],
+    ['#ff9900', 'orange'],
+    ['#d9d2e9', 'purple'],
+    ['#808080', null],
+    ['white', null],
+    ['transparent', null],
+    ['', null],
+  ])('%s is highlighted in %s', (value, name) => expect(nearestHighlight(value)).toBe(name));
+
+  test('is dark or light', () => {
+    expect(['#0d1117', 'navy', 'rgb(43, 43, 43)'].map(isDarkColor)).toEqual([true, true, true]);
+    expect(['#ffffff', 'yellow', 'transparent'].map(isDarkColor)).toEqual([false, false, false]);
+  });
 });

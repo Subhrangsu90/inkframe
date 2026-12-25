@@ -21,6 +21,7 @@ import {
   ImageTools,
   LinkMenu,
   SlashMenu,
+  StatusBar,
   TableTools,
   Toolbar,
 } from '@nib0-ui/editor/toolbar';
@@ -57,6 +58,7 @@ const problems: Record<DocumentProblem, string> = {
     SaveStatus,
     LinkMenu,
     SlashMenu,
+    StatusBar,
     TableTools,
     Toolbar,
   ],
@@ -127,6 +129,11 @@ const problems: Record<DocumentProblem, string> = {
         </div>
       }
     </main>
+    @if (editor() || !banner()) {
+      <footer class="shrink-0">
+        <nib-status-bar [service]="editor()?.service" />
+      </footer>
+    }
     <nib-floating-menu [service]="editor()?.service" />
     <nib-slash-menu [service]="editor()?.service" />
     <nib-link-menu [service]="editor()?.service" />

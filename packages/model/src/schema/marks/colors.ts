@@ -57,11 +57,14 @@ export const TEXT_COLOR_VALUES: Readonly<Record<TextColor, string>> = {
 
 /** Names that Word and older web pages write instead of a value. */
 const NAMED: Readonly<Record<string, string>> = {
+  aqua: '#00ffff',
   blue: '#0000ff',
   brown: '#a52a2a',
+  fuchsia: '#ff00ff',
   gray: '#808080',
   green: '#008000',
   grey: '#808080',
+  lime: '#00ff00',
   maroon: '#800000',
   navy: '#000080',
   olive: '#808000',
@@ -70,6 +73,7 @@ const NAMED: Readonly<Record<string, string>> = {
   purple: '#800080',
   red: '#ff0000',
   teal: '#008080',
+  yellow: '#ffff00',
 };
 
 /** Red, green and blue from 0 to 255, or null for anything that is not a plain color. */
@@ -117,4 +121,36 @@ export function nearestTextColor(value: string): TextColor | null {
     if (!best || distance < best.distance) best = { name, distance };
   }
   return best?.name ?? null;
+}
+
+/** Where each highlight is on the color wheel of Oklab, in degrees. */
+const HIGHLIGHT_ANGLES: Readonly<Record<HighlightColor, number>> = {
+  red: 25,
+  orange: 65,
+  yellow: 105,
+  green: 150,
+  teal: 195,
+  blue: 255,
+  purple: 305,
+  pink: 345,
+};
+
+/** The highlight closest to the background of pasted text. Null for black, white and gray. */
+export function nearestHighlight(value: string): HighlightColor | null {
+  const rgb = parse(value);
+  if (!rgb) return null;
+  const [, a, b] = toLab(rgb);
+  if (Math.hypot(a, b) < 0.03) return null;
+  const angle = (Math.atan2(b, a) * 180) / Math.PI;
+  const away = (color: HighlightColor) => {
+    const turn = Math.abs(angle - HIGHLIGHT_ANGLES[color] + 720) % 360;
+    return Math.min(turn, 360 - turn);
+  };
+  return HIGHLIGHT_COLORS.reduce((best, color) => (away(color) < away(best) ? color : best));
+}
+
+/** Whether a background is so dark that the text on it has to be light. */
+export function isDarkColor(value: string): boolean {
+  const rgb = parse(value);
+  return !!rgb && toLab(rgb)[0] < 0.5;
 }

@@ -126,12 +126,12 @@ test('someone else can type meanwhile, and a reader can find but not replace', a
   const { find, count } = bar(page);
   await find.fill('one');
   await find.press('Enter');
-  const before = await count.textContent();
+  await expect(count).toHaveText('2 of 2');
   await other.locator('p').first().click();
   await otherPage.keyboard.press('Home');
   await otherPage.keyboard.type('one ');
-  await expect(count).toHaveText(/ of 3$/);
-  expect(Number.parseInt((await count.textContent())!)).toBe(Number.parseInt(before!) + 1);
+  // The same match, now with one more before it.
+  await expect(count).toHaveText('3 of 3');
   await expect(find).toBeFocused();
 
   await trash(page, id);

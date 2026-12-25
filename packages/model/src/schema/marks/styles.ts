@@ -55,7 +55,7 @@ export const fontSize: MarkSpec = {
       },
     },
   },
-  // Only nib0's own. Sizes from other programs are dropped.
+  // Only nib0's own. The paste cleanup writes sizes from other programs like this.
   parseDOM: [
     {
       tag: 'span[data-size]',

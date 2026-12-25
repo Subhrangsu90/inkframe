@@ -24,6 +24,7 @@ import { list } from './extensions/list/list';
 import { textAlign } from './extensions/paragraph/alignment';
 import { indent } from './extensions/paragraph/indent';
 import { lineSpacings } from './extensions/paragraph/line-spacing';
+import { pasteCleanup } from './extensions/paste/paste';
 import { placeholder } from './extensions/placeholder/placeholder';
 import { search } from './extensions/search/search';
 import { slashMenu } from './extensions/slash-menu/slash-menu';
@@ -61,5 +62,6 @@ export const DEFAULT_EXTENSIONS: readonly EditorExtension[] = [
   hardBreak,
   slashMenu,
   search,
+  pasteCleanup,
   placeholder('Type / for commands…'),
 ];

@@ -45,8 +45,7 @@ export class ImageUploads {
   }
 
   /** Begins at once, and returns the id for the document. */
-  add(source: Blob | string): string {
-    const id = crypto.randomUUID();
+  add(source: Blob | string, id: string = crypto.randomUUID()): string {
     const isFile = typeof source !== 'string';
     const problem = isFile ? this.problemOf(source) : null;
     this.uploads.set(id, {

@@ -25,6 +25,9 @@ import { text } from './nodes/text';
 
 export {
   HIGHLIGHT_COLORS,
+  isDarkColor,
+  nearestHighlight,
+  nearestTextColor,
   TEXT_COLOR_VALUES,
   TEXT_COLORS,
   type HighlightColor,

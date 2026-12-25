@@ -651,7 +651,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 | TXT-05 | Links | Allow-list of safe protocols; `Mod-K` | 1 |
 | TXT-06 | Clear formatting | | 1 |
 | TXT-07 | Document font | Sans (IBM Plex Sans), Serif (IBM Plex Serif) or Mono (IBM Plex Mono); set in Page setup; self-hosted | 1 |
-| TXT-08 | Font size per selection | 6–96 pt, in points as in Word; − and + buttons, typed value or list; dropped on paste | 1 |
+| TXT-08 | Font size per selection | 6–96 pt, in points as in Word; − and + buttons, typed value or list; kept on paste from Word and Google Docs where the writer chose it | 1 |
 | TXT-09 | Font per selection | 9 fonts stored by name: the three document fonts, plus Arial, Calibri, Cambria, Courier New, Georgia and Times New Roman, each shown in its self-hosted open match with the same letter widths (4.9). Only fonts with such a match are offered, so pages break the same on every computer. Each menu item is shown in its own font. | 1 |
 | TXT-10 | Format painter | Copy formatting from one place to another | 5 |
 | PAR-01 | Alignment | Left, center, right, justify; kept when the block type changes | 1 |
@@ -688,7 +688,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 | EDT-03 | Undo and redo | Only your own edits; one step per action | 1 |
 | EDT-04 | Placeholder | "Type / for commands…", also exposed to screen readers | 1 |
 | EDT-05 | Find and replace | Match case, highlight all, replace one or all in one undo step; covers lists, tables, code | 1 |
-| EDT-06 | Paste cleanup | Word, Excel and Google Docs; keeps lists and structure, drops default colors, sizes and fonts; tested with real clipboard captures | 1 |
+| EDT-06 | Paste cleanup | Word, Excel and Google Docs; keeps lists, structure, pictures of Google Docs, and the sizes and fonts the writer chose; drops default colors, sizes and fonts; tested with real clipboard captures | 1 |
 | EDT-07 | Status bar | Words, characters, reading time, selection count | 1 |
 | EDT-08 | Outline panel | From headings; click to jump | 4 |
 | EDT-09 | Focus mode and typewriter scrolling | | 8 |
@@ -1186,7 +1186,7 @@ WCAG 2.1 AA in both themes. Icon buttons have labels; toggles expose their state
 | Requests | Zod checks on everything, body limits, rate limits, origin checks, CORS allow-list, security headers, strict content security policy |
 | Access | Service checks and row-level security; tests sign in as two users for every resource |
 | Collaboration | Short-lived tokens, role checked per connection and again on change, message and document size limits. A merged document that fails validation is held back and the last good state is kept. |
-| Content | Pasted and imported HTML through DOMPurify and the schema; styles and links through sanitizers |
+| Content | Pasted HTML through a page that is never shown and the schema (decision 0021), imported HTML through DOMPurify and the schema; styles and links through sanitizers |
 | Files | Private bucket, presigned URLs, type and size checks, DOCX limits from 4.9 |
 | Data | TLS and encryption at rest; standard encryption, not end-to-end; nothing stored in the browser except unsaved edits, until they are saved (4.4); database backups with point-in-time restore, tested; S3 versioning so deleted files can be recovered for 30 days; queue jobs in Valkey hold ids and storage keys only, never document content. After an account is deleted, its data also leaves backups within 30 days. |
 | Operations | Separate keys per environment, no secrets in the repository or browser, logs without document content, dependency scanning |
