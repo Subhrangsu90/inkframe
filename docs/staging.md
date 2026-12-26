@@ -9,15 +9,17 @@ A hosted copy for trying things out, with **made-up data only**. All parts use f
 | Job queue | Render Key Value | `render.yaml` |
 | Database | Neon, Singapore | `pnpm --filter @nib0/server db:create` |
 | Email | Resend, over SMTP | By hand |
-| Files, such as images | Amazon S3, Singapore | By hand |
+| Files, such as images | Amazon S3, Mumbai | By hand |
 
-Both hosts deploy the `main` branch: Vercel at once, Render after CI passes.
+Both hosts deploy the `development` branch as soon as something is merged into it. Render takes a few minutes longer. When the document format changed, documents don't open in between.
+
+`main` is for production, which doesn't exist yet ([decision 0023](decisions/0023-branches.md)). Render reads `render.yaml` itself from `main`, so a change in that file works after the next release.
 
 ## Set it up once
 
 Keep every secret in `apps/server/.env.staging`, which git ignores. Never put one in a chat, an issue or a commit.
 
-**1. The `main` branch.** Create it on GitHub, make it the default branch, and wait until CI passes.
+**1. The branches.** Create `main` and `development` on GitHub, and wait until CI passes. Then add the rules from "Protect the branches" below.
 
 **2. Neon.** Create a project with Postgres 18 in AWS Singapore. Its region can't be changed later. Copy the connection string into a new file `apps/server/.env.staging`:
 
@@ -35,7 +37,7 @@ Don't create the roles in Neon's console: roles made there can bypass row-level 
 
 **3. Resend.** Create an account and an API key that may only send. Without a domain of your own, Resend delivers only to your own account's address, so only you can sign up.
 
-**4. Vercel, first half.** Import the repository as a project. Add these variables for Production, then note the project's address. The first build may fail until step 6.
+**4. Vercel, first half.** Import the repository as a project. Under Settings, Environments, Production, set the branch to `development`: Vercel gives only its "Production" the fixed address, also when it is our staging. Add these variables for Production, then note the project's address. The first build may fail until step 6.
 
 | Variable | Value |
 | --- | --- |
@@ -84,6 +86,16 @@ Put the client's id and secret in Render's Environment page, and in `apps/server
 - Create an IAM user without console access, whose only policy allows `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on `arn:aws:s3:::YOUR-BUCKET/*`, and `s3:ListBucket` on `arn:aws:s3:::YOUR-BUCKET`. Without the last one, a missing file looks like a refused one.
 - `STORAGE_URL` is `https://YOUR-BUCKET.s3.ap-south-1.amazonaws.com`. Set it on Render and on Vercel, and the user's access key only on Render. Then deploy both again.
 - AWS's free plan ends after six months, or earlier when its credits are used up. Upgrade the account before that, or images on staging stop working.
+
+## Protect the branches
+
+On GitHub, under Settings, Rules, Rulesets, one active branch ruleset for `main` and `development`:
+
+- Restrict deletions, and block force pushes.
+- Require a pull request before merging, with 0 approvals. For one developer, CI is the reviewer.
+- Require status checks to pass, and the branch to be up to date: `Format, lint, types, tests, build` and `End-to-end (Chrome, Firefox, WebKit)`.
+
+Under Settings, General, turn on "Automatically delete head branches". It removes step branches after merging. The ruleset keeps `development`.
 
 ## Check it
 

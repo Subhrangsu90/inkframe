@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newDocument, openDocument } from './documents';
+import { newDocument, openDocument, pressHome } from './documents';
 
 const choose = async (page: Page, list: string, option: string) => {
   await page.getByRole('combobox', { name: list }).click();
@@ -64,7 +64,7 @@ test('the keys align and indent, and do nothing else in the browser', async ({ p
   await expect(line).toHaveCSS('margin-left', '96px');
   await page.keyboard.press('ControlOrMeta+[');
   await expect(line).toHaveCSS('margin-left', '48px');
-  await page.keyboard.press('Home');
+  await pressHome(page);
   await page.keyboard.press('Backspace');
   await expect(line).toHaveCSS('margin-left', '0px');
   await expect(editor).toHaveText('One');

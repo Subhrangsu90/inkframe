@@ -16,7 +16,7 @@ A document editor for the browser that opens and saves Word files, supports live
 | `pnpm dev`           | Starts the Docker services, then the app, the server and the worker                                         |
 | `pnpm check`         | Format, lint, types and unit tests; the same as CI                                                          |
 | `pnpm test:e2e`      | Playwright tests in Chrome, Firefox and WebKit. First run `pnpm --filter @nib0/e2e exec playwright install` |
-| `pnpm test:e2e:long` | The test that stays offline for 10 real minutes, in Chrome. CI runs it on `main`                            |
+| `pnpm test:e2e:long` | The test that stays offline for 10 real minutes, in Chrome. CI runs it on `development` and `main`          |
 | `pnpm build`         | Builds the editor library, the app and the server                                                           |
 | `pnpm services:down` | Stops the Docker services                                                                                   |
 
@@ -61,4 +61,4 @@ Which package may import which is set in the plan (section 4.2) and enforced by 
 
 ## Working rules
 
-`main` is always deployable. Work on `development`, and bring it to `main` when it is ready for staging. CI runs on `main`. Record lasting technical decisions as one-page files in `docs/decisions/`.
+`main` and `development` are always deployable. Each step gets a short branch from `development` and goes back by pull request, after CI passes. Staging deploys `development`. A release is a pull request from `development` to `main` ([decision 0023](docs/decisions/0023-branches.md)). Record lasting technical decisions as one-page files in `docs/decisions/`.

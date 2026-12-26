@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, input, linkedSignal, signal, untracked } from '@angular/core';
 import {
   closeSlashMenu,
   insertSlashItem,
@@ -102,15 +102,14 @@ export class SlashMenu {
 
   protected readonly id = `nib-slash-menu-${++menus}`;
   protected readonly place = signal<Place | null>(null);
-  /** The item that Enter chooses. */
-  protected readonly at = signal(0);
-
   private readonly query = computed(() => {
     const service = this.service();
     const state = service?.state();
     return state && !service?.readOnly() ? slashQuery(state) : null;
   });
   private readonly search = computed(() => this.query()?.text.trim().toLowerCase() ?? null);
+  /** The item that Enter chooses. The first one again when the search changes. */
+  protected readonly at = linkedSignal({ source: this.search, computation: () => 0 });
   /** Those that fit here and match what is typed. With none the menu is hidden. */
   protected readonly items = computed(() => {
     const service = this.service();
@@ -124,14 +123,22 @@ export class SlashMenu {
 
   constructor() {
     effect(() => {
-      this.search();
-      this.at.set(0);
-    });
-    effect(() => {
       const view = this.service()?.view();
       const query = this.query();
       const count = this.items().length;
       this.place.set(view && query && count ? findPlace(view, query.from) : null);
+    });
+
+    // From the start, not only once the menu is drawn: someone who types `/quote` and
+    // Enter quickly can be faster than that. On the way down, before the editor sees them.
+    effect((onCleanup) => {
+      const view = this.service()?.view();
+      if (!view) return;
+      const stop = new AbortController();
+      const { signal } = stop;
+      document.addEventListener('keydown', (key) => this.press(key), { signal, capture: true });
+      view.dom.addEventListener('blur', () => this.service()?.run(closeSlashMenu), { signal });
+      onCleanup(() => stop.abort());
     });
 
     const isShown = computed(() => this.place() !== null);
@@ -146,15 +153,12 @@ export class SlashMenu {
       };
       const isInside = ({ target }: Event) =>
         target instanceof Element && target.closest(`#${this.id}`) !== null;
-      // On the way down, before the editor sees them.
-      document.addEventListener('keydown', (key) => this.press(key), { signal, capture: true });
       window.addEventListener('scroll', (event) => isInside(event) || move(), {
         signal,
         capture: true,
       });
       window.addEventListener('resize', move, { signal });
       window.visualViewport?.addEventListener('resize', move, { signal });
-      view.dom.addEventListener('blur', () => this.service()?.run(closeSlashMenu), { signal });
       onCleanup(() => stop.abort());
     });
 
@@ -180,6 +184,9 @@ export class SlashMenu {
   private press(event: KeyboardEvent): void {
     const { ctrlKey, altKey, metaKey, shiftKey, isComposing } = event;
     if (ctrlKey || altKey || metaKey || shiftKey || isComposing) return;
+    const view = this.service()?.view();
+    const query = this.query();
+    if (!view || !query || !this.items().length || !findPlace(view, query.from)) return;
     const last = this.items().length - 1;
     if (event.key === 'ArrowDown') this.moveTo(Math.min(this.at() + 1, last));
     else if (event.key === 'ArrowUp') this.moveTo(Math.max(this.at() - 1, 0));

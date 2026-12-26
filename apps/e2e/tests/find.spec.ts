@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newDocument, openDocument, otherBrowser, trash } from './documents';
+import { newDocument, openDocument, otherBrowser, pressHome, trash } from './documents';
 
 const bar = (page: Page) => {
   const search = page.getByRole('search', { name: 'Find and replace' });
@@ -130,7 +130,7 @@ test('someone else can type meanwhile, and a reader can find but not replace', a
   await find.press('Enter');
   await expect(count).toHaveText('2 of 2');
   await other.locator('p').first().click();
-  await otherPage.keyboard.press('Home');
+  await pressHome(otherPage);
   await otherPage.keyboard.type('one ');
   // The same match, now with one more before it.
   await expect(count).toHaveText('3 of 3');

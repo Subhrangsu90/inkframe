@@ -7,6 +7,7 @@ import {
   newDocument,
   openDocument,
   otherBrowser,
+  pressHome,
   trash,
 } from './documents';
 import { webUrl } from '../settings';
@@ -98,14 +99,11 @@ test('both sides keep typing through 30 seconds offline, then end up the same', 
   const here = await openDocument(page, id);
   const there = await openDocument(other, id);
   await here.editor.click();
-  // ProseMirror ignores a jump to the very start within 200 ms of getting focus,
-  // and the test would press Home sooner than a person can.
-  await page.waitForTimeout(300);
   await page.keyboard.type('middle');
   await expect(there.editor).toHaveText('middle');
 
   connection.cut();
-  await page.keyboard.press('Home');
+  await pressHome(page);
   await page.keyboard.type('start ');
   await there.editor.click();
   await other.keyboard.press('End');

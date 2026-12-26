@@ -114,6 +114,22 @@ describe('SlashMenu', () => {
     expect(active()).toContain('Bullet list');
   });
 
+  it('Enter chooses, and leaving closes, also before the menu is drawn', async () => {
+    const { fixture, view, type, press, list } = await open();
+    await fixture.whenStable();
+    void type('/quote');
+    expect(list()).toBe(null);
+    await press('Enter');
+    expect(view.dom.querySelector('blockquote')).not.toBe(null);
+    expect(view.state.doc.textContent).toBe('');
+
+    void type('/');
+    view.dom.dispatchEvent(new FocusEvent('blur'));
+    await fixture.whenStable();
+    expect(list()).toBe(null);
+    expect(view.state.doc.textContent).toBe('/');
+  });
+
   it('Esc closes it and keeps the text, and other keys still type', async () => {
     const { view, type, press, list } = await open();
     await type('/he');

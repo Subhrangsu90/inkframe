@@ -29,8 +29,10 @@ export const config = {
   buildCommand:
     'pnpm ng build web --define LIVE_SERVER="\'wss://${SERVER_URL#https://}\'" && node apps/web/document-page.mjs',
   outputDirectory: 'dist/web/browser',
-  // Sign-in and the live connection accept only the main address.
-  git: { deploymentEnabled: { '*': false, main: true } },
+  // Staging. Other branches would get another address, and sign-in and the live connection
+  // accept only one. The project's Production Branch must be the same (docs/staging.md).
+  // `**` also covers names with a slash, such as feat/tables; `*` does not.
+  git: { deploymentEnabled: { '**': false, development: true } },
   routes: [
     {
       src: '/(.*)',
