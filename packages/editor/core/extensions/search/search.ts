@@ -1,3 +1,4 @@
+import { keydownHandler } from 'prosemirror-keymap';
 import { Plugin, type Command } from 'prosemirror-state';
 import { createExtension } from '../../extension';
 import { Finder } from './finder';
@@ -15,8 +16,7 @@ const orOpen =
     return true;
   };
 
-/** The bar and the page around the editor use the same keys. */
-export const searchShortcuts: Readonly<Record<string, Command>> = {
+const searchShortcuts: Readonly<Record<string, Command>> = {
   'Mod-f': openSearch('find'),
   'Mod-h': openSearch('replace'),
   // On a Mac the other one hides the browser.
@@ -24,6 +24,9 @@ export const searchShortcuts: Readonly<Record<string, Command>> = {
   'Mod-g': orOpen(findNext),
   'Shift-Mod-g': orOpen(findPrevious),
 };
+
+/** Runs the search key in this event, if it is one. For when the focus isn't in the text. */
+export const pressSearchKey = keydownHandler({ ...searchShortcuts });
 
 const NOTHING = new Finder({ text: '', matchCase: false });
 

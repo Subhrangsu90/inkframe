@@ -350,6 +350,8 @@ describe('code blocks', () => {
         .map(({ name, range: { startContainer, startOffset, endOffset } }) => {
           return `${name.slice(10)}:${startContainer.textContent!.slice(startOffset, endOffset)}`;
         });
+    /** The first time, the languages are still loading. */
+    const soon = (check: () => void) => vi.waitFor(check, { timeout: 4000 });
     const TS = { language: 'typescript' };
     const FIRST = ['keyword:const', 'name:1', 'comment:// x'];
 
@@ -383,7 +385,7 @@ describe('code blocks', () => {
 
     it('follow the text, the language and the place of the block', async () => {
       const view = open(p('|'), code('const a = 1; // x', TS));
-      await vi.waitFor(() => expect(colored(view)).toEqual(FIRST));
+      await soon(() => expect(colored(view)).toEqual(FIRST));
       type(view, 'above');
       expect(colored(view)).toEqual(FIRST);
       const at = view.state.doc.firstChild!.nodeSize;
@@ -401,14 +403,14 @@ describe('code blocks', () => {
 
     it('go away when code becomes normal text', async () => {
       const view = open(code('const a = 1; // x|', TS));
-      await vi.waitFor(() => expect(colored(view)).toEqual(FIRST));
+      await soon(() => expect(colored(view)).toEqual(FIRST));
       toggleCodeBlock(view.state, view.dispatch, view);
       expect(colored(view)).toEqual([]);
     });
 
     it('of long code move with the text, and are new after a pause', async () => {
       const long = open(code(`${'a;\n'.repeat(600)}const b = 1; // x`, TS));
-      await vi.waitFor(() => expect(colored(long)).toEqual(FIRST));
+      await soon(() => expect(colored(long)).toEqual(FIRST));
       long.dispatch(long.state.tr.insertText('let c;', 1));
       expect(colored(long)).toEqual(FIRST);
       const size = long.state.doc.firstChild!.content.size;
@@ -417,18 +419,18 @@ describe('code blocks', () => {
       expect(colored(long)).toEqual(['keyword:co!nst', 'name:1', 'comment:// x']);
       long.dispatch(long.state.tr.delete(size - 14, size - 13));
       expect(colored(long)).toEqual(FIRST);
-      await vi.waitFor(() => expect(colored(long)).toEqual(['keyword:let', ...FIRST]));
+      await soon(() => expect(colored(long)).toEqual(['keyword:let', ...FIRST]));
     });
 
     it('add nothing to the page, and come back when the browser drew the text again', async () => {
       const view = open(code('const a = 1; // x', TS));
-      await vi.waitFor(() => expect(colored(view)).toEqual(FIRST));
+      await soon(() => expect(colored(view)).toEqual(FIRST));
       const element = view.dom.querySelector('code')!;
       expect(element.childNodes).toHaveLength(1);
       const text = element.firstChild as Text;
       text.splitText(8);
       text.replaceWith(document.createTextNode(text.data));
-      await vi.waitFor(() => expect(colored(view)).toEqual(FIRST));
+      await soon(() => expect(colored(view)).toEqual(FIRST));
       expect(element.childNodes).toHaveLength(1);
       expect(view.state.doc.textContent).toBe('const a = 1; // x');
     });
@@ -451,7 +453,7 @@ describe('code blocks', () => {
         const lines = Array.from({ length: 100 }, (_, i) => `${i}`).join('\n');
         const view = open(code(lines, TS));
         const numbers = () => colored(view).map((one) => Number(one.slice(5)));
-        await vi.waitFor(() => expect(numbers()).toHaveLength(9));
+        await soon(() => expect(numbers()).toHaveLength(9));
         scrolled = 1000;
         document.body.dispatchEvent(new Event('scroll'));
         vi.runAllTimers();
@@ -467,13 +469,12 @@ describe('code blocks', () => {
       } finally {
         delete (Range.prototype as Partial<Range>).getBoundingClientRect;
         vi.restoreAllMocks();
-        vi.useRealTimers();
       }
     });
 
     it('are left out of very long code', async () => {
       const view = open(code('1;'.repeat(26_000), TS), code('1', TS));
-      await vi.waitFor(() => expect(colored(view)).toEqual(['name:1']));
+      await soon(() => expect(colored(view)).toEqual(['name:1']));
     });
   });
 });

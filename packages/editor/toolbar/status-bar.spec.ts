@@ -77,7 +77,6 @@ describe('StatusBar', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => {
     for (const cleanup of cleanups.splice(0)) cleanup();
-    vi.useRealTimers();
   });
 
   function open(text: string) {

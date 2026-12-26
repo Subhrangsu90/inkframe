@@ -137,7 +137,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "packages/editor/tsconfig.spec.json"
+            "tsConfig": "packages/editor/tsconfig.spec.json",
+            "setupFiles": ["packages/editor/test-setup.ts"]
           }
         }
       }

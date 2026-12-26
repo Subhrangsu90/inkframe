@@ -17,21 +17,19 @@ import {
   currentMatch,
   findNext,
   findPrevious,
+  pressSearchKey,
   replaceAllMatches,
   replaceMatch,
   searchOf,
-  searchShortcuts,
   setSearch,
   showReplace,
   type EditorService,
   type Search,
 } from '@nib0-ui/editor/core';
-import { keydownHandler } from 'prosemirror-keymap';
 import { BUTTON_STYLES } from './button-styles';
 import { scrollToText } from './scroll-to-text';
 import { shortcutText } from './shortcut';
 
-const pressShortcut = keydownHandler({ ...searchShortcuts });
 let bars = 0;
 
 /**
@@ -391,7 +389,7 @@ export class FindBar {
     const view = this.service()?.view();
     if (!view || event.defaultPrevented) return;
     if (event.key === 'Escape' && this.host.contains(event.target as Node)) this.close();
-    else if (!pressShortcut(view, event)) return;
+    else if (!pressSearchKey(view, event)) return;
     event.preventDefault();
     this.takeFocus();
   }

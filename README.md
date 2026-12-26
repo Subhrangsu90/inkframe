@@ -61,4 +61,4 @@ Which package may import which is set in the plan (section 4.2) and enforced by 
 
 ## Working rules
 
-`main` is always deployable. Work in short branches merged by pull request, so CI runs on every change. Record lasting technical decisions as one-page files in `docs/decisions/`.
+`main` is always deployable. Work on `development`, and bring it to `main` when it is ready for staging. CI runs on `main`. Record lasting technical decisions as one-page files in `docs/decisions/`.

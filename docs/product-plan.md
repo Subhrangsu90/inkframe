@@ -306,7 +306,7 @@ drizzle/                        SQL migrations
 | `pnpm db:migrate` | Applies migrations |
 | `pnpm build` | Builds packages, then apps |
 
-**Working rules:** `main` is always deployable. Work in short branches merged by pull request, even alone, so CI runs on every change. Record lasting technical decisions as one-page files in `docs/decisions/`. Don't add a monorepo build tool until `pnpm check` takes longer than about five minutes.
+**Working rules:** `main` is always deployable. Work on `development`, and bring it to `main` when it is ready for staging. CI runs on `main`. Record lasting technical decisions as one-page files in `docs/decisions/`. Don't add a monorepo build tool until `pnpm check` takes longer than about five minutes.
 
 ### 4.3 Document model
 

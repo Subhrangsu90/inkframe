@@ -36,7 +36,7 @@ Editor features also need a test with two people editing at once. Say plainly wh
 
 ## Git
 
-- Start each step on a new branch, from a clean tree.
+- Work on the branch `development`, and start each step from a clean tree. `main` is what staging deploys. It gets `development` when the developer says so.
 - The developer commits and pushes. Do it only when asked.
 - This repository is public. Never put passwords, keys, `.env` values or personal details in a file here.
 - Names that still say `inkframe` (databases, Docker, Render, folder) stay: `docs/decisions/0012-renamed-to-nib0.md`.

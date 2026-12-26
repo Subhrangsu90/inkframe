@@ -118,6 +118,8 @@ test('someone else can type meanwhile, and a reader can find but not replace', a
   page,
   browser,
 }) => {
+  // Two browsers and a reload take Firefox a while.
+  test.slow();
   const { id, editor, status } = await openWith(page, 'one', 'one');
   await expect(status).toHaveText('Saved');
   const otherPage = await otherBrowser(page, browser);

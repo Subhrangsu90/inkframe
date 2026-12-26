@@ -40,6 +40,7 @@ let fields = 0;
       [attr.aria-activedescendant]="popup.place() && at() >= 0 ? id + '-' + at() : null"
       [attr.aria-disabled]="applies() ? null : true"
       (pointerdown)="byMouse = true"
+      (mouseup)="released($event)"
       (click)="open()"
       (focus)="entered()"
       (blur)="left()"
@@ -155,6 +156,11 @@ export class ToolbarNumberField {
       this.popup.close();
       this.hideSelection?.();
     });
+  }
+
+  /** Safari would put the cursor there now, and drop what `entered` selected. */
+  protected released(event: MouseEvent): void {
+    if (!this.popup.place()) event.preventDefault();
   }
 
   protected open(): void {

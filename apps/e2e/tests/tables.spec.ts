@@ -143,10 +143,11 @@ test('a border is dragged to make a column wider, and Esc stops it', async ({ pa
     await page.mouse.move(box.x + box.width + by, box.y + 10, { steps: 4 });
   };
   const before = await width('d');
+  const last = await width('f');
   await drag(60);
   await page.mouse.up();
   await expect.poll(async () => Math.round((await width('d')) - before)).toBe(60);
-  await expect.poll(async () => Math.round(await width('f'))).toBe(Math.round(before));
+  await expect.poll(async () => Math.round(await width('f'))).toBe(Math.round(last));
   await expect(status).toHaveText('Saved');
   await drag(60);
   await page.keyboard.press('Escape');
@@ -171,19 +172,33 @@ test('arrow keys go between cells, and leave a table at the edge of a document',
   await expect(editor.locator('> p').first()).toHaveText('Above');
 });
 
-test('cells are selected with the mouse, colored and copied', async ({ page }) => {
-  const { editor, cell } = await openTable(page);
+/** Drags over a, b, d and e. */
+const selectFour = async (page: Page, { editor, cell }: Awaited<ReturnType<typeof openTable>>) => {
   await cell('a').hover();
   await page.mouse.down();
   await cell('e').hover();
   await page.mouse.up();
   await expect(editor.locator('.selectedCell')).toHaveCount(4);
+};
+
+test('cells are selected with the mouse and colored', async ({ page }) => {
+  const table = await openTable(page);
+  const { editor } = table;
+  await selectFour(page, table);
   const color = page.getByRole('combobox', { name: 'Cell color' });
   if (!(await color.isVisible())) await page.getByRole('button', { name: 'More tools' }).click();
   await color.click();
   await page.getByRole('option', { name: 'Teal' }).click();
   await expect(editor.locator('[data-background="teal"]')).toHaveText(['a', 'b', 'd', 'e']);
+});
 
+test('cells are copied to another place in the table', async ({ page, browserName }) => {
+  // There a test would paste what the person at this computer copied last.
+  const isReal = browserName === 'webkit' && process.platform === 'win32';
+  test.skip(isReal, 'WebKit on Windows uses the real clipboard.');
+  const table = await openTable(page);
+  const { editor, cell } = table;
+  await selectFour(page, table);
   await page.keyboard.press('ControlOrMeta+c');
   await cell('i').click();
   await page.keyboard.press('ControlOrMeta+v');

@@ -537,6 +537,20 @@ describe('Toolbar', () => {
       expect(field.value).toBe('96');
     });
 
+    it('keeps the size selected on a click, so typing replaces it', async () => {
+      const { field, fixture } = await openSize();
+      // What puts the cursor somewhere in Safari.
+      const release = () =>
+        field.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true }));
+      field.focus();
+      expect(field.value.slice(field.selectionStart!, field.selectionEnd!)).toBe('11');
+      expect(release()).toBe(false);
+      // The list is open now. Another click is for a place in the number.
+      field.click();
+      await fixture.whenStable();
+      expect(release()).toBe(true);
+    });
+
     it('opens a list with the mouse, and gives the focus back to the text', async () => {
       const { field, options, fixture, html, view } = await openSize();
       field.dispatchEvent(new Event('pointerdown', { bubbles: true }));

@@ -15,7 +15,12 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Editor } from '@nib0-ui/editor';
 import { collaboration } from '@nib0-ui/editor/collab';
-import { DEFAULT_EXTENSIONS, images, type EditorExtension } from '@nib0-ui/editor/core';
+import {
+  DEFAULT_EXTENSIONS,
+  images,
+  pressSearchKey,
+  type EditorExtension,
+} from '@nib0-ui/editor/core';
 import { StatusBar, Toolbar } from '@nib0-ui/editor/toolbar';
 // Loaded after the text. That works only when the class doesn't use them, except as types.
 import {
@@ -286,7 +291,12 @@ export class LiveEditor implements OnInit, OnDestroy {
 
   /** Ctrl+F searches the document wherever the focus is, but not behind a larger image. */
   protected find(event: KeyboardEvent): void {
-    if (!document.querySelector('dialog[open]')) this.findBar()?.press(event);
+    if (document.querySelector('dialog[open]')) return;
+    const bar = this.findBar();
+    const view = this.editor()?.service.view();
+    if (bar) bar.press(event);
+    // The bar is still loading. It opens, with the focus in it, as soon as it is there.
+    else if (view && !event.defaultPrevented && pressSearchKey(view, event)) event.preventDefault();
   }
 
   /** A file dropped beside the text would open in the browser, and close the document. */

@@ -48,7 +48,6 @@ describe('images', () => {
     };
   });
   afterEach(() => {
-    vi.useRealTimers();
     for (const cleanup of cleanups.splice(0)) cleanup();
   });
 

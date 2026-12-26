@@ -89,7 +89,7 @@ export { lineSpacings, setLineSpacing } from './extensions/paragraph/line-spacin
 export { pasteCleanup } from './extensions/paste/paste';
 export { placeholder } from './extensions/placeholder/placeholder';
 export type { Match, SearchQuery } from './extensions/search/finder';
-export { search, searchShortcuts } from './extensions/search/search';
+export { pressSearchKey, search } from './extensions/search/search';
 export {
   closeSearch,
   findNext,
