@@ -110,7 +110,7 @@ export const tableCell: NodeSpec = {
           colspan: isSpan(colspan) ? colspan : 1,
           rowspan: isSpan(rowspan) ? rowspan : 1,
           header: cell.localName === 'th' || null,
-          // Only nib0's own. Colors from other programs are dropped.
+          // Only nib0's own. Pasting finds the closest one for other colors first.
           background: isColor(background) ? background : null,
         };
       },

@@ -1,0 +1,4 @@
+Name	Amount	Date	Note
+Paper	500	15-01-2026	Yellow cell
+Ink	2.5	01-02-2026	Bold cell
+Merged words			

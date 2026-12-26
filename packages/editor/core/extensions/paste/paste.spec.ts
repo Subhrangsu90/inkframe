@@ -3,6 +3,7 @@ import { validateDocument } from '@nib0-ui/model';
 import type { Node, Schema } from 'prosemirror-model';
 import { EditorState, TextSelection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
+import { readFileSync } from 'node:fs';
 import { cleanHtml } from './clean-html';
 
 /** What Word 365 and Excel 365 on Windows really wrote, without the parts that say the same. */
@@ -86,11 +87,15 @@ describe('paste cleanup', () => {
     views.push(view);
     return view;
   }
-  function paste(html: string, codeMode?: string) {
+  function paste(html: string, codeMode?: string, plainText = '') {
     const view = open();
     const clipboardData = {
       getData: (type: string) =>
-        type === 'vscode-editor-data' && codeMode ? JSON.stringify({ mode: codeMode }) : '',
+        type === 'text/plain'
+          ? plainText
+          : type === 'vscode-editor-data' && codeMode
+            ? JSON.stringify({ mode: codeMode })
+            : '',
     };
     const event = Object.assign(new Event('paste'), { clipboardData });
     view.someProp('handleDOMEvents', (handlers) => handlers.paste?.(view, event as ClipboardEvent));
@@ -99,6 +104,29 @@ describe('paste cleanup', () => {
     expect(validateDocument(view.state.doc.toJSON()).ok).toBe(true);
     return outline(view.state.doc);
   }
+
+  /** What a person copied in the program itself, from the same sample document. */
+  describe('real copies', () => {
+    const read = (file: string) =>
+      readFileSync(`packages/editor/core/extensions/paste/captures/${file}`, 'utf8');
+
+    // What each has to become was compared with the sample by eye, line by line.
+    it.each([
+      ['Word', 'word'],
+      ['Word, with lists made in Word', 'word-native'],
+      ['Excel, with a column too narrow for its dates', 'excel'],
+      ['Google Docs', 'google-docs'],
+      ['Google Sheets', 'google-sheets'],
+      ['VS Code', 'vs-code'],
+    ])('from %s', (_program, name) => {
+      const lines = paste(
+        read(`${name}.html`),
+        name === 'vs-code' ? 'typescript' : undefined,
+        name === 'excel' ? read('excel.txt') : '',
+      );
+      expect(lines.join('\n')).toBe(read(`${name}.outline.txt`).replaceAll('\r', '').trimEnd());
+    });
+  });
 
   describe('Word', () => {
     it('keeps the structure and what the writer chose, not the look of the styles', () => {
@@ -297,6 +325,21 @@ style='font-size:11.0pt;color:windowtext'>end<o:p></o:p></span></p>
   });
 
   describe('Excel and Google Sheets', () => {
+    it('takes a date from the plain text only when all other cells are the same there', () => {
+      const cells = (text: string) =>
+        paste(
+          excel('<tr><td>Ink</td><td>###</td></tr><tr><td>Pen</td><td>5</td></tr>'),
+          undefined,
+          text,
+        )
+          .filter((line) => line.includes('|'))
+          .map((line) => line.split('| ')[1]);
+      expect(cells('Ink\t1 May\r\nPen\t5\r\n')).toEqual(['Ink', '1 May', 'Pen', '5']);
+      // The lines don't belong to the same rows, as after a line break in a cell.
+      expect(cells('Pen\t5\r\nInk\t1 May\r\n')).toEqual(['Ink', '###', 'Pen', '5']);
+      expect(cells('')).toEqual(['Ink', '###', 'Pen', '5']);
+    });
+
     it('reads the format of the cells, and leaves out hidden rows', () => {
       const lines = paste(
         excel(`<col width=150><col width=50>

@@ -1,0 +1,54 @@
+table widths=20,20,20,20,20
+  table_row
+    table_cell
+      paragraph | <bold>Name
+    table_cell
+      paragraph | <bold>Amount
+    table_cell
+      paragraph | <bold>Date
+    table_cell
+      paragraph | <bold>Note
+    table_cell
+      paragraph
+  table_row
+    table_cell
+      paragraph | Paper
+    table_cell
+      paragraph align=right | 500
+    table_cell
+      paragraph align=center | 15-01-2026
+    table_cell background=yellow
+      paragraph | Yellow cell
+    table_cell
+      paragraph
+  table_row
+    table_cell
+      paragraph | Ink
+    table_cell
+      paragraph align=right | 2.5
+    table_cell
+      paragraph align=center | 01-02-2026
+    table_cell
+      paragraph | <bold>Bold cell
+    table_cell
+      paragraph
+  table_row
+    table_cell colspan=2
+      paragraph | Merged words
+    table_cell
+      paragraph
+    table_cell
+      paragraph
+    table_cell
+      paragraph
+  table_row
+    table_cell
+      paragraph
+    table_cell
+      paragraph
+    table_cell
+      paragraph
+    table_cell
+      paragraph
+    table_cell
+      paragraph

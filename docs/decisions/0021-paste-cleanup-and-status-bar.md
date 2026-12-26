@@ -16,7 +16,8 @@
 | --- | --- |
 | Word | Lists are paragraphs with a bullet or a number as text. "Title" becomes heading 1, quote styles become a quote, and the number of a numbered heading stays as text |
 | Word on the web | A list of its own for each item, with the level beside it |
-| Excel, Google Sheets | The format of a cell is in a class. One cell alone is text, not a table |
+| Excel, Google Sheets | The format of a cell is in a class. One cell alone is text, not a table. Excel writes `###` for a date in a narrow column; the plain text it copies too has the date, and it is used when all other cells are the same in both |
+| Tables from any program | The background of a cell becomes the closest of nib0's eight cell colors |
 | Google Docs | Lists directly in lists, empty paragraphs as line breaks, pictures of checkboxes |
 | VS Code | Several lines become a code block, in their language where the browser passes it on (Chromium). One line, or a Markdown or text file, is text |
 | Web pages | Gray text and text on a dark background lose their color |
@@ -28,7 +29,8 @@
 
 - Unit tests use HTML that Word 365 and Excel 365 wrote when they saved a document as a web page, shortened. It is almost what they copy, but not a capture of the clipboard.
 - 91 public captures from Word 2016 and later and from Google Docs, in several browsers, were pasted in Chromium and Firefox. No word was lost. They have a license of their own, so they are not in this repository.
-- Five public documents of Google Docs were copied in a real browser in December 2026, and pasted with their pictures. The HTML of Word on the web, Google Sheets, VS Code and JetBrains is written from how it is known to look. Real captures of our own are still open.
+- Five public documents of Google Docs were copied in a real browser in December 2026, and pasted with their pictures. The HTML of Word on the web and JetBrains is written from how it is known to look.
+- Six captures of our own are in `paste/captures`, each with what it has to become: Word (twice), Excel, Google Docs, Google Sheets and VS Code, copied by hand on Windows in December 2026. The paths of temporary folders and the id of Google Docs were made neutral. A new capture must hold only text made for the test, because this repository is public.
 
 ## The status bar
 

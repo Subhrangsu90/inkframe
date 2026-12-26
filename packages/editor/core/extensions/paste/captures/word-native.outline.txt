@@ -1,0 +1,31 @@
+heading | Paste sample native
+paragraph | Normal words typed in Word.
+paragraph | Some <bold>bold and <font_size:20>large words.
+heading level=2 | Bullets
+list
+  list_item
+    paragraph | First bullet
+  list_item
+    paragraph | Second bullet
+  list_item
+    paragraph | Inner bullet
+  list_item
+    paragraph | Third bullet
+heading level=2 | Numbers
+list kind=ordered
+  list_item
+    paragraph | Step one
+  list_item
+    paragraph | Step two
+table widths=50,50
+  table_row
+    table_cell
+      paragraph | Name
+    table_cell
+      paragraph | Amount
+  table_row
+    table_cell background=yellow
+      paragraph | Paper
+    table_cell
+      paragraph | 500
+paragraph | Last words.

@@ -27,7 +27,7 @@ const rawStyle = (element: Element) => element.getAttribute('style') ?? '';
  * reads. The page it makes it in is never shown: nothing in it runs or loads. What
  * reaches the document is still only what the format allows.
  */
-export function cleanHtml(html: string, codeMode: string | null = null): string {
+export function cleanHtml(html: string, codeMode: string | null = null, plainText = ''): string {
   // Copied from nib0, or another editor that writes its own format.
   if (html.includes('data-pm-slice')) return html;
   // A page can't start with a part of a table: the browser would leave out the cells.
@@ -45,7 +45,10 @@ export function cleanHtml(html: string, codeMode: string | null = null): string 
 
   // Only this file says what is copied from where.
   for (const image of body.querySelectorAll(`[${COPY_FROM}]`)) image.removeAttribute(COPY_FROM);
-  if (isSheet) applyClasses(body, html);
+  if (isSheet) {
+    applyClasses(body, html);
+    readSheetCells(body, plainText);
+  }
   removeHidden(body);
   readCodeLines(body, codeMode);
   readLineBreaks(body);
@@ -67,6 +70,30 @@ export function cleanHtml(html: string, codeMode: string | null = null): string 
   dropDefaults(body, isWord || isDocs || isSheet);
   readTables(body, isSheet);
   return body.innerHTML;
+}
+
+const TOO_NARROW = /^#+$/;
+
+/**
+ * Excel writes a space in an empty cell with a border, and ### for a number or a date in
+ * a column that is too narrow. The plain text it copies too has the real value.
+ */
+function readSheetCells(body: HTMLElement, plainText: string): void {
+  const lines = plainText.split(/\r?\n/).map((line) => line.split('\t'));
+  const cells = [...body.querySelectorAll('tr')].flatMap((row, r) => {
+    let column = 0;
+    return [...row.cells].map((cell) => {
+      const value = lines[r]?.[column]?.trim() ?? '';
+      column += cell.colSpan;
+      return { cell, text: cell.textContent.trim(), value };
+    });
+  });
+  // Never a value from another cell: all the others have to be the same in both.
+  const isSame = cells.every(({ text, value }) => TOO_NARROW.test(text) || text === value);
+  for (const { cell, text, value } of cells) {
+    if (!text) cell.textContent = '';
+    else if (isSame && value && TOO_NARROW.test(text)) cell.textContent = value;
+  }
 }
 
 /** Excel writes the format of its cells as classes, and one style for each. */
@@ -208,6 +235,10 @@ const ALIGN = /^(center|right|justify)$/;
 function readTables(body: HTMLElement, isSheet: boolean): void {
   const doc = body.ownerDocument;
   for (const cell of styled(body, 'td, th')) {
+    const color = nearestHighlight(
+      cell.style.backgroundColor || cell.getAttribute('bgcolor') || '',
+    );
+    if (color) cell.dataset['background'] = color;
     // In nib0 the text of a cell is aligned, not the cell.
     const align = cell.style.textAlign || cell.getAttribute('align') || '';
     if (ALIGN.test(align) && cell.childNodes.length && !cell.querySelector(BLOCKS)) {

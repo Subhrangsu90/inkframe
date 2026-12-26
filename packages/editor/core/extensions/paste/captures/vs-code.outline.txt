@@ -1,0 +1,5 @@
+code_block language=typescript | // Paste sample code
+export function greet(name: string): string {
+  const words = ['Hello', name];
+  return words.join(', ');
+}

@@ -8,6 +8,8 @@ import { importRules, noRelativePackages } from './import-rules.js';
 export default defineConfig(
   {
     ignores: [
+      // What other programs copied, not templates.
+      '**/paste/captures/',
       '**/dist/**',
       '**/coverage/**',
       '**/.angular/**',

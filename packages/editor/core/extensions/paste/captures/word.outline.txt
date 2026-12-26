@@ -1,0 +1,53 @@
+heading | <font_family:calibri>Paste sample
+paragraph | <font_family:calibri>Plain words, then <font_family:calibri bold>bold<font_family:calibri>, <font_family:calibri italic>italic<font_family:calibri>, <font_family:calibri underline>underlined<font_family:calibri>, <font_family:calibri strike>struck<font_family:calibri>, H<font_family:calibri subscript>2<font_family:calibri>O and x<font_family:calibri superscript>2<font_family:calibri>.
+paragraph | <font_family:calibri text_color:red>Red text<font_family:calibri>, <font_family:calibri highlight:yellow>highlighted text<font_family:calibri>, <font_family:calibri font_size:20>large text<font_family:calibri>, <font_family:georgia>Georgia text<font_family:calibri> and <link:https://example.com/page font_family:calibri>a link<font_family:calibri>.
+heading level=2 | <font_family:calibri>Paragraphs
+paragraph align=center | <font_family:calibri>Centered words
+paragraph align=right | <font_family:calibri>Words on the right
+paragraph indent=36 | <font_family:calibri>Indented words
+paragraph line_spacing=2 | <font_family:calibri>Words with double line spacing, long enough to need more than one line on the page, so that the space between the lines can be seen.
+heading level=2 | <font_family:calibri>Lists
+list
+  list_item
+    paragraph | <font_family:calibri>First bullet
+  list_item
+    paragraph | <font_family:calibri>Second bullet
+    list
+      list_item
+        paragraph | <font_family:calibri>Inner bullet
+  list_item
+    paragraph | <font_family:calibri>Third bullet
+list kind=ordered
+  list_item
+    paragraph | <font_family:calibri>Step one
+  list_item
+    paragraph | <font_family:calibri>Step two
+    list kind=ordered
+      list_item
+        paragraph | <font_family:calibri>Inner step
+  list_item
+    paragraph | <font_family:calibri>Step three
+heading level=2 | <font_family:calibri>Table
+table
+  table_row
+    table_cell
+      paragraph align=center | <font_family:calibri bold>Name
+    table_cell
+      paragraph align=center | <font_family:calibri bold>Amount
+    table_cell
+      paragraph align=center | <font_family:calibri bold>Note
+  table_row
+    table_cell
+      paragraph | <font_family:calibri>Paper
+    table_cell
+      paragraph align=right | <font_family:calibri>500
+    table_cell background=yellow
+      paragraph | <font_family:calibri>Yellow cell
+  table_row
+    table_cell
+      paragraph | <font_family:calibri>Ink
+    table_cell
+      paragraph align=right | <font_family:calibri>2
+    table_cell
+      paragraph | <font_family:calibri bold>Bold<font_family:calibri> cell
+paragraph | <font_family:calibri>Last words.

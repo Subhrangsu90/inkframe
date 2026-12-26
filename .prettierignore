@@ -9,3 +9,5 @@ test-results/
 apps/server/drizzle/
 # Plans and the generated design system keep their own formatting.
 docs/
+# What other programs really copied. Kept as it was, without personal paths.
+packages/editor/core/extensions/paste/captures/

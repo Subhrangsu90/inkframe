@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Next: the Phase 1 gate. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Its gate is passed. Next: a bucket for images on staging, then Phase 1 goes to `main`. Staging is online ([staging.md](staging.md)).
 **Last updated:** 2026-12-26
 
 | Phase | Status |
@@ -136,7 +136,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 
 - [x] Every feature passes its tests alone and with two people editing at once. `every-feature.spec.ts` uses each shortcut, button and slash menu item while someone else types in the same place. Text is lost only in the known case above: a block that changes its kind, or a list item that moves
 - [x] Typing stays under 16 ms per key on a 5,000-word document: 8 to 9 ms in plain text, 13 to 14 ms among headings, tables, code and lists, and no slower while four others type (measured on the production build, on a laptop)
-- [ ] Paste tests use real clipboard captures. Now they use HTML that Word and Excel saved, and samples written by hand for the others
+- [x] Paste tests use real clipboard captures, in `packages/editor/core/extensions/paste/captures`: Word, Excel, Google Docs, Google Sheets and VS Code, copied by hand from sample documents
 
 After the gate:
 

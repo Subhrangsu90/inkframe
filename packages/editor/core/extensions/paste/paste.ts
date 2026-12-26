@@ -38,23 +38,23 @@ export const pasteCleanup = createExtension({
   name: 'paste_cleanup',
   plugins: () => {
     let codeMode: string | null = null;
+    let plainText = '';
+    const read = (data: DataTransfer | null) => {
+      codeMode = readCodeMode(data);
+      plainText = data?.getData('text/plain') ?? '';
+      return false;
+    };
     return [
       new Plugin({
         props: {
           handleDOMEvents: {
             // Before ProseMirror reads the HTML, which doesn't get the event.
-            paste: (_view, event) => {
-              codeMode = readCodeMode(event.clipboardData);
-              return false;
-            },
-            drop: (_view, event) => {
-              codeMode = readCodeMode(event.dataTransfer);
-              return false;
-            },
+            paste: (_view, event) => read(event.clipboardData),
+            drop: (_view, event) => read(event.dataTransfer),
           },
           transformPasted: (slice, view, isPlain) =>
             isPlain ? slice : keepWhole(slice, view.state),
-          transformPastedHTML: (html) => cleanHtml(html, codeMode),
+          transformPastedHTML: (html) => cleanHtml(html, codeMode, plainText),
         },
       }),
     ];
