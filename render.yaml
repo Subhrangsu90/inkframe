@@ -47,7 +47,7 @@ services:
       - key: STORAGE_URL
         sync: false
       - key: STORAGE_REGION
-        value: ap-southeast-1
+        value: ap-south-1
       - key: STORAGE_ACCESS_KEY_ID
         sync: false
       - key: STORAGE_SECRET_ACCESS_KEY

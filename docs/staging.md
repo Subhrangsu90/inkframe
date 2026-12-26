@@ -68,7 +68,7 @@ Put the client's id and secret in Render's Environment page, and in `apps/server
 
 **8. Amazon S3.** This is not set up yet. It must be there before images reach staging. Any storage that speaks the S3 API works too, with its own address and region.
 
-- Create a bucket in Singapore (`ap-southeast-1`). Leave "Block all public access" on.
+- Create a bucket in Mumbai (`ap-south-1`), the only region the AWS account can use without a paid plan. A bucket elsewhere works too, but then change `STORAGE_REGION` in `render.yaml`. Leave "Block all public access" on.
 - Under the bucket's Permissions, add this CORS rule, with the Vercel address:
 
   ```json
@@ -82,7 +82,8 @@ Put the client's id and secret in Render's Environment page, and in `apps/server
   ```
 
 - Create an IAM user without console access, whose only policy allows `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on `arn:aws:s3:::YOUR-BUCKET/*`, and `s3:ListBucket` on `arn:aws:s3:::YOUR-BUCKET`. Without the last one, a missing file looks like a refused one.
-- `STORAGE_URL` is `https://YOUR-BUCKET.s3.ap-southeast-1.amazonaws.com`. Set it on Render and on Vercel, and the user's access key only on Render. Then deploy both again.
+- `STORAGE_URL` is `https://YOUR-BUCKET.s3.ap-south-1.amazonaws.com`. Set it on Render and on Vercel, and the user's access key only on Render. Then deploy both again.
+- AWS's free plan ends after six months, or earlier when its credits are used up. Upgrade the account before that, or images on staging stop working.
 
 ## Check it
 

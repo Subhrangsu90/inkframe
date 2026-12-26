@@ -6,7 +6,7 @@ if (!serverUrl) throw new Error('SERVER_URL is not set in the Vercel project.');
 const server = new URL(serverUrl).origin;
 if (!server.startsWith('https://')) throw new Error('SERVER_URL must start with https://');
 const liveServer = server.replace(/^https/, 'wss');
-/** Where the browser sends and gets files, such as https://BUCKET.s3.ap-southeast-1.amazonaws.com. */
+/** Where the browser sends and gets files, such as https://BUCKET.s3.ap-south-1.amazonaws.com. */
 const storage = process.env['STORAGE_URL'] ? new URL(process.env['STORAGE_URL']).origin : '';
 
 const securityPolicy = [

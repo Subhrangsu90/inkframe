@@ -632,7 +632,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 | App | `ng serve` | Vercel until a domain is bought |
 | Server (`web`, `worker`) | Node.js | Render, Singapore |
 | Database | Postgres 18 in Docker | Neon, Singapore |
-| Files | RustFS in Docker (decisions/0003) | Amazon S3, Singapore |
+| Files | RustFS in Docker (decisions/0003) | Amazon S3, Singapore; staging uses Mumbai |
 | Job queue | Valkey 9 in Docker | Render Key Value (Valkey), Singapore, with disk persistence and the `noeviction` policy |
 | Email | Mailpit in Docker | Open question Q3 |
 
