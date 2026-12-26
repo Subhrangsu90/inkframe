@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Its gate is passed. Next: a bucket for images on staging, then Phase 1 goes to `main`. Staging is online ([staging.md](staging.md)).
+**Now:** Phase 1, the editor. Its gate is passed, and it is on staging ([staging.md](staging.md)). Next: see an image arrive there, and a detailed design for Phase 2.
 **Last updated:** 2026-12-26
 
 | Phase | Status |

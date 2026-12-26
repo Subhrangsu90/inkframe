@@ -306,7 +306,7 @@ drizzle/                        SQL migrations
 | `pnpm db:migrate` | Applies migrations |
 | `pnpm build` | Builds packages, then apps |
 
-**Working rules:** `main` is always deployable. Work on `development`, and bring it to `main` when it is ready for staging. CI runs on `main`. Record lasting technical decisions as one-page files in `docs/decisions/`. Don't add a monorepo build tool until `pnpm check` takes longer than about five minutes.
+**Working rules:** `main` and `development` are always deployable. Each step gets a short branch from `development` and goes back by pull request, after CI passes. Staging deploys `development`. A release is a pull request from `development` to `main` ([decision 0023](decisions/0023-branches.md)). Record lasting technical decisions as one-page files in `docs/decisions/`. Don't add a monorepo build tool until `pnpm check` takes longer than about five minutes.
 
 ### 4.3 Document model
 
@@ -636,6 +636,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 | Job queue | Valkey 9 in Docker | Render Key Value (Valkey), Singapore, with disk persistence and the `noeviction` policy |
 | Email | Mailpit in Docker | Open question Q3 |
 
+- Staging deploys the branch `development`, and production will deploy `main` ([decision 0023](decisions/0023-branches.md)). Production is set up before the closed beta.
 - Staging has its own database, bucket and keys, with made-up data only. Production data never leaves production.
 - REST goes through the app's domain, so session cookies work. The WebSocket goes straight to Render with the token from 4.7. Vercel now supports WebSockets in public beta, but they run inside functions with a time limit, so they don't suit long editing sessions.
 - Confirm where most users are before creating the production database. Its region can't be changed later.

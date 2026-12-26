@@ -7,8 +7,9 @@ services:
     runtime: node
     region: singapore
     plan: free
-    branch: main
-    autoDeployTrigger: checksPass
+    # CI has checked every change before it is merged there (docs/decisions/0023-branches.md).
+    branch: development
+    autoDeployTrigger: commit
     buildCommand: pnpm install --frozen-lockfile --prod=false --filter @nib0/server... && pnpm --filter @nib0/server build
     # Migrations run here, as free services have no separate step for them. The
     # running processes don't get the owner's address. A worker that is stopped
