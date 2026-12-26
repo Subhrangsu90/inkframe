@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { newDocument, openDocument } from './documents';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { newDocument, openDocument, otherBrowser } from './documents';
 
 /** As the browser does it, but with what another program would have copied. */
 const paste = (page: Page, data: Record<string, string>) =>
@@ -16,8 +16,13 @@ const wordItem = (text: string, marker: string, level: number) =>
 style='font-family:Symbol'><span style='mso-list:Ignore'>${marker}<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;
 </span></span></span><![endif]>${text}<o:p></o:p></p>`;
 
-test('text from Word keeps its lists and structure, and is saved', async ({ page }) => {
-  const { editor, status } = await openDocument(page, await newDocument(page));
+test('text from Word keeps its lists and structure, for everyone, and is saved', async ({
+  page,
+  browser,
+}) => {
+  const id = await newDocument(page);
+  const { editor, status } = await openDocument(page, id);
+  const someoneElse = await openDocument(await otherBrowser(page, browser), id);
   await editor.click();
   await paste(page, {
     'text/plain': 'Plan',
@@ -26,7 +31,7 @@ test('text from Word keeps its lists and structure, and is saved', async ({ page
 ${wordItem('One', '·', 1)}${wordItem('Inner', 'o', 2)}${wordItem('Two', '·', 1)}
 <table><tr><td width=300><p class=MsoNormal>a</p></td><td width=100><p class=MsoNormal>b</p></td></tr></table></body></html>`,
   });
-  const check = async () => {
+  const check = async (editor: Locator) => {
     await expect(editor.locator('h1')).toHaveCSS('text-align', 'center');
     await expect(editor.locator('h1 *')).toHaveCount(0);
     await expect(editor.locator('p[data-indent="36"] [data-size]')).toHaveCSS('font-size', '40px');
@@ -34,10 +39,11 @@ ${wordItem('One', '·', 1)}${wordItem('Inner', 'o', 2)}${wordItem('Two', '·', 1
     await expect(editor.locator('> ul > li ul > li')).toHaveText('Inner');
     await expect(editor.locator('td')).toHaveText(['a', 'b']);
   };
-  await check();
+  await check(editor);
+  await check(someoneElse.editor);
   await expect(status).toHaveText('Saved');
   await page.reload();
-  await check();
+  await check(editor);
 
   // One step back takes all of it away.
   await editor.click();
@@ -46,7 +52,7 @@ ${wordItem('One', '·', 1)}${wordItem('Inner', 'o', 2)}${wordItem('Two', '·', 1
   await expect(editor.locator('h2')).toHaveCount(1);
   await page.keyboard.press('ControlOrMeta+z');
   await expect(editor.locator('h2')).toHaveCount(0);
-  await check();
+  await check(editor);
 });
 
 test('a page from Google Docs keeps its large title, fonts and pictures', async ({ page }) => {

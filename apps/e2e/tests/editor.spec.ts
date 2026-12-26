@@ -27,6 +27,11 @@ test('typing, a new paragraph, undo and redo', async ({ page }) => {
   await expect(editor.locator('p')).toHaveText(['Hello world', 'Second']);
 });
 
+test('the browser checks the spelling', async ({ page }) => {
+  const { editor } = await openDocument(page, await newDocument(page));
+  expect(await editor.evaluate((dom: HTMLElement) => dom.spellcheck)).toBe(true);
+});
+
 test('text that is saved is there again after a reload', async ({ page }) => {
   const { editor, status } = await openDocument(page, await newDocument(page));
   await editor.click();

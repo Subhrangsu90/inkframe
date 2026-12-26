@@ -48,8 +48,11 @@ test('the app shows its own fonts', async ({ page }) => {
 });
 
 test('the app makes no third-party requests', async ({ page }) => {
+  test.slow();
   const thirdParty: string[] = [];
+  let lastStart = 0;
   page.on('request', (request) => {
+    lastStart = Date.now();
     const url = new URL(request.url());
     if ((url.protocol === 'http:' || url.protocol === 'https:') && !ownHosts.has(url.hostname)) {
       thirdParty.push(request.url());
@@ -58,7 +61,9 @@ test('the app makes no third-party requests', async ({ page }) => {
 
   for (const path of [...pages, `/doc/${await newDocument(page)}`]) {
     await page.goto(path);
-    await page.waitForLoadState('networkidle');
+    // Only the start of a request matters here. Waiting for `networkidle` needs all of
+    // them to end too, which Firefox sometimes never reports.
+    await expect.poll(() => Date.now() - lastStart, { timeout: 15_000 }).toBeGreaterThan(1_000);
   }
 
   expect(thirdParty).toEqual([]);

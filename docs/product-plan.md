@@ -949,7 +949,7 @@ SHR-01 to SHR-03, COL-01, COL-02, DOC-10, DOC-11.
 | Search and library views | M |
 | Convergence test suite: random edits in text, lists, tables and code by three clients, with disconnects | L |
 
-**Gate:** all clients always converge to a valid document. Every role is tested against every action over REST and collaboration. A removed person is disconnected within a few seconds. Before alpha users are invited, the security review covers roles, invitations and public links, and its serious findings are fixed.
+**Gate:** all clients always converge to a valid document. Before anyone can share, no typed text is lost and no block appears twice when one person changes a block's kind or moves a list item while another types in it (decision 0013). Every role is tested against every action over REST and collaboration. A removed person is disconnected within a few seconds. Before alpha users are invited, the security review covers roles, invitations and public links, and its serious findings are fixed.
 
 ### Phase 4: Pages
 
