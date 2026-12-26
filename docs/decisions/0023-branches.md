@@ -24,5 +24,6 @@ All work went to `main`, which staging deployed. CI ran only there, so it found 
 
 - Staging deploys at once after a merge, without waiting for CI again. Vercel and Render are then a few minutes apart, not more than 20.
 - The test that stays offline for 10 minutes runs after the merge, not on pull requests. If it fails, that is fixed before the next release.
-- Production needs hosting of its own: a database, storage, keys, a server that doesn't sleep, and `nib0.com`. It is set up before the closed beta, because it costs money and has no users yet. Until then `main` holds the last release.
+- Production needs hosting of its own: a database, storage, keys, a server that doesn't sleep, and `nib0.com`. It is set up before the closed beta, because it costs money and has no users yet.
+- The first release to `main` comes after the Alpha (Phase 3). Until then `main` stays at the end of Phase 1, and all work is on `development`.
 - `vercel.ts` and `render.yaml` describe staging only. Production gets its own settings then.

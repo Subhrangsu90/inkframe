@@ -429,7 +429,7 @@ Yjs lets people keep typing without a connection and merges everything when it r
 - **What is kept:** only the Yjs changes the server hasn't confirmed, with the document's id, the account's id and the schema version. Never the whole document, its title or images. `y-indexeddb` isn't used, because it keeps whole documents.
 - **When it is deleted:** as soon as the server confirms those edits. A normal day of work leaves nothing behind.
 - **Coming back:** the next time the same account opens the document in this browser with a connection, the edits are merged, saved and then deleted, and the app says so. Another account never sees or sends them.
-- **If they can't be merged:** when the document has a newer schema, or the person may no longer edit it, they are not sent. The app offers "Save my version as a new document" or a download, then deletes them.
+- **If they can't be merged:** when the document has a newer schema, or the person may no longer edit it, they are not sent. The app offers "Save my version as a new document" or a download, then deletes them. If the document itself can't be opened any more, only the typed words can be downloaded, because the edits can't be shown without it.
 - **Signing out** with unsaved edits warns first, then deletes them. So does deleting the account in this browser. When a session only expires, they stay for the same account.
 - **Limits:** edits not recovered within 30 days are deleted the next time the app opens. If storage is full or blocked, typing goes on as before and the warning on leaving says the edits would be lost.
 - **What it doesn't promise:** browsers may clear this storage, and private windows drop it. After a crash on a shared computer, unsaved edits stay on its disk until the person returns or they expire. The Data Safety Plan covers this.
@@ -496,14 +496,15 @@ Each module has routes, a controller, a service, a repository and DTOs. A DTO is
 | `document_updates` | `document_id`, `seq`, `update`, `user_id`, `created_at` | Append-only; merged into the state, then trimmed |
 | `document_states` | `document_id`, `state`, `merged_at`, `held_at` | Merged Yjs state. `held_at` is set while the waiting edits fail validation. Loading applies every row still in `document_updates` on top (4.4). |
 | `document_content` | `document_id`, `json`, `plain_text`, `search_vector` | Derived; can be rebuilt at any time |
-| `document_versions` | `id`, `document_id`, `name`, `state`, `created_by`, `created_at` | Automatic and named |
+| `document_versions` | `id`, `document_id`, `reason`, `name`, `content`, `schema_version`, `image_ids`, `created_by`, `created_at` | Automatic and named; the content is JSON ([why](design/phase-2.md#why-versions-hold-json-and-not-a-yjs-state)) |
 | `folders` | `id`, `owner_id`, `parent_id`, `name` | |
 | `document_members`, `folder_members` | target id, `user_id`, `role` | Folder access applies to what is inside |
 | `user_settings` | `user_id`, `settings` | Theme, editor, default page setup, zoom, notifications |
 | `invitations` | `email`, target id, `role`, `token_hash`, `expires_at` | For people without an account yet |
 | `public_links` | `id`, `document_id`, `expires_at`, `revoked_at` | `/p/<id>`; always view-only |
 | `comment_threads`, `comments` | `document_id`, `anchor`, `quoted_text`, `resolved_at` / `thread_id`, `author_id`, `body` | See 4.8 |
-| `images` | `id`, `owner_id`, `document_id`, `storage_key`, `size`, `type` | |
+| `images` | `id`, `owner_id`, `storage_key`, `size`, `type` | |
+| `document_images` | `document_id`, `image_id` | An image can be shown by several documents |
 | `source_files` | `document_id`, `storage_key`, `report` | Original DOCX and its import report |
 | `user_document_state` | `user_id`, `document_id`, `starred`, `last_opened_at` | |
 | `notifications` | `user_id`, `type`, `payload`, `read_at` | |
@@ -921,6 +922,8 @@ TXT-01 to TXT-09, PAR-01 to PAR-03, BLK-01 to BLK-06, EDT-01 to EDT-07, EDT-10, 
 
 ### Phase 2: Documents
 
+Detailed design: [design/phase-2.md](design/phase-2.md).
+
 DOC-01 to DOC-09, IO-01 to IO-04, ACC-01 to ACC-03, SYN-01 to SYN-04, COL-03, COL-04, PLT-03.
 
 | Work | Size |
@@ -930,7 +933,7 @@ DOC-01 to DOC-09, IO-01 to IO-04, ACC-01 to ACC-03, SYN-01 to SYN-04, COL-03, CO
 | Save status, recovery, sessions | M |
 | Offline editing in an open tab: banner, reminders, waiting images, expired session | M |
 | Safety net for unsaved edits: keep, bring back, refuse, sign-out | M |
-| Version history on Yjs states | L |
+| Version history | L |
 | Image quotas and cleanup | S |
 | Backup, restore, storage errors | M |
 | Markdown, HTML and JSON | M |
