@@ -176,7 +176,7 @@ export const test = base.extend<{ own: OwnServices }>({
           });
           closeSync(log);
           processes.push(child);
-          await base.expect.poll(isUp, { timeout: 30_000 }).toBe(true);
+          await base.expect.poll(isUp, { timeout: 60_000 }).toBe(true);
         },
         kill: () => void child?.kill('SIGKILL'),
       };

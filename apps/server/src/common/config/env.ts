@@ -36,6 +36,12 @@ const Env = z
     STORAGE_REGION: z.string().min(1).default('us-east-1'),
     STORAGE_ACCESS_KEY_ID: z.string().min(1).optional(),
     STORAGE_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    /** Off only for the browser tests, which do in a minute what a person does in a day. */
+    REQUEST_LIMITS: z.enum(['on', 'off']).default('on'),
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.REQUEST_LIMITS === 'on', {
+    path: ['REQUEST_LIMITS'],
+    error: 'Must be on in production',
   })
   .refine(
     ({ STORAGE_URL, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY }) =>

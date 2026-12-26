@@ -1,6 +1,6 @@
 import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Document, DocumentList } from '@nib0/contracts';
+import { ChangedDocuments, Document, DocumentList } from '@nib0/contracts';
 import { ApiError, callApi } from '../api';
 import { Session, type Person } from '../session';
 
@@ -115,6 +115,22 @@ export class LibraryStore {
 
   restore(id: string): Promise<Document> {
     return this.change('POST', `/${id}/restore`, {});
+  }
+
+  /** A new document with the same content, at the top of the list. */
+  duplicate(id: string): Promise<Document> {
+    return this.change('POST', `/${id}/duplicate`, {});
+  }
+
+  /** False when it is no longer in the trash, so it was left alone. */
+  async deleteForGood(id: string): Promise<boolean> {
+    const answer = await callApi('POST', '/v1/documents/delete', { ids: [id] });
+    const isDeleted = ChangedDocuments.parse(answer).ids.includes(id);
+    this.changes++;
+    this.lists.trash.update(
+      (list) => list && { ...list, items: list.items.filter((item) => item.id !== id) },
+    );
+    return isDeleted;
   }
 
   clear(): void {

@@ -2,14 +2,14 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor, works on staging ([staging.md](staging.md)) and its gate is passed. Next is Phase 2, in the order of its [design](design/phase-2.md#11-order-of-work). `main` waits until the Alpha ([decision 0023](decisions/0023-branches.md)).
+**Now:** Phase 1, the editor, works on staging ([staging.md](staging.md)) and its gate is passed. Phase 2 is being built in the order of its [design](design/phase-2.md#11-order-of-work): steps 1 and 2 of 15 are done. Its steps are merged into `development` together when the phase is complete, so staging doesn't have them yet. `main` waits until the Alpha ([decision 0023](decisions/0023-branches.md)).
 **Last updated:** 2026-12-26
 
 | Phase | Status |
 | --- | --- |
 | 0. Foundation | Complete |
 | 1. Editor | Gate passed; a few items stay open below |
-| 2. Documents | Designed |
+| 2. Documents | In progress |
 | 3. Sharing → Alpha | Not started |
 | 4. Pages | Not started |
 | 5. Word files → Closed beta | Not started |
@@ -148,6 +148,9 @@ The tables, routes, screens and the order of work are in the [design](design/pha
 
 - [x] Detailed design
 - [x] Its [questions](design/phase-2.md#1-questions-for-the-developer) answered
+- [x] Documents can be created with content, duplicated and deleted for good, in the library and on the server
+- [x] Limits on how much one person can ask of the server
+- [ ] On staging: create a document of almost 5 MB. Vercel passes the request on, and may have a lower limit of its own
 - [ ] Library, folders, templates, trash
 - [x] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
 - [ ] Accounts, settings, deletion, export
@@ -155,7 +158,7 @@ The tables, routes, screens and the order of work are in the [design](design/pha
 - [ ] Offline editing in an open tab
 - [ ] Safety net for unsaved edits (COL-04, [decision 0008](decisions/0008-unsaved-edits-in-the-browser.md))
 - [ ] Version history
-- [ ] Image quotas and cleanup, and a limit on how often the server gets images from the web
+- [ ] Image quotas and cleanup
 - [x] An image pasted into another document belongs to both, so deleting one leaves it in the other
 - [ ] Copy what is left in `images.document_id` to `document_images` once more, and drop the column. Not in the same release as the step above; at the latest with the image cleanup
 - [ ] Photos lose what the camera wrote into them, such as the place, before sharing (Phase 3)

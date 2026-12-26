@@ -70,6 +70,27 @@ describe('LibraryStore', () => {
     expect(answers).toHaveLength(0);
   });
 
+  it('shows a copy at the top, and forgets what was deleted for good', async () => {
+    const letter = newDocument('Letter', 1);
+    const deleted = { ...newDocument('Old', 2), deletedAt: '2026-01-02T00:00:00.000Z' };
+    answers = [
+      () => page(letter),
+      () => page(deleted),
+      () => newDocument('Copy of Letter', 3),
+      () => ({ ids: [deleted.id] }),
+    ];
+    await store.refresh('all');
+    await store.refresh('trash');
+    await store.duplicate(letter.id);
+    expect(titles()).toEqual(['Copy of Letter', 'Letter']);
+    expect(await store.deleteForGood(deleted.id)).toBe(true);
+    expect(store.list('trash')?.items).toEqual([]);
+    // Someone restored it in another tab.
+    answers = [() => ({ ids: [] })];
+    expect(await store.deleteForGood(letter.id)).toBe(false);
+    expect(titles()).toEqual(['Copy of Letter', 'Letter']);
+  });
+
   it('moves a document between the lists it has loaded', async () => {
     const [first, second] = [newDocument('First', 1), newDocument('Second', 2)];
     answers = [

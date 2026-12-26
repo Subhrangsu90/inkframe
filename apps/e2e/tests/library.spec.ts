@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { newDocument } from './documents';
+import { newDocument, openDocument, otherBrowser } from './documents';
 
 // The tests share one account, so each looks only for documents with its own names.
 const newName = () => `Letter ${randomUUID().slice(0, 8)}`;
@@ -41,6 +41,8 @@ test('a new document opens, and typing in it moves it to the top', async ({ page
 
 test('renames with the keyboard only', async ({ page }) => {
   const { name } = await namedDocument(page);
+  // A newer one, so that the new name moves the first one up in the list.
+  await namedDocument(page);
   await page.reload();
   await page.getByRole('button', { name: `More for ${name}` }).focus();
   await page.keyboard.press('Enter');
@@ -59,6 +61,7 @@ test('renames with the keyboard only', async ({ page }) => {
   await field.fill(newer);
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: `More for ${newer}` })).toBeFocused();
   await expect(page.getByRole('link', { name: newer })).toBeVisible();
   await expect(page.getByRole('link', { name })).toHaveCount(0);
 });
@@ -81,6 +84,74 @@ test('moves a document to the trash, back with Undo, and restores it', async ({ 
   await expect(card(page, name)).toHaveCount(0);
   await page.getByRole('link', { name: 'All documents' }).click();
   await expect(card(page, name)).toContainText('Edited just now');
+});
+
+test('duplicates a document with its text', async ({ page }) => {
+  test.slow();
+  const { id, name } = await namedDocument(page);
+  const original = await openDocument(page, id);
+  await original.editor.pressSequentially('Dear Asha');
+  await expect(original.status).toHaveText('Saved');
+
+  await page.goto('/docs');
+  // One that is refused says why, and changes nothing.
+  await page.route('**/duplicate', (route) =>
+    route.fulfill({ status: 429, json: { code: 'too_many_requests', message: 'x' } }),
+  );
+  await choose(page, name, 'Duplicate');
+  await expect(page.getByRole('alert')).toContainText('Wait a minute');
+  await page.unroute('**/duplicate');
+
+  await choose(page, name, 'Duplicate');
+  const copy = page.getByRole('link', { name: `Copy of ${name}` });
+  await expect(page.getByRole('status')).toContainText(`Created “Copy of ${name}”`);
+  await copy.click();
+  await expect(page).not.toHaveURL(new RegExp(id));
+  const editor = page.getByRole('textbox', { name: 'Document' });
+  await expect(editor).toHaveText('Dear Asha');
+  // It is a document of its own.
+  await editor.click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.type(' and Ravi');
+  await expect(page.locator('.save-status')).toHaveText('Saved');
+  await expect((await openDocument(page, id)).editor).toHaveText('Dear Asha');
+});
+
+test('deletes for good with the keyboard, also where it is open', async ({ page, browser }) => {
+  test.slow();
+  const { id, name } = await namedDocument(page);
+  await page.reload();
+  await choose(page, name, 'Move to trash');
+  await page.getByRole('link', { name: 'Trash' }).click();
+  const other = await otherBrowser(page, browser);
+  await expect((await openDocument(other, id)).editor).toBeVisible();
+
+  const more = page.getByRole('button', { name: `More for ${name}` });
+  const dialog = page.getByRole('dialog', { name: `Delete “${name}” for good?` });
+  const open = async () => {
+    await more.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('End');
+    await expect(page.getByRole('menuitem', { name: 'Delete for good' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    // The safe choice comes first.
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  };
+  await open();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(more).toBeFocused();
+
+  await open();
+  await dialog.getByRole('button', { name: 'Delete document' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toContainText(`Deleted “${name}”`);
+  await expect(card(page, name)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  // Its text stays on the screen there, with the reason why it can't be changed.
+  await expect(other.locator('.banner')).toContainText("This document doesn't exist.");
+  await other.context().close();
+  expect((await page.request.get(`/v1/documents/${id}`)).status()).toBe(404);
 });
 
 test('shows a loaded list at once, says when it is unreachable, and stores nothing', async ({

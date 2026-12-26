@@ -9,6 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createDb, withUser, type Db } from '../../common/config/db';
 import type { Storage } from '../../common/config/storage';
 import { errorHandler } from '../../common/middleware/error.middleware';
+import { noRequestLimits } from '../../common/middleware/limit.middleware';
 import ApiError from '../../common/utils/api-error';
 import { serviceUrl } from '../../test/services';
 import { user } from '../auth/auth.tables';
@@ -101,9 +102,12 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
       storage,
       fetchFile: (address) => web(address),
     });
-    app.use('/v1/documents', createDocumentImagesRoutes(service, authenticate));
+    app.use('/v1/documents', createDocumentImagesRoutes(service, authenticate, noRequestLimits));
     app.use('/v1/images', createImagesRoutes(service, authenticate));
-    app.use('/none', createDocumentImagesRoutes(createImagesService(options), authenticate));
+    app.use(
+      '/none',
+      createDocumentImagesRoutes(createImagesService(options), authenticate, noRequestLimits),
+    );
     app.use(errorHandler);
     server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));

@@ -10,7 +10,7 @@ import {
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { systemRole } from '../../common/config/rls';
+import { appRole, currentUserId, systemRole } from '../../common/config/rls';
 import { documents } from '../documents/documents.tables';
 
 const bytea = customType<{ data: Uint8Array; driverData: Buffer }>({
@@ -41,6 +41,12 @@ const documentUpdates = pgTable(
   },
   (table) => [
     index('document_updates_document_idx').on(table.documentId, table.seq),
+    // The first edit of a document that is created with content.
+    pgPolicy('document_updates_insert_own', {
+      for: 'insert',
+      to: appRole,
+      withCheck: sql`user_id = ${currentUserId} and exists (select 1 from documents where documents.id = document_updates.document_id and documents.owner_id = ${currentUserId})`,
+    }),
     // The write queue stores edits from several people at once, so it acts for no
     // single person. It checks each one's access before it accepts their edit.
     pgPolicy('document_updates_insert_system', {

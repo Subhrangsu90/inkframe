@@ -8,6 +8,9 @@ import { Icon } from '../../shared/ui/icon';
 
 export type View = 'grid' | 'list';
 
+/** The button whose menu opens the dialogs about a document. */
+export const moreId = ({ id }: Document): string => `more-${id}`;
+
 /** One document: a card, or a row in the list view and always on phones. */
 @Component({
   selector: 'li[appDocumentItem]',
@@ -47,6 +50,7 @@ export type View = 'grid' | 'list';
       <button
         type="button"
         class="icon-button relative"
+        [id]="moreId(document())"
         [attr.aria-label]="'More for ' + name()"
         [title]="'More for ' + name()"
         [cdkMenuTriggerFor]="menu"
@@ -66,6 +70,15 @@ export type View = 'grid' | 'list';
           >
             <app-icon name="restore" />Restore
           </button>
+          <div class="my-1 h-px bg-line" role="separator"></div>
+          <button
+            type="button"
+            class="menu-item text-danger"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="deleteForGood.emit()"
+          >
+            <app-icon name="trash" />Delete for good
+          </button>
         } @else {
           <button
             type="button"
@@ -74,6 +87,14 @@ export type View = 'grid' | 'list';
             (cdkMenuItemTriggered)="rename.emit()"
           >
             <app-icon name="pencil" />Rename
+          </button>
+          <button
+            type="button"
+            class="menu-item"
+            cdkMenuItem
+            (cdkMenuItemTriggered)="duplicate.emit()"
+          >
+            <app-icon name="copy" />Duplicate
           </button>
           <div class="my-1 h-px bg-line" role="separator"></div>
           <button
@@ -100,9 +121,12 @@ export class DocumentItem {
   /** Not without a connection: opening it would show nothing. */
   readonly canOpen = input(true);
   readonly rename = output<void>();
+  readonly duplicate = output<void>();
   readonly trash = output<void>();
   readonly restore = output<void>();
+  readonly deleteForGood = output<void>();
 
+  protected readonly moreId = moreId;
   protected readonly name = computed(() => nameOf(this.document()));
   protected readonly time = computed(() => this.document().deletedAt ?? this.document().updatedAt);
   protected readonly when = computed(

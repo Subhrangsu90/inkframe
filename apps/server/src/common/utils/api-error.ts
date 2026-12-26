@@ -37,6 +37,10 @@ class ApiError extends Error {
     return new ApiError(409, code, message);
   }
 
+  static tooManyRequests(message = 'That was a lot at once. Wait a moment, then try again.') {
+    return new ApiError(429, 'too_many_requests', message);
+  }
+
   static unavailable(message = 'This is not available right now. Try again later.') {
     return new ApiError(503, 'unavailable', message);
   }

@@ -18,6 +18,7 @@ describe('loadConfig', () => {
       PORT: 3000,
       APP_ORIGIN: 'http://localhost:4200',
       STORAGE_REGION: 'us-east-1',
+      REQUEST_LIMITS: 'on',
       ...required,
     });
   });
@@ -48,7 +49,7 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...required, AUTH_SECRET: 'short' })).toThrow(/AUTH_SECRET/);
   });
 
-  it('refuses the development secret, plain http and a missing origin secret in production', () => {
+  it('refuses the development secret, plain http, a missing origin secret and no limits in production', () => {
     const production = {
       ...required,
       NODE_ENV: 'production',
@@ -63,6 +64,7 @@ describe('loadConfig', () => {
       /APP_ORIGIN/,
     );
     expect(() => loadConfig({ ...production, ORIGIN_SECRET: undefined })).toThrow(/ORIGIN_SECRET/);
+    expect(() => loadConfig({ ...production, REQUEST_LIMITS: 'off' })).toThrow(/REQUEST_LIMITS/);
   });
 
   it('refuses a database address that is not Postgres', () => {

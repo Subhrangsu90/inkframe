@@ -14,11 +14,12 @@ import { applyUpdate, Doc, encodeStateAsUpdate } from 'yjs';
 import { createDb, type Db } from '../../common/config/db';
 import { createValkey } from '../../common/config/queue';
 import { errorHandler } from '../../common/middleware/error.middleware';
+import { noRequestLimits } from '../../common/middleware/limit.middleware';
 import ApiError from '../../common/utils/api-error';
 import { output } from '../../common/utils/logger';
 import { serviceUrl } from '../../test/services';
 import { user } from '../auth/auth.tables';
-import createDocumentsRoutes from '../documents/documents.routes';
+import { createDocumentsRoutes } from '../documents/documents.routes';
 import { createDocumentsService } from '../documents/documents.service';
 import { documents } from '../documents/documents.tables';
 import { createCollabLive, type CollabLive } from './collab.live';
@@ -93,7 +94,10 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     }: { maxWaitingBytes?: number; maxDocumentBytes?: number; supported?: number } = {},
   ) => {
     let live: CollabLive | undefined = undefined;
-    const documentsService = createDocumentsService(appDb, (id) => live?.accessChanged(id));
+    const documentsService = createDocumentsService(appDb, {
+      onAccessChange: (id) => live?.accessChanged(id),
+      loadUpdates: stored.load,
+    });
     const service = createCollabService({
       documents: documentsService,
       tokens: createCollabTokens(valkey),
@@ -110,7 +114,10 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
     const app = express();
     app.use(express.json());
     app.use('/v1/documents', createCollabRoutes(service, authenticate));
-    app.use('/v1/documents', createDocumentsRoutes(documentsService, authenticate));
+    app.use(
+      '/v1/documents',
+      createDocumentsRoutes(documentsService, authenticate, noRequestLimits),
+    );
     app.use(errorHandler);
     const server = await new Promise<Server>((resolve) => {
       const s = app.listen(0, '127.0.0.1', () => resolve(s));

@@ -62,7 +62,6 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('storing edits in Postgres', () 
   const tableOwner = connect(ownerUrl ?? '');
   const system = connect(systemUrl ?? '');
   const alice = randomUUID();
-  let documentId: string;
 
   const newDocument = async (): Promise<string> => {
     const [row] = await tableOwner
@@ -84,7 +83,6 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('storing edits in Postgres', () 
     await tableOwner
       .insert(user)
       .values({ id: alice, name: 'Test', email: `${alice}@example.test` });
-    documentId = await newDocument();
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -204,11 +202,9 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('storing edits in Postgres', () 
       await denied(system.execute(sql`truncate document_updates`));
     });
 
-    it('gives inkframe_app nothing, not even for the owner of the document', async () => {
+    it('lets inkframe_app read nothing, not even for the owner of the document', async () => {
       const app = connect(appUrl!);
       await denied(withUser(app, alice, (tx) => tx.select().from(documentUpdates)));
-      const row = { documentId, userId: alice, update: Uint8Array.of(1) };
-      await denied(withUser(app, alice, (tx) => tx.insert(documentUpdates).values(row)));
     });
   });
 });

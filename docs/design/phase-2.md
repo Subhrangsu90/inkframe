@@ -65,9 +65,9 @@ All need a session. A document, folder or version the person may not use answers
 | Route | Does | Own errors |
 | --- | --- | --- |
 | `GET /v1/documents` | + `folderId`, `sort` (`updated`, `name`, `created`) and `query` (words in the title) | |
-| `POST /v1/documents` | + `folderId` and `content`, see below | 400 `invalid_content`, 413 over 5 MB |
+| `POST /v1/documents` | + `folderId` and `content`, see below | 400 `invalid_content`, 413 over 5 MB, 503 if the tab is newer than the server |
 | `PATCH /v1/documents/:id` | + `folderId`, or null for no folder | 404 for the folder |
-| `POST /v1/documents/:id/duplicate` | A new document, "Copy of …", in the same folder, without the history | |
+| `POST /v1/documents/:id/duplicate` | A new document, "Copy of …", in the same folder, without the history | 404 for one in the trash, 503 if its text can't be read |
 | `POST /v1/documents/move` | `ids` (up to 100) and `folderId` | |
 | `POST /v1/documents/trash` | `ids`, or `all: true` | |
 | `POST /v1/documents/delete` | `ids`, or `all: true` for the whole trash. For good | Leaves out what isn't in the trash |
@@ -114,17 +114,17 @@ These need the right to edit, not only to read: a version can show text that was
 
 ### Limits on requests
 
-There are none on `/v1` yet. A small counter in Valkey, for each person:
+A small counter in Valkey, for each person (`limit.middleware.ts`):
 
 | What | Limit |
 | --- | --- |
-| Changing requests | 120 a minute |
-| Images from the web | 30 a minute, 300 a day |
+| Changing requests | 240 a minute. An upload is two of them, so 120 would leave no room for anything else |
+| Images from the web | 60 a minute, 300 a day. One import may bring 50 |
 | Uploads | 60 a minute |
-| New documents with content | 30 a minute |
+| New documents with content, and duplicates | 30 a minute together |
 | Exports | 3 a day |
 
-Over the limit: 429 `too_many_requests` with `Retry-After`. While Valkey is down requests are let through, because saving must go on.
+Over the limit: 429 `too_many_requests` with `Retry-After`. While Valkey is down requests are let through, because people must be able to go on working. Edits don't count: they go over the live connection. The browser tests share one account, so they turn the limits off with `REQUEST_LIMITS=off`, which production refuses.
 
 ## 4. Versions
 

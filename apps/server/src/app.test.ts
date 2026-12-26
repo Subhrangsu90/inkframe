@@ -1,10 +1,12 @@
 import { SCHEMA_VERSION } from '@nib0-ui/model';
 import { ErrorBody, HealthResponse } from '@nib0/contracts';
+import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { createDb } from './common/config/db';
+import { noRequestLimits } from './common/middleware/limit.middleware';
 import { output } from './common/utils/logger';
 import { createAuth } from './modules/auth/auth.service';
 import { createDocumentsService } from './modules/documents/documents.service';
@@ -25,7 +27,14 @@ beforeAll(async () => {
   const documents = createDocumentsService(db);
   const collab = createUnusedCollab(documents);
   const images = createImagesService({ db, documents });
-  const app = createApp({ appOrigin: 'http://localhost:4200', auth, documents, collab, images });
+  const app = createApp({
+    appOrigin: 'http://localhost:4200',
+    auth,
+    documents,
+    collab,
+    images,
+    limits: noRequestLimits,
+  });
   server = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
   });
@@ -60,8 +69,8 @@ describe('unknown routes', () => {
 });
 
 describe('changes under /v1', () => {
-  const post = (headers: Record<string, string>, body = '{}') =>
-    fetch(`${base}/v1/documents`, {
+  const post = (headers: Record<string, string>, body = '{}', path = '/v1/documents') =>
+    fetch(`${base}${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...headers },
       body,
@@ -83,11 +92,17 @@ describe('changes under /v1', () => {
   });
 
   it('answer 400 to broken JSON and 413 to a body that is too large', async () => {
-    const broken = await post(app, '{"title": SECRET');
+    const path = `/v1/documents/${randomUUID()}/collab-token`;
+    const broken = await post(app, '{"title": SECRET', path);
     expect(broken.status).toBe(400);
     expect(await broken.text()).not.toContain('SECRET');
     const large = JSON.stringify({ title: 'a'.repeat(200_000) });
-    expect(await read(await post(app, large))).toEqual([413, 'bad_request']);
+    expect(await read(await post(app, large, path))).toEqual([413, 'bad_request']);
+  });
+
+  it('do not read a large document before they know who sends it', async () => {
+    const large = JSON.stringify({ title: 'a'.repeat(6_000_000) });
+    expect(await read(await post(app, large))).toEqual([401, 'unauthorized']);
   });
 });
 

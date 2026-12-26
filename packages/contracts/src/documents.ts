@@ -18,13 +18,43 @@ export const Document = z.object({
 });
 export type Document = z.infer<typeof Document>;
 
+/** The largest request that creates a document with content. */
+export const MAX_CONTENT_BYTES = 5 * 1024 * 1024;
+
+/** What a new document holds. The server upgrades and checks it. */
+export const DocumentContent = z.object({
+  /** The document schema that `body` is written in. */
+  schemaVersion: z.int().check(z.positive()),
+  /** ProseMirror JSON. */
+  body: z.record(z.string(), z.unknown()),
+});
+export type DocumentContent = z.infer<typeof DocumentContent>;
+
 /** `POST /v1/documents`, with an optional `Idempotency-Key` header. */
-export const CreateDocumentBody = z.object({ title: z._default(Title, '') });
+export const CreateDocumentBody = z.object({
+  title: z._default(Title, ''),
+  /** Without it the document is empty. What the server can't read is 400 `invalid_content`. */
+  content: z.optional(DocumentContent),
+});
 export type CreateDocumentBody = z.infer<typeof CreateDocumentBody>;
 
 /** `PATCH /v1/documents/:id` */
 export const UpdateDocumentBody = z.object({ title: Title });
 export type UpdateDocumentBody = z.infer<typeof UpdateDocumentBody>;
+
+/**
+ * `POST /v1/documents/trash` for the person's documents, and `/delete` for those in the
+ * trash. `all` means every one of them.
+ */
+export const DocumentsBody = z.union([
+  z.object({ ids: z.array(z.uuid()).check(z.minLength(1), z.maxLength(100)) }),
+  z.object({ all: z.literal(true) }),
+]);
+export type DocumentsBody = z.infer<typeof DocumentsBody>;
+
+/** The answer to both: the documents that were changed. The others were left out. */
+export const ChangedDocuments = z.object({ ids: z.array(z.uuid()) });
+export type ChangedDocuments = z.infer<typeof ChangedDocuments>;
 
 /** `GET /v1/documents`, newest change first. */
 export const ListDocumentsQuery = z.object({

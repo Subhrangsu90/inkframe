@@ -6,6 +6,7 @@ import type { AddressInfo } from 'node:net';
 import type { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../app';
+import { noRequestLimits } from '../../common/middleware/limit.middleware';
 import { createDb, type Db } from '../../common/config/db';
 import type { Mail } from '../../common/config/email';
 import { errorHandler } from '../../common/middleware/error.middleware';
@@ -68,6 +69,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
         documents,
         collab: createUnusedCollab(documents),
         images: createImagesService({ db: appDb, documents }),
+        limits: noRequestLimits,
       }),
     );
     app.use(errorHandler);
@@ -184,6 +186,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
       documents,
       collab,
       images: createImagesService({ db: appDb, documents }),
+      limits: noRequestLimits,
     });
     const hosted = await new Promise<Server>((resolve) => {
       const s = app.listen(0, () => resolve(s));

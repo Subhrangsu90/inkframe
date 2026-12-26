@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, withUser, type Db } from '../../common/config/db';
 import { serviceUrl } from '../../test/services';
 import { user } from '../auth/auth.tables';
+import { documentUpdates } from '../collab/collab.tables';
 import { documents } from './documents.tables';
 
 const appUrl = serviceUrl('DATABASE_URL');
@@ -100,15 +101,41 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('documents table access', () => 
     expect(await errorCode(query)).toBe(NO_PRIVILEGE_OR_POLICY);
   });
 
-  it('refuses to change the owner or delete the row, even for the owner', async () => {
+  it('refuses to change the owner, even for the owner', async () => {
     const id = await create(alice, 'Mine');
     const giveAway = withUser(app, alice, (tx) =>
       tx.update(documents).set({ ownerId: bob }).where(eq(documents.id, id)),
     );
-    const remove = withUser(app, alice, (tx) => tx.delete(documents).where(eq(documents.id, id)));
     expect(await errorCode(giveAway)).toBe(NO_PRIVILEGE_OR_POLICY);
-    expect(await errorCode(remove)).toBe(NO_PRIVILEGE_OR_POLICY);
     expect((await stored(id))?.ownerId).toBe(alice);
+  });
+
+  it('deletes only from the trash, and only for the owner', async () => {
+    const id = await create(alice, 'Mine');
+    const remove = (person: string) =>
+      withUser(app, person, (tx) => tx.delete(documents).where(eq(documents.id, id)).returning());
+    expect(await remove(alice)).toEqual([]);
+    await withUser(app, alice, (tx) =>
+      tx.update(documents).set({ deletedAt: new Date() }).where(eq(documents.id, id)),
+    );
+    expect(await remove(bob)).toEqual([]);
+    expect(await remove('')).toEqual([]);
+    expect(await stored(id)).toBeDefined();
+    expect(await remove(alice)).toHaveLength(1);
+    expect(await stored(id)).toBeUndefined();
+  });
+
+  it('lets a person add an edit to their own document, in their own name, and read none', async () => {
+    const documentId = await create(alice, 'Mine');
+    const add = (person: string, userId: string) =>
+      withUser(app, person, (tx) =>
+        tx.insert(documentUpdates).values({ documentId, userId, update: Uint8Array.of(0, 0) }),
+      );
+    expect(await errorCode(add(alice, alice))).toBeUndefined();
+    expect(await errorCode(add(alice, bob))).toBe(NO_PRIVILEGE_OR_POLICY);
+    expect(await errorCode(add(bob, bob))).toBe(NO_PRIVILEGE_OR_POLICY);
+    const read = withUser(app, alice, (tx) => tx.select().from(documentUpdates));
+    expect(await errorCode(read)).toBe(NO_PRIVILEGE_OR_POLICY);
   });
 
   it('shows and accepts nothing when no person is set', async () => {

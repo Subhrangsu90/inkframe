@@ -5,6 +5,8 @@ const looks = {
   /** The one main action on a screen. */
   main: 'border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover',
   plain: 'border-control bg-page text-text hover:bg-hover',
+  /** Deleting for good. Its label names what it deletes. */
+  danger: 'border-danger bg-danger text-on-danger hover:underline',
 };
 
 /** The design system's Button. While `busy`, it shows a spinner and ignores clicks. */

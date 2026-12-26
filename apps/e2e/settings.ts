@@ -58,4 +58,5 @@ export const serverEnv = {
   // Apart from the jobs of `pnpm dev`, whose worker uses the other database.
   VALKEY_URL: valkeyUrl,
   STORAGE_URL: storageUrl,
+  REQUEST_LIMITS: 'off',
 };

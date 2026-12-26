@@ -1,7 +1,9 @@
 import type {
+  ChangedDocuments,
   CreateDocumentBody,
   Document,
   DocumentList,
+  DocumentsBody,
   ListDocumentsQuery,
   UpdateDocumentBody,
 } from '@nib0/contracts';
@@ -10,10 +12,15 @@ import { z } from 'zod';
 import { can, type Action } from '../../access/can';
 import { withUser, type Db, type Tx } from '../../common/config/db';
 import ApiError from '../../common/utils/api-error';
+import { log } from '../../common/utils/logger';
+import { mergeUpdates } from '../collab/collab.merge';
+import { showReadable } from '../images/images.repository';
+import { currentContent, readContent, type NewContent } from './documents.content';
 import * as repository from './documents.repository';
 import type { DocumentRow, Position } from './documents.repository';
 
 const NOT_FOUND = 'This document does not exist.';
+const MAX_TITLE_LENGTH = 255;
 
 const toDocument = (row: DocumentRow): Document => ({
   id: row.id,
@@ -23,6 +30,12 @@ const toDocument = (row: DocumentRow): Document => ({
   updatedAt: row.updatedAt.toISOString(),
   deletedAt: row.deletedAt?.toISOString() ?? null,
 });
+
+/** Cut to the longest name there can be, but never in the middle of an emoji. */
+const copyTitle = (title: string): string =>
+  `Copy of ${title || 'Untitled document'}`
+    .slice(0, MAX_TITLE_LENGTH)
+    .replace(/[\uD800-\uDBFF]$/, '');
 
 const CursorParts = z.tuple([z.iso.datetime(), z.uuid()]);
 
@@ -44,14 +57,23 @@ const checkId = (id: string): void => {
   if (!z.uuid().safeParse(id).success) throw ApiError.notFound(NOT_FOUND);
 };
 
+interface DocumentsOptions {
+  /** Called after a change that affects who may read or edit the document. */
+  onAccessChange?: (documentId: string) => void;
+  /** Every stored edit of a document, for a copy of it. It doesn't check access. */
+  loadUpdates?: (documentId: string) => Promise<Uint8Array[]>;
+}
+
 /**
  * What a signed-in person can do with documents. Only `open` says that a document
  * exists but isn't theirs; everything else answers 404 (product plan, 4.14).
  */
 const createDocumentsService = (
   db: Db,
-  /** Called after a change that affects who may read or edit the document. */
-  onAccessChange: (documentId: string) => void = () => undefined,
+  {
+    onAccessChange = () => undefined,
+    loadUpdates = () => Promise.reject(new Error('documents: loadUpdates is not set')),
+  }: DocumentsOptions = {},
 ) => {
   /** The document, if this person may do `action` to it. */
   const findFor = async (tx: Tx, userId: string, id: string, action: Action) => {
@@ -88,21 +110,90 @@ const createDocumentsService = (
     });
   };
 
+  /**
+   * The document, its content and its images are there together, or nothing is. With the
+   * same key, a repeated request returns the first document again.
+   */
+  const add = async (
+    tx: Tx,
+    userId: string,
+    { title, content, key }: { title: string; content?: NewContent; key?: string },
+  ): Promise<Document> => {
+    const row = await repository.insert(tx, {
+      ownerId: userId,
+      title,
+      schemaVersion: SCHEMA_VERSION,
+      idempotencyKey: key ?? null,
+    });
+    if (!row) {
+      const earlier = key && (await repository.findByIdempotencyKey(tx, userId, key));
+      if (!earlier) throw new Error('documents: the new row was not returned');
+      return toDocument(earlier);
+    }
+    if (content) {
+      const { update, imageIds } = content;
+      await repository.insertContent(tx, { documentId: row.id, userId, update });
+      if (imageIds.length > 0) await showReadable(tx, row.id, imageIds);
+    }
+    return toDocument(row);
+  };
+
+  /** Changes those of the documents this person may manage, and says which. */
+  const changeMany = async (
+    userId: string,
+    which: DocumentsBody,
+    work: (tx: Tx, ids: string[]) => Promise<string[]>,
+  ): Promise<ChangedDocuments> => {
+    const ids = await withUser(db, userId, async (tx) => {
+      const rows =
+        'all' in which
+          ? await repository.findAll(tx, userId)
+          : await repository.findMany(tx, which.ids);
+      const allowed = rows.filter((row) => can({ id: userId }, 'manage', row));
+      return work(
+        tx,
+        allowed.map(({ id }) => id),
+      );
+    });
+    for (const id of ids) onAccessChange(id);
+    return { ids };
+  };
+
   return {
-    /** With the same key, a repeated request returns the first document again. */
-    create: (userId: string, { title }: CreateDocumentBody, key?: string): Promise<Document> =>
-      withUser(db, userId, async (tx) => {
-        const row =
-          (await repository.insert(tx, {
-            ownerId: userId,
-            title,
-            schemaVersion: SCHEMA_VERSION,
-            idempotencyKey: key ?? null,
-          })) ??
-          (key && (await repository.findByIdempotencyKey(tx, userId, key)));
-        if (!row) throw new Error('documents: the new row was not returned');
-        return toDocument(row);
-      }),
+    create: async (
+      userId: string,
+      { title, content }: CreateDocumentBody,
+      key?: string,
+    ): Promise<Document> => {
+      const newContent = content && readContent(content);
+      return withUser(db, userId, (tx) => add(tx, userId, { title, content: newContent, key }));
+    },
+
+    /**
+     * A new document with the same content, as it is stored now. Made from the text and
+     * not from the edits, which may still describe text that was deleted.
+     */
+    duplicate: async (userId: string, id: string, key?: string): Promise<Document> => {
+      checkId(id);
+      const findOriginal = async (tx: Tx): Promise<DocumentRow> => {
+        const row = await findFor(tx, userId, id, 'read');
+        if (!row || row.deletedAt) throw ApiError.notFound(NOT_FOUND);
+        return row;
+      };
+      const original = await withUser(db, userId, findOriginal);
+      const merged = mergeUpdates(await loadUpdates(original.id), original.schemaVersion);
+      if (!merged.ok) {
+        log.warn('a document could not be copied', { reason: merged.reason });
+        throw ApiError.unavailable();
+      }
+      const content = readContent(currentContent(merged.json as Record<string, unknown>));
+      return withUser(db, userId, async (tx) => {
+        const { title, schemaVersion } = await findOriginal(tx);
+        // Upgraded in between, so the edits may not be what they were taken for.
+        if (schemaVersion !== original.schemaVersion) throw ApiError.unavailable();
+        return add(tx, userId, { title: copyTitle(title), content, key });
+      });
+    },
 
     list: (
       userId: string,
@@ -166,6 +257,13 @@ const createDocumentsService = (
       onAccessChange(document.id);
       return document;
     },
+
+    trashMany: (userId: string, which: DocumentsBody): Promise<ChangedDocuments> =>
+      changeMany(userId, which, repository.trashMany),
+
+    /** For good. Only what is in the trash. */
+    deleteMany: (userId: string, which: DocumentsBody): Promise<ChangedDocuments> =>
+      changeMany(userId, which, repository.deleteTrashed),
   };
 };
 

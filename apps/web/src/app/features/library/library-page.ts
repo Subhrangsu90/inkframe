@@ -7,9 +7,11 @@ import {
   computed,
   ElementRef,
   inject,
+  Injector,
   input,
   signal,
   type TemplateRef,
+  type Type,
   viewChild,
 } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -18,12 +20,13 @@ import { ApiError } from '../../core/api';
 import { nameOf } from '../../core/documents/document-name';
 import { LibraryStore, type Place } from '../../core/documents/library-store';
 import { Session } from '../../core/session';
-import { UNREACHABLE } from '../../shared/forms';
+import { TOO_MANY, UNREACHABLE } from '../../shared/forms';
 import { Banner } from '../../shared/ui/banner';
 import { Button } from '../../shared/ui/button';
 import { Icon } from '../../shared/ui/icon';
 import { ToastList, Toasts } from '../../shared/ui/toasts';
-import { DocumentItem, type View } from './document-item';
+import { DELETE_TITLE_ID, DeleteDialog } from './delete-dialog';
+import { DocumentItem, moreId, type View } from './document-item';
 import { RENAME_TITLE_ID, RenameDialog } from './rename-dialog';
 
 /** For as long as the tab is open. It moves to the person's settings with those (Phase 2). */
@@ -131,8 +134,10 @@ const view = signal<View>('grid');
                 [view]="view()"
                 [canOpen]="!store.unreachable()"
                 (rename)="rename(document)"
+                (duplicate)="duplicate(document)"
                 (trash)="trash(document)"
                 (restore)="restore(document)"
+                (deleteForGood)="deleteForGood(document)"
               ></li>
             } @empty {
               <li class="col-span-full grid justify-items-center gap-2 p-8 text-center">
@@ -228,6 +233,7 @@ export class LibraryPage {
   protected readonly store = inject(LibraryStore);
   protected readonly session = inject(Session);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly dialog = inject(Dialog);
   private readonly toasts = inject(Toasts);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
@@ -283,11 +289,18 @@ export class LibraryPage {
   }
 
   protected rename(document: Document): void {
-    this.dialog.open(RenameDialog, {
-      data: document,
-      ariaLabelledBy: RENAME_TITLE_ID,
-      panelClass: 'dialog',
-      backdropClass: 'backdrop',
+    this.openDialog(RenameDialog, document, RENAME_TITLE_ID).closed.subscribe(() => {
+      // Its new place is at the top, and an element that is moved loses the focus.
+      afterNextRender(() => window.document.getElementById(moreId(document))?.focus(), {
+        injector: this.injector,
+      });
+    });
+  }
+
+  protected duplicate(document: Document): Promise<void> {
+    return this.run(async () => {
+      const copy = await this.store.duplicate(document.id);
+      this.toasts.show(`Created “${nameOf(copy)}”`);
     });
   }
 
@@ -305,6 +318,14 @@ export class LibraryPage {
     return this.run(async () => {
       await this.store.restore(document.id);
       this.toasts.show(`Restored “${nameOf(document)}”`);
+      this.focusTitle();
+    });
+  }
+
+  protected deleteForGood(document: Document): void {
+    this.openDialog(DeleteDialog, document, DELETE_TITLE_ID).closed.subscribe((isDeleted) => {
+      if (!isDeleted) return;
+      this.toasts.show(`Deleted “${nameOf(document)}”`);
       this.focusTitle();
     });
   }
@@ -329,6 +350,17 @@ export class LibraryPage {
     this.dialog.closeAll();
   }
 
+  private openDialog(content: Type<unknown>, document: Document, ariaLabelledBy: string) {
+    return this.dialog.open<boolean>(content, {
+      data: document,
+      ariaLabelledBy,
+      panelClass: 'dialog',
+      backdropClass: 'backdrop',
+      // Not to the menu item that opened it, which is gone.
+      restoreFocus: `#${moreId(document)}`,
+    });
+  }
+
   /** The document the focus was on has left the list. */
   private focusTitle(): void {
     this.title().nativeElement.focus();
@@ -340,9 +372,11 @@ export class LibraryPage {
       await work();
     } catch (error) {
       this.message.set(
-        error instanceof ApiError
-          ? "That didn't work, and nothing was changed. Reload the page, then try again."
-          : UNREACHABLE,
+        !(error instanceof ApiError)
+          ? UNREACHABLE
+          : error.status === 429
+            ? TOO_MANY
+            : "That didn't work, and nothing was changed. Reload the page, then try again.",
       );
     }
   }

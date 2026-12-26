@@ -4,6 +4,7 @@ import { createSendMail } from './common/config/email';
 import { loadConfig } from './common/config/env';
 import { createValkey } from './common/config/queue';
 import { createStorage } from './common/config/storage';
+import { createRequestLimits, noRequestLimits } from './common/middleware/limit.middleware';
 import { captureConsole, log, logCrashes } from './common/utils/logger';
 import { createJobQueue } from './common/utils/jobs';
 import { createAuth } from './modules/auth/auth.service';
@@ -26,7 +27,11 @@ const system = createDb(config.DATABASE_SYSTEM_URL, { timeoutMs: 5_000 });
 const valkey = createValkey(config.VALKEY_URL, { failFast: true });
 
 const auth = createAuth({ config, db, sendMail: createSendMail(config) });
-const documents = createDocumentsService(db, (documentId) => live.accessChanged(documentId));
+const repository = createCollabRepository(system.db);
+const documents = createDocumentsService(db, {
+  onAccessChange: (documentId) => live.accessChanged(documentId),
+  loadUpdates: repository.load,
+});
 const storage = createStorage(config);
 // The local bucket is made here. A hosted one is made once, by hand (docs/staging.md).
 if (config.NODE_ENV !== 'production') {
@@ -35,7 +40,6 @@ if (config.NODE_ENV !== 'production') {
   });
 }
 const images = createImagesService({ db, documents, storage });
-const repository = createCollabRepository(system.db);
 const collab = createCollabService({
   documents,
   tokens: createCollabTokens(valkey),
@@ -57,6 +61,7 @@ const app = createApp({
   documents,
   collab,
   images,
+  limits: config.REQUEST_LIMITS === 'on' ? createRequestLimits(valkey) : noRequestLimits,
 });
 const server = app.listen(config.PORT, (error) => {
   if (error) throw error;

@@ -21,8 +21,8 @@ const isOwner = sql`owner_id = ${currentUserId}`;
 /**
  * One row for each document. The text itself is stored apart from it (product
  * plan, section 4.6). Privileges are granted in the migration: `inkframe_app`
- * can't delete rows or change an owner, and `inkframe_system` can only read and
- * change the schema version and the time of the last edit.
+ * can't change an owner, and `inkframe_system` can only read and change the schema
+ * version and the time of the last edit.
  */
 const documents = pgTable(
   'documents',
@@ -58,6 +58,12 @@ const documents = pgTable(
       to: appRole,
       using: isOwner,
       withCheck: isOwner,
+    }),
+    // Only from the trash, also if the code has a mistake.
+    pgPolicy('documents_delete_own', {
+      for: 'delete',
+      to: appRole,
+      using: sql`${isOwner} and deleted_at is not null`,
     }),
     pgPolicy('documents_select_system', { for: 'select', to: systemRole, using: sql`true` }),
     pgPolicy('documents_update_system', {
