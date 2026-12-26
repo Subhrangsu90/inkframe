@@ -5,6 +5,7 @@ import {
   newDocument,
   openDocument,
   otherBrowser,
+  pressHome,
 } from './documents';
 import { test } from './own-services';
 
@@ -25,13 +26,11 @@ test('after 10 minutes offline with edits on both sides, everything merges', asy
   const other = await otherBrowser(page, browser);
   const there = await openDocument(other, id, own.url);
   await here.editor.click();
-  // See the 30-second test: ProseMirror needs a moment before it takes Home.
-  await page.waitForTimeout(300);
   await page.keyboard.type('middle');
   await expect(there.editor).toHaveText('middle');
 
   connection.cut();
-  await page.keyboard.press('Home');
+  await pressHome(page);
   await page.keyboard.type('start ');
   await there.editor.click();
   await other.keyboard.press('End');

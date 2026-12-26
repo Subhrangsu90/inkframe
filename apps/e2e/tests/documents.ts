@@ -73,6 +73,16 @@ export const openDocument = async (page: Page, id: string, appUrl = webUrl) => {
 };
 
 /**
+ * Moves the cursor to the start of the line. When it lands at the start of the document
+ * within 200 ms of a click, ProseMirror takes that for a mistake of the browser and moves
+ * it back. Only a test is that fast.
+ */
+export const pressHome = async (page: Page, key = 'Home') => {
+  await page.waitForTimeout(250);
+  await page.keyboard.press(key);
+};
+
+/**
  * A live connection that can be cut and restored. Call it before opening the
  * page. The browser's own offline mode leaves open WebSockets connected.
  */

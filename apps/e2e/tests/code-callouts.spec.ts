@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newDocument, openDocument, otherBrowser } from './documents';
+import { newDocument, openDocument, otherBrowser, pressHome } from './documents';
 
 const codeBlock = (page: Page) => {
   const block = page.locator('.nib-code');
@@ -73,7 +73,7 @@ test('the cursor moves through the lines, empty ones too', async ({ page }) => {
   await page.keyboard.press('ArrowUp');
   await page.keyboard.type('2');
   await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('Home');
+  await pressHome(page);
   await page.keyboard.type('1');
   for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowDown');
   await page.keyboard.press('End');
@@ -292,7 +292,7 @@ test('long code has colors where the screen is', async ({ page }) => {
       .toBe(true);
   };
   await check();
-  await page.keyboard.press('ControlOrMeta+Home');
+  await pressHome(page, 'ControlOrMeta+Home');
   await check();
   expect(await numbers()).toContain(0);
   await code.evaluate((element) => {
