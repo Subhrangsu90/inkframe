@@ -13,7 +13,11 @@ A hosted copy for trying things out, with **made-up data only**. All parts use f
 
 Both hosts deploy the `development` branch as soon as something is merged into it. Render takes a few minutes longer. When the document format changed, documents don't open in between.
 
-`main` is for production, which doesn't exist yet ([decision 0023](decisions/0023-branches.md)). Render reads `render.yaml` itself from `main`, so a change in that file works after the next release.
+`main` is for production, which doesn't exist yet ([decision 0023](decisions/0023-branches.md)). Render reads `render.yaml` itself from `main`, which stays as it is until the Alpha. Until then:
+
+- The service's branch was changed to `development` by hand, in its settings.
+- Enter anything new in `render.yaml`, such as a setting, in Render by hand too.
+- **Don't use "Manual sync" of the Blueprint.** It would bring back what `main` says.
 
 ## Set it up once
 
@@ -92,8 +96,9 @@ Put the client's id and secret in Render's Environment page, and in `apps/server
 On GitHub, under Settings, Rules, Rulesets, one active branch ruleset for `main` and `development`:
 
 - Restrict deletions, and block force pushes.
-- Require a pull request before merging, with 0 approvals. For one developer, CI is the reviewer.
-- Require status checks to pass, and the branch to be up to date: `Format, lint, types, tests, build` and `End-to-end (Chrome, Firefox, WebKit)`.
+- Require a pull request before merging, with 0 approvals. For one developer, CI is the reviewer. Allow only "Merge", so that a release can't be squashed by accident.
+- Require status checks to pass: `Format, lint, types, tests, build` and `End-to-end (Chrome, Firefox, WebKit)`.
+- Leave "Require branches to be up to date" off. Each release adds a merge commit to `main` that `development` doesn't have, so the next release would be refused.
 
 Under Settings, General, turn on "Automatically delete head branches". It removes step branches after merging. The ruleset keeps `development`.
 

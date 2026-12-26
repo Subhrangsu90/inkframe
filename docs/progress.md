@@ -2,14 +2,14 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor. Its gate is passed, and it is on staging ([staging.md](staging.md)). Next: see an image arrive there, and a detailed design for Phase 2.
+**Now:** Phase 1, the editor, works on staging ([staging.md](staging.md)) and its gate is passed. Next is Phase 2, in the order of its [design](design/phase-2.md#11-order-of-work). `main` waits until the Alpha ([decision 0023](decisions/0023-branches.md)).
 **Last updated:** 2026-12-26
 
 | Phase | Status |
 | --- | --- |
 | 0. Foundation | Complete |
-| 1. Editor | In progress |
-| 2. Documents | Not started |
+| 1. Editor | Gate passed; a few items stay open below |
+| 2. Documents | Designed |
 | 3. Sharing → Alpha | Not started |
 | 4. Pages | Not started |
 | 5. Word files → Closed beta | Not started |
@@ -128,7 +128,7 @@ Steps follow the plan's "Order for the first weeks" (section 6.1).
 - [x] Code blocks with 15 languages, line numbers, wrapping and a copy button (BLK-03), and callouts of four kinds (BLK-04); document format version 7 ([decision 0017](decisions/0017-code-and-callouts.md))
 - [x] Tables with a header row, rows and columns, widths, cell colors and tools for mouse, keyboard and touch (BLK-05); document format version 8 ([decision 0018](decisions/0018-tables.md))
 - [x] Images from this device, the clipboard, a drag or the web, with upload, retry, size, description, caption and a larger view (BLK-06); document format version 9 ([decision 0019](decisions/0019-images.md))
-- [ ] A bucket for staging, before images reach `main` ([staging.md](staging.md), step 8)
+- [x] A bucket for staging ([staging.md](staging.md), step 8); an image added there is still shown after a reload
 - [x] Find and replace: match case, all matches marked, replace one or all in one step to undo (EDT-05) ([decision 0020](decisions/0020-find-and-replace.md))
 - [x] Paste cleanup for Word, Excel, Google Docs and Sheets, VS Code and web pages (EDT-06), and a status bar with words, characters and reading time (EDT-07) ([decision 0021](decisions/0021-paste-cleanup-and-status-bar.md))
 
@@ -144,15 +144,19 @@ After the gate:
 
 ## Phase 2: Documents
 
+The tables, routes, screens and the order of work are in the [design](design/phase-2.md).
+
+- [x] Detailed design
+- [ ] Its [questions](design/phase-2.md#1-questions-for-the-developer) answered
 - [ ] Library, folders, templates, trash
 - [x] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
 - [ ] Accounts, settings, deletion, export
 - [ ] Save status, recovery, sessions
 - [ ] Offline editing in an open tab
 - [ ] Safety net for unsaved edits (COL-04, [decision 0008](decisions/0008-unsaved-edits-in-the-browser.md))
-- [ ] Version history on Yjs states
+- [ ] Version history
 - [ ] Image quotas and cleanup, and a limit on how often the server gets images from the web
-- [ ] An image pasted into another document gets a copy of its own, before documents can be deleted for good
+- [ ] An image pasted into another document belongs to both, before documents can be deleted for good
 - [ ] Photos lose what the camera wrote into them, such as the place, before sharing (Phase 3)
 - [ ] Backup, restore, storage errors
 - [ ] Markdown, HTML and JSON
