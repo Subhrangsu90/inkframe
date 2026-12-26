@@ -31,7 +31,8 @@ export const config = {
   outputDirectory: 'dist/web/browser',
   // Staging. Other branches would get another address, and sign-in and the live connection
   // accept only one. The project's Production Branch must be the same (docs/staging.md).
-  git: { deploymentEnabled: { '*': false, development: true } },
+  // `**` also covers names with a slash, such as feat/tables; `*` does not.
+  git: { deploymentEnabled: { '**': false, development: true } },
   routes: [
     {
       src: '/(.*)',
