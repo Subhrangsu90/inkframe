@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  foreignKey,
   index,
   integer,
   pgPolicy,
@@ -12,6 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { appRole, currentUserId, systemRole } from '../../common/config/rls';
 import { user } from '../auth/auth.tables';
+import { folders } from '../folders/folders.tables';
 
 /** Milliseconds, like a JavaScript date, so a list cursor points at exactly one row. */
 const time = () => timestamp({ withTimezone: true, precision: 3 });
@@ -32,6 +34,8 @@ const documents = pgTable(
     ownerId: text()
       .notNull()
       .references(() => user.id),
+    /** Kept in the trash, so a restored document is back in its folder. */
+    folderId: uuid(),
     title: text().notNull().default(''),
     /** Clients with an older schema than this are refused (section 4.3). */
     schemaVersion: integer().notNull(),
@@ -49,6 +53,18 @@ const documents = pgTable(
       table.updatedAt.desc().nullsFirst(),
       table.id.desc().nullsFirst(),
     ),
+    // The list of a folder. Also finds what is in a folder that is deleted.
+    index('documents_folder_updated_idx').on(
+      table.folderId,
+      table.updatedAt.desc().nullsFirst(),
+      table.id.desc().nullsFirst(),
+    ),
+    // With the owner, so a document can't be put in someone else's folder.
+    foreignKey({
+      name: 'documents_folder_owner_fk',
+      columns: [table.folderId, table.ownerId],
+      foreignColumns: [folders.id, folders.ownerId],
+    }),
     uniqueIndex('documents_owner_idempotency_idx').on(table.ownerId, table.idempotencyKey),
     check('documents_schema_version_check', sql`schema_version >= 1`),
     pgPolicy('documents_select_own', { for: 'select', to: appRole, using: isOwner }),

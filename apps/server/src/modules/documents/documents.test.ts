@@ -228,9 +228,9 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('/v1/documents', () => {
     expect(code(await send(alice, method, path, body))).toEqual([400, 'bad_request']);
   });
 
-  it('needs a title to rename, and says which field is wrong', async () => {
+  it('says which field is wrong', async () => {
     const { id } = await create(alice);
-    const { status, body } = await send(alice, 'PATCH', `/${id}`, {});
+    const { status, body } = await send(alice, 'PATCH', `/${id}`, { title: 5 });
     expect(status).toBe(400);
     expect(ErrorBody.parse(body).details).toMatchObject([{ field: 'title' }]);
   });

@@ -57,6 +57,8 @@ export const CollabRefusal = z.enum([
   /** Used, expired or for another document. Ask for a new one. */
   'invalid_token',
   'no_access',
+  /** Deleted for good after the token was issued. */
+  'not_found',
   /** The document is newer than this tab. It has to be reloaded. */
   'client_outdated',
   /** Something failed on the server. Try again later. */

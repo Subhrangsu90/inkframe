@@ -636,6 +636,12 @@ describe.runIf(appUrl && systemUrl && ownerUrl && valkeyUrl)('live editing', () 
       await tableOwner.update(documents).set({ ownerId: bob }).where(eq(documents.id, id));
       const tab = open(id, token);
       await vi.waitFor(() => expect(tab.refusals).toEqual(['no_access']));
+
+      const deleted = await newDocument();
+      const late = await newToken(deleted);
+      await tableOwner.delete(documents).where(eq(documents.id, deleted));
+      const other = open(deleted, late.token);
+      await vi.waitFor(() => expect(other.refusals).toEqual(['not_found']));
     });
 
     it('uses one live copy, however the id is written', async () => {

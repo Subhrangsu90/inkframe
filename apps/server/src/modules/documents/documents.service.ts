@@ -5,6 +5,7 @@ import type {
   DocumentList,
   DocumentsBody,
   ListDocumentsQuery,
+  MoveDocumentsBody,
   UpdateDocumentBody,
 } from '@nib0/contracts';
 import { SCHEMA_VERSION } from '@nib0-ui/model';
@@ -14,6 +15,7 @@ import { withUser, type Db, type Tx } from '../../common/config/db';
 import ApiError from '../../common/utils/api-error';
 import { log } from '../../common/utils/logger';
 import { mergeUpdates } from '../collab/collab.merge';
+import { lockAndCheck } from '../folders/folders.repository';
 import { showReadable } from '../images/images.repository';
 import { currentContent, readContent, type NewContent } from './documents.content';
 import * as repository from './documents.repository';
@@ -25,6 +27,7 @@ const MAX_TITLE_LENGTH = 255;
 const toDocument = (row: DocumentRow): Document => ({
   id: row.id,
   title: row.title,
+  folderId: row.folderId,
   schemaVersion: row.schemaVersion,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
@@ -94,7 +97,7 @@ const createDocumentsService = (
     });
   };
 
-  /** Checks access, then changes the document. `change` gets the row as it was. */
+  /** Checks access, then changes the document. `values` gets the row as it was. */
   const change = async (
     userId: string,
     id: string,
@@ -117,10 +120,16 @@ const createDocumentsService = (
   const add = async (
     tx: Tx,
     userId: string,
-    { title, content, key }: { title: string; content?: NewContent; key?: string },
+    {
+      title,
+      folderId,
+      content,
+      key,
+    }: { title: string; folderId: string | null; content?: NewContent; key?: string },
   ): Promise<Document> => {
     const row = await repository.insert(tx, {
       ownerId: userId,
+      folderId,
       title,
       schemaVersion: SCHEMA_VERSION,
       idempotencyKey: key ?? null,
@@ -139,12 +148,12 @@ const createDocumentsService = (
   };
 
   /** Changes those of the documents this person may manage, and says which. */
-  const changeMany = async (
+  const workOnMany = (
     userId: string,
     which: DocumentsBody,
     work: (tx: Tx, ids: string[]) => Promise<string[]>,
-  ): Promise<ChangedDocuments> => {
-    const ids = await withUser(db, userId, async (tx) => {
+  ): Promise<string[]> =>
+    withUser(db, userId, async (tx) => {
       const rows =
         'all' in which
           ? await repository.findAll(tx, userId)
@@ -155,6 +164,10 @@ const createDocumentsService = (
         allowed.map(({ id }) => id),
       );
     });
+
+  /** The same, for changes that affect who may read or edit them. */
+  const changeMany = async (...args: Parameters<typeof workOnMany>): Promise<ChangedDocuments> => {
+    const ids = await workOnMany(...args);
     for (const id of ids) onAccessChange(id);
     return { ids };
   };
@@ -162,16 +175,19 @@ const createDocumentsService = (
   return {
     create: async (
       userId: string,
-      { title, content }: CreateDocumentBody,
+      { title, folderId, content }: CreateDocumentBody,
       key?: string,
     ): Promise<Document> => {
       const newContent = content && readContent(content);
-      return withUser(db, userId, (tx) => add(tx, userId, { title, content: newContent, key }));
+      return withUser(db, userId, async (tx) => {
+        await lockAndCheck(tx, userId, folderId);
+        return add(tx, userId, { title, folderId, content: newContent, key });
+      });
     },
 
     /**
-     * A new document with the same content, as it is stored now. Made from the text and
-     * not from the edits, which may still describe text that was deleted.
+     * A new document in the same folder with the same content, as it is stored now. Made from
+     * the text and not from the edits, which may still describe text that was deleted.
      */
     duplicate: async (userId: string, id: string, key?: string): Promise<Document> => {
       checkId(id);
@@ -188,21 +204,23 @@ const createDocumentsService = (
       }
       const content = readContent(currentContent(merged.json as Record<string, unknown>));
       return withUser(db, userId, async (tx) => {
-        const { title, schemaVersion } = await findOriginal(tx);
+        // First, so that its folder can't go in between.
+        await lockAndCheck(tx, userId, null);
+        const { title, folderId, schemaVersion } = await findOriginal(tx);
         // Upgraded in between, so the edits may not be what they were taken for.
         if (schemaVersion !== original.schemaVersion) throw ApiError.unavailable();
-        return add(tx, userId, { title: copyTitle(title), content, key });
+        return add(tx, userId, { title: copyTitle(title), folderId, content, key });
       });
     },
 
     list: (
       userId: string,
-      { trashed, limit, cursor }: ListDocumentsQuery,
+      { limit, cursor, ...which }: ListDocumentsQuery,
     ): Promise<DocumentList> => {
       const after = cursor === undefined ? undefined : decodeCursor(cursor);
       return withUser(db, userId, async (tx) => {
         // One more than asked for, to know if there is another page.
-        const rows = await repository.list(tx, userId, { trashed, limit: limit + 1, after });
+        const rows = await repository.list(tx, userId, { ...which, limit: limit + 1, after });
         const page = rows.slice(0, limit);
         const last = page.at(-1);
         return {
@@ -240,8 +258,35 @@ const createDocumentsService = (
       return { documentId: row.id };
     },
 
-    rename: (userId: string, id: string, { title }: UpdateDocumentBody) =>
-      change(userId, id, 'edit', () => ({ title, updatedAt: new Date() })),
+    /** A new name is an edit. Another folder isn't, and only its owner decides that. */
+    update: async (
+      userId: string,
+      id: string,
+      { title, folderId }: UpdateDocumentBody,
+    ): Promise<Document> => {
+      checkId(id);
+      return withUser(db, userId, async (tx) => {
+        const row = await findFor(tx, userId, id, folderId === undefined ? 'edit' : 'manage');
+        if (!row) throw ApiError.notFound(NOT_FOUND);
+        if (folderId !== undefined) await lockAndCheck(tx, userId, folderId);
+        const updated = await repository.update(tx, id, {
+          folderId,
+          ...(title !== undefined && { title, updatedAt: new Date() }),
+        });
+        if (!updated) throw ApiError.notFound(NOT_FOUND);
+        return toDocument(updated);
+      });
+    },
+
+    moveMany: async (
+      userId: string,
+      { ids, folderId }: MoveDocumentsBody,
+    ): Promise<ChangedDocuments> => ({
+      ids: await workOnMany(userId, { ids }, async (tx, allowed) => {
+        await lockAndCheck(tx, userId, folderId);
+        return repository.moveMany(tx, allowed, folderId);
+      }),
+    }),
 
     /** Repeating it keeps the first date, because the trash is emptied 30 days after it. */
     trash: async (userId: string, id: string): Promise<Document> => {

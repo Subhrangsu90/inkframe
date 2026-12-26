@@ -7,7 +7,10 @@ import { documents } from './documents.tables';
 // this person may see.
 
 type DocumentRow = typeof documents.$inferSelect;
-type NewDocument = Pick<DocumentRow, 'ownerId' | 'title' | 'schemaVersion' | 'idempotencyKey'>;
+type NewDocument = Pick<
+  DocumentRow,
+  'ownerId' | 'folderId' | 'title' | 'schemaVersion' | 'idempotencyKey'
+>;
 
 /** Where a page of the list ended. */
 interface Position {
@@ -61,11 +64,16 @@ const findMany = (tx: Tx, ids: string[]): Promise<DocumentRow[]> =>
 const findAll = (tx: Tx, ownerId: string): Promise<DocumentRow[]> =>
   tx.select().from(documents).where(eq(documents.ownerId, ownerId));
 
-/** One owner's documents, newest change first. */
+/** One owner's documents, newest change first. All of them, or those in one folder. */
 const list = (
   tx: Tx,
   ownerId: string,
-  { trashed, limit, after }: { trashed: boolean; limit: number; after?: Position },
+  {
+    trashed,
+    folderId,
+    limit,
+    after,
+  }: { trashed: boolean; folderId?: string; limit: number; after?: Position },
 ): Promise<DocumentRow[]> =>
   tx
     .select()
@@ -74,6 +82,7 @@ const list = (
       and(
         eq(documents.ownerId, ownerId),
         trashed ? isNotNull(documents.deletedAt) : isNull(documents.deletedAt),
+        folderId === undefined ? undefined : eq(documents.folderId, folderId),
         after &&
           sql`(${documents.updatedAt}, ${documents.id}) < (${after.updatedAt.toISOString()}::timestamptz, ${after.id}::uuid)`,
       ),
@@ -84,7 +93,7 @@ const list = (
 const update = async (
   tx: Tx,
   id: string,
-  values: Partial<Pick<DocumentRow, 'title' | 'updatedAt' | 'deletedAt'>>,
+  values: Partial<Pick<DocumentRow, 'title' | 'folderId' | 'updatedAt' | 'deletedAt'>>,
 ): Promise<DocumentRow | undefined> => {
   const [row] = await tx.update(documents).set(values).where(eq(documents.id, id)).returning();
   return row;
@@ -100,6 +109,31 @@ const trashMany = async (tx: Tx, ids: string[]): Promise<string[]> => {
     .set({ deletedAt: new Date() })
     .where(and(isOneOf(ids), isNull(documents.deletedAt)))
     .returning({ id: documents.id });
+  return rows.map(({ id }) => id);
+};
+
+/** Returns the ids of those it moved. Leaves out what is in the trash. */
+const moveMany = async (tx: Tx, ids: string[], folderId: string | null): Promise<string[]> => {
+  const rows = await tx
+    .update(documents)
+    .set({ folderId })
+    .where(and(isOneOf(ids), isNull(documents.deletedAt)))
+    .returning({ id: documents.id });
+  return rows.map(({ id }) => id);
+};
+
+/**
+ * Takes everything out of these folders, to the trash. Returns the ids of those that were
+ * not there yet.
+ */
+const trashFolders = async (tx: Tx, folderIds: string[]): Promise<string[]> => {
+  const isInThem = inArray(documents.folderId, folderIds);
+  const rows = await tx
+    .update(documents)
+    .set({ folderId: null, deletedAt: new Date() })
+    .where(and(isInThem, isNull(documents.deletedAt)))
+    .returning({ id: documents.id });
+  await tx.update(documents).set({ folderId: null }).where(isInThem);
   return rows.map(({ id }) => id);
 };
 
@@ -125,6 +159,8 @@ export {
   insert,
   insertContent,
   list,
+  moveMany,
+  trashFolders,
   trashMany,
   update,
 };

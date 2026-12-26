@@ -20,5 +20,6 @@ export type HealthResponse = z.infer<typeof HealthResponse>;
 export const PASSWORD_MIN_LENGTH = 10;
 
 export * from './documents';
+export * from './folders';
 export * from './images';
 export * from './collab';

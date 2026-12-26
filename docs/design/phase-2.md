@@ -24,7 +24,7 @@ New tables and columns. All have row-level security. "Owner" means `owner_id` is
 
 | Table | Columns | `inkframe_app` may | `inkframe_system` may |
 | --- | --- | --- | --- |
-| `folders` | `id`, `owner_id` (cascade), `parent_id`, `name`, `created_at` | Everything, for the owner | Nothing |
+| `folders` | `id`, `owner_id` (cascade), `parent_id` (cascade), `name`, `created_at` | Everything but another owner, for the owner | Nothing |
 | `documents` | + `folder_id` | + set `folder_id`; delete **only when `deleted_at` is set** | + delete only when `deleted_at` is more than 30 days ago |
 | `document_images` | `document_id` (cascade), `image_id` (cascade), `created_at`; both ids are the key | Read if the document can be read. Add if the document is theirs **and** they can already open the image, or have just uploaded it | Read, delete |
 | `images` | `document_id` goes away | Read if a document they can read shows it | + read, delete |
@@ -66,9 +66,9 @@ All need a session. A document, folder or version the person may not use answers
 | --- | --- | --- |
 | `GET /v1/documents` | + `folderId`, `sort` (`updated`, `name`, `created`) and `query` (words in the title) | |
 | `POST /v1/documents` | + `folderId` and `content`, see below | 400 `invalid_content`, 413 over 5 MB, 503 if the tab is newer than the server |
-| `PATCH /v1/documents/:id` | + `folderId`, or null for no folder | 404 for the folder |
+| `PATCH /v1/documents/:id` | + `folderId`, or null for no folder. Moving isn't an edit, so the time stays | 404 `folder_not_found`, as everywhere a folder is named |
 | `POST /v1/documents/:id/duplicate` | A new document, "Copy of …", in the same folder, without the history | 404 for one in the trash, 503 if its text can't be read |
-| `POST /v1/documents/move` | `ids` (up to 100) and `folderId` | |
+| `POST /v1/documents/move` | `ids` (up to 100) and `folderId` | Leaves out what is in the trash |
 | `POST /v1/documents/trash` | `ids`, or `all: true` | |
 | `POST /v1/documents/delete` | `ids`, or `all: true` for the whole trash. For good | Leaves out what isn't in the trash |
 
@@ -85,7 +85,7 @@ The last three answer with the ids they changed. One that is missing doesn't sto
 | `PATCH /v1/folders/:id` | `name`, `parentId` | 409 `folder_in_itself`, 409 `too_deep` |
 | `DELETE /v1/folders/:id` | Deletes it and the folders inside. **Their documents go to the trash** | |
 
-Moving and creating folders holds a lock for that person, so two moves at once can't make a circle. A document restored from the trash after its folder is gone appears under All documents.
+Changing folders, and putting a document in one, holds a lock for that person. So two moves at once can't make a circle, and a document can't go into a folder that is being deleted. A document in the trash keeps its folder and is back in it when it is restored. A document restored from the trash after its folder is gone appears under All documents.
 
 ### Versions
 
@@ -235,6 +235,7 @@ Designs are in [design-system/components](../design-system/components). There is
 | Version preview | Skeleton page | – | Back to the document, and a toast | As above |
 | Settings | Skeleton fields | – | Beside the field, the old value stays | Fields disabled, with the reason |
 
+- **Folders:** the sidebar shows them as a tree, as a file explorer does. The arrow before a folder opens it there: first the folders in it, then its documents, the newest first and 50 at a time. They are loaded when it is opened. What can be done with a folder is in the menu beside its name on its own page, so the sidebar stays quiet. A folder's page lists its documents. The folders inside it are only in the sidebar. A document or a folder can be dragged onto a folder; "No folder" is only in the dialog.
 - **Library on a phone:** the sidebar is a drawer. Moving works by menu, because dragging doesn't.
 - **Dragging** always has the same action in a menu, for the keyboard too.
 - **Deleting for good** names what it deletes, and for many documents how many. Moving to the trash doesn't ask, and offers Undo.

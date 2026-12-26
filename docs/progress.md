@@ -2,7 +2,7 @@
 
 What is built, measured against the [product plan](product-plan.md#6-roadmap). The plan says what each phase contains and why; this file only says what is finished.
 
-**Now:** Phase 1, the editor, works on staging ([staging.md](staging.md)) and its gate is passed. Phase 2 is being built in the order of its [design](design/phase-2.md#11-order-of-work): steps 1 and 2 of 15 are done. Its steps are merged into `development` together when the phase is complete, so staging doesn't have them yet. `main` waits until the Alpha ([decision 0023](decisions/0023-branches.md)).
+**Now:** Phase 1, the editor, works on staging ([staging.md](staging.md)) and its gate is passed. Phase 2 is being built in the order of its [design](design/phase-2.md#11-order-of-work): steps 1 to 3 of 15 are done. Its steps are merged into `development` together when the phase is complete, so staging doesn't have them yet. `main` waits until the Alpha ([decision 0023](decisions/0023-branches.md)).
 **Last updated:** 2026-12-26
 
 | Phase | Status |
@@ -151,7 +151,8 @@ The tables, routes, screens and the order of work are in the [design](design/pha
 - [x] Documents can be created with content, duplicated and deleted for good, in the library and on the server
 - [x] Limits on how much one person can ask of the server
 - [ ] On staging: create a document of almost 5 MB. Vercel passes the request on, and may have a lower limit of its own
-- [ ] Library, folders, templates, trash
+- [x] Folders in folders, in the sidebar with their documents; documents and folders are moved by menu or by dragging (DOC-09)
+- [ ] Library: title search, sorting, selecting several, trash screen, templates
 - [x] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
 - [ ] Accounts, settings, deletion, export
 - [ ] Save status, recovery, sessions

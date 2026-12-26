@@ -14,6 +14,7 @@ import { output } from '../../common/utils/logger';
 import { createUnusedCollab } from '../../test/collab';
 import { serviceUrl } from '../../test/services';
 import { createDocumentsService } from '../documents/documents.service';
+import { createFoldersService } from '../folders/folders.service';
 import { createImagesService } from '../images/images.service';
 import { createAuthenticate } from './auth.middleware';
 import { createAuth } from './auth.service';
@@ -67,6 +68,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
         appOrigin: ORIGIN,
         auth,
         documents,
+        folders: createFoldersService(appDb),
         collab: createUnusedCollab(documents),
         images: createImagesService({ db: appDb, documents }),
         limits: noRequestLimits,
@@ -184,6 +186,7 @@ describe.runIf(appUrl && systemUrl && ownerUrl)('sign-in', () => {
       originSecret,
       auth,
       documents,
+      folders: createFoldersService(appDb),
       collab,
       images: createImagesService({ db: appDb, documents }),
       limits: noRequestLimits,

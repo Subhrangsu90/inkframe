@@ -48,13 +48,14 @@ interface Place {
         <div class="title" aria-hidden="true">Insert</div>
         @for (item of items(); track item.name; let index = $index) {
           <!-- The keys are handled in the text, which keeps the focus. -->
+          <!-- movement: Safari also reports a move when the list scrolls under a resting mouse. -->
           <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
           <div
             role="option"
             [id]="id + '-' + index"
             [class.at]="index === at()"
             [attr.aria-selected]="index === at()"
-            (pointermove)="at.set(index)"
+            (pointermove)="($event.movementX || $event.movementY) && at.set(index)"
             (click)="choose(item)"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>

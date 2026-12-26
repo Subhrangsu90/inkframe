@@ -98,6 +98,7 @@ const createCollabService = ({
       if (error instanceof RefusedError) throw error;
       if (error instanceof ApiError) {
         if (error.code === 'client_outdated') throw new RefusedError('client_outdated');
+        if (error.statusCode === 404) throw new RefusedError('not_found');
         if (error.statusCode < 500) throw new RefusedError('no_access');
       }
       log.error('live connection could not be checked', { error });

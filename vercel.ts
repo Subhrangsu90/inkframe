@@ -69,6 +69,6 @@ export const config = {
     { handle: 'filesystem' },
     // Pages that exist only in the browser. A document's names the editor's files as well.
     { src: '/doc/[^/]+', dest: '/doc.html' },
-    { src: '/(?:docs|docs/trash|signin|signup|reset)', dest: '/index.csr.html' },
+    { src: '/(?:docs|docs/trash|docs/folder/[^/]+|signin|signup|reset)', dest: '/index.csr.html' },
   ],
 };

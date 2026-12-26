@@ -28,8 +28,9 @@ class ApiError extends Error {
     return new ApiError(403, code, message);
   }
 
-  static notFound(message = 'There is nothing at this address.') {
-    return new ApiError(404, 'not_found', message);
+  /** `code` can say more, such as `folder_not_found`. */
+  static notFound(message = 'There is nothing at this address.', code = 'not_found') {
+    return new ApiError(404, code, message);
   }
 
   /** `code` can say more, such as `client_outdated`. */

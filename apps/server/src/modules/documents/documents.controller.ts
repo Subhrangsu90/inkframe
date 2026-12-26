@@ -37,8 +37,8 @@ const createDocumentsController = (service: DocumentsService) => ({
     ApiResponse.ok<Document>(res, await service.open(currentUser(req).id, req.params.id));
   },
 
-  rename: async (req: IdRequest, res: Response) => {
-    const document = await service.rename(currentUser(req).id, req.params.id, req.body);
+  update: async (req: IdRequest, res: Response) => {
+    const document = await service.update(currentUser(req).id, req.params.id, req.body);
     ApiResponse.ok<Document>(res, document);
   },
 
@@ -48,6 +48,10 @@ const createDocumentsController = (service: DocumentsService) => ({
 
   restore: async (req: IdRequest, res: Response) => {
     ApiResponse.ok<Document>(res, await service.restore(currentUser(req).id, req.params.id));
+  },
+
+  moveMany: async (req: Request, res: Response) => {
+    ApiResponse.ok<ChangedDocuments>(res, await service.moveMany(currentUser(req).id, req.body));
   },
 
   trashMany: async (req: Request, res: Response) => {

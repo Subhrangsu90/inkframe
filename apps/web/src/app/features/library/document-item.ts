@@ -33,6 +33,7 @@ export const moreId = ({ id }: Document): string => `more-${id}`;
       <div class="min-w-0 flex-1" [class]="view() === 'list' ? 'md:flex md:items-center' : ''">
         <!-- The link covers the whole card. The More button lies above it. -->
         <a
+          draggable="true"
           class="ui-strong block truncate after:absolute after:inset-0 aria-disabled:cursor-not-allowed"
           [class.md:flex-1]="view() === 'list'"
           [routerLink]="canOpen() ? ['/doc', document().id] : null"
@@ -96,6 +97,16 @@ export const moreId = ({ id }: Document): string => `more-${id}`;
           >
             <app-icon name="copy" />Duplicate
           </button>
+          @if (canMove()) {
+            <button
+              type="button"
+              class="menu-item"
+              cdkMenuItem
+              (cdkMenuItemTriggered)="move.emit()"
+            >
+              <app-icon name="folder-input" />Move to folder
+            </button>
+          }
           <div class="my-1 h-px bg-line" role="separator"></div>
           <button
             type="button"
@@ -120,8 +131,11 @@ export class DocumentItem {
   readonly view = input.required<View>();
   /** Not without a connection: opening it would show nothing. */
   readonly canOpen = input(true);
+  /** Not while there are no folders. */
+  readonly canMove = input(false);
   readonly rename = output<void>();
   readonly duplicate = output<void>();
+  readonly move = output<void>();
   readonly trash = output<void>();
   readonly restore = output<void>();
   readonly deleteForGood = output<void>();

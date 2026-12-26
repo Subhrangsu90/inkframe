@@ -11,7 +11,7 @@ export interface Answer {
  * Apart from `callApi`, because main.ts uses it before the rest has loaded.
  */
 export const send = async (
-  method: 'GET' | 'POST' | 'PATCH',
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
   body?: object,
 ): Promise<Answer> => {

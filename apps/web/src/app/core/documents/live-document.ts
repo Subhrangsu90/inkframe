@@ -208,7 +208,7 @@ export class LiveDocument {
 
   /** The token was not accepted, or there was none to send. */
   private refused(reason: CollabRefusal): void {
-    if (reason === 'no_access') this.currentProblem.set('no_access');
+    if (reason === 'no_access' || reason === 'not_found') this.currentProblem.set(reason);
     if (reason === 'client_outdated') this.currentProblem.set('outdated');
     this.retry();
   }

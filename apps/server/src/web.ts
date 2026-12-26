@@ -14,6 +14,7 @@ import { createCollabRepository } from './modules/collab/collab.repository';
 import { createCollabService } from './modules/collab/collab.service';
 import { createCollabTokens } from './modules/collab/collab.tokens';
 import { createDocumentsService } from './modules/documents/documents.service';
+import { createFoldersService } from './modules/folders/folders.service';
 import { createImagesService } from './modules/images/images.service';
 
 // Before the log takes over: a wrong setting is named on the console.
@@ -28,10 +29,9 @@ const valkey = createValkey(config.VALKEY_URL, { failFast: true });
 
 const auth = createAuth({ config, db, sendMail: createSendMail(config) });
 const repository = createCollabRepository(system.db);
-const documents = createDocumentsService(db, {
-  onAccessChange: (documentId) => live.accessChanged(documentId),
-  loadUpdates: repository.load,
-});
+const onAccessChange = (documentId: string) => live.accessChanged(documentId);
+const documents = createDocumentsService(db, { onAccessChange, loadUpdates: repository.load });
+const folders = createFoldersService(db, { onAccessChange });
 const storage = createStorage(config);
 // The local bucket is made here. A hosted one is made once, by hand (docs/staging.md).
 if (config.NODE_ENV !== 'production') {
@@ -59,6 +59,7 @@ const app = createApp({
   originSecret: config.ORIGIN_SECRET,
   auth,
   documents,
+  folders,
   collab,
   images,
   limits: config.REQUEST_LIMITS === 'on' ? createRequestLimits(valkey) : noRequestLimits,

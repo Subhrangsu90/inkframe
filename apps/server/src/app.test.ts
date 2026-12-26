@@ -10,6 +10,7 @@ import { noRequestLimits } from './common/middleware/limit.middleware';
 import { output } from './common/utils/logger';
 import { createAuth } from './modules/auth/auth.service';
 import { createDocumentsService } from './modules/documents/documents.service';
+import { createFoldersService } from './modules/folders/folders.service';
 import { createImagesService } from './modules/images/images.service';
 import { createUnusedCollab } from './test/collab';
 
@@ -31,6 +32,7 @@ beforeAll(async () => {
     appOrigin: 'http://localhost:4200',
     auth,
     documents,
+    folders: createFoldersService(db),
     collab,
     images,
     limits: noRequestLimits,

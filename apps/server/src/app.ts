@@ -14,6 +14,8 @@ import {
   createNewDocumentRoutes,
 } from './modules/documents/documents.routes';
 import type { DocumentsService } from './modules/documents/documents.service';
+import createFoldersRoutes from './modules/folders/folders.routes';
+import type { FoldersService } from './modules/folders/folders.service';
 import healthRoutes from './modules/health/health.routes';
 import { createDocumentImagesRoutes, createImagesRoutes } from './modules/images/images.routes';
 import type { ImagesService } from './modules/images/images.service';
@@ -30,6 +32,7 @@ interface AppOptions {
   originSecret?: string;
   auth: Auth;
   documents: DocumentsService;
+  folders: FoldersService;
   collab: CollabService;
   images: ImagesService;
   limits: RequestLimits;
@@ -40,6 +43,7 @@ const createApp = ({
   originSecret,
   auth,
   documents,
+  folders,
   collab,
   images,
   limits,
@@ -63,6 +67,7 @@ const createApp = ({
   app.use('/v1/documents', createCollabRoutes(collab, authenticate));
   app.use('/v1/documents', createDocumentImagesRoutes(images, authenticate, limits));
   app.use('/v1/documents', createDocumentsRoutes(documents, authenticate, limits));
+  app.use('/v1/folders', createFoldersRoutes(folders, authenticate));
   app.use('/v1/images', createImagesRoutes(images, authenticate));
 
   app.use(notFound);

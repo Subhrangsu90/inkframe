@@ -117,8 +117,8 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
   beforeEach(async () => {
     files.clear();
     web = () => Promise.reject(new Error('not set'));
-    doc = (await documentsService.create(alice, { title: '' })).id;
-    bobsDoc = (await documentsService.create(bob, { title: '' })).id;
+    doc = (await documentsService.create(alice, { title: '', folderId: null })).id;
+    bobsDoc = (await documentsService.create(bob, { title: '', folderId: null })).id;
   });
   afterAll(async () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -255,7 +255,7 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
     const id = randomUUID();
     await start(alice, doc, id);
     expect(code(await start(bob, bobsDoc, id))).toEqual([409, 'conflict']);
-    const other = (await documentsService.create(alice, { title: '' })).id;
+    const other = (await documentsService.create(alice, { title: '', folderId: null })).id;
     expect(code(await start(alice, other, id))).toEqual([409, 'conflict']);
     const [row] = await tableOwner.select().from(images).where(eq(images.id, id));
     expect(row).toMatchObject({ ownerId: alice, type: null, size: null });
@@ -272,7 +272,7 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
   describe('in a second document', () => {
     let second: string;
     beforeEach(async () => {
-      second = (await documentsService.create(alice, { title: '' })).id;
+      second = (await documentsService.create(alice, { title: '', folderId: null })).id;
     });
     const linked = ({ body }: { body: unknown }) => LinkedImages.parse(body).imageIds.sort();
 
@@ -335,7 +335,7 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
     await tableOwner.insert(images).values({ id, storageKey: `images/${id}`, ...old });
     expect((await send(alice, 'GET', `/v1/images/${id}/file`)).status).toBe(302);
     expect((await send(bob, 'GET', `/v1/images/${id}/file`)).status).toBe(404);
-    const second = (await documentsService.create(alice, { title: '' })).id;
+    const second = (await documentsService.create(alice, { title: '', folderId: null })).id;
     await link(bob, bobsDoc, id);
     await link(alice, second, id);
     expect(await shownBy(id)).toEqual([second]);
