@@ -1,13 +1,15 @@
 # Phase 2 design: Documents
 
 - **Date:** 2026-12-26
-- **Status:** Proposed. The [questions](#1-questions-for-the-developer) need an answer before the step that depends on them.
+- **Status:** Accepted, with the [answers](#1-questions-for-the-developer) of 2026-12-26
 
 How Phase 2 is built: tables, routes, jobs, screens and the order of work. What each feature must do is in the [product plan](../product-plan.md#phase-2-documents); this file doesn't repeat it. Where building shows that something here is wrong, change this file in the same pull request.
 
 ## 1. Questions for the developer
 
-| # | Question | Recommendation | Needed before |
+All answered as recommended on 2026-12-26.
+
+| # | Question | Answer | Needed before |
 | --- | --- | --- | --- |
 | 1 | Build the smaller first release (Q1 in the plan)? Templates, JSON export, magic links, GitHub sign-in and restoring a backup then come later. | Yes | Step 4 |
 | 2 | Keep "Download everything" in the first release, without restoring it? The plan moves the whole backup file to later. | Yes. People can then take their documents with them before they delete their account. | Step 13 |
@@ -15,8 +17,6 @@ How Phase 2 is built: tables, routes, jobs, screens and the order of work. What 
 | 4 | Invite testers at the end of Phase 2, or only at the Alpha, after Phase 3? | At the Alpha. One outside security review then covers sharing too. | Step 15 |
 | 5 | Email provider (Q3 in the plan)? | Resend, which staging already uses. Email reaches other people only once `nib0.com` is connected. | The first tester |
 | 6 | Launch date (Q2 in the plan)? | Decide after Phase 2, when there are two phases to measure | The end of Phase 2 |
-
-The rest of this file assumes the recommended answers.
 
 ## 2. Tables
 
@@ -43,7 +43,7 @@ New tables and columns. All have row-level security. "Owner" means `owner_id` is
 
 An image pasted into another document, or a duplicated document, gets a row in `document_images`. The file isn't copied and the text doesn't change. Deleting one document leaves the image in the other.
 
-The browser asks for this row and the server checks that the person can open the image. It is never derived from the document's text: otherwise writing `nib-image:<id>` would be enough to see someone else's image.
+The browser asks for this row when an image is pasted, and goes on asking until it has an answer. Closing the page before that gives the usual warning. The server checks that the person can open the image. It is never derived from the document's text: otherwise writing `nib-image:<id>` would be enough to see someone else's image.
 
 ### Why versions hold JSON and not a Yjs state
 

@@ -1,4 +1,11 @@
-import { Image, IMAGE_TYPES, ImageUpload, MAX_IMAGE_BYTES, type ImageType } from '@nib0/contracts';
+import {
+  Image,
+  IMAGE_TYPES,
+  ImageUpload,
+  LinkedImages,
+  MAX_IMAGE_BYTES,
+  type ImageType,
+} from '@nib0/contracts';
 import { ImageStoreError, type ImageProblem, type ImageStore } from '@nib0-ui/editor/core';
 import { ApiError, callApi } from '../api';
 
@@ -65,6 +72,17 @@ export const createImageStore = (documentId: string): ImageStore => ({
       // An earlier try did all of it.
       if (error instanceof ApiError && error.code === 'already_uploaded') return;
       translate(error);
+    }
+  },
+
+  link: async (imageIds) => {
+    try {
+      const path = `/v1/documents/${documentId}/images/link`;
+      return LinkedImages.parse(await callApi('POST', path, { imageIds })).imageIds;
+    } catch (error) {
+      // The person may not change this document any more. Asking again is no use.
+      if (error instanceof ApiError && error.status === 404) return [];
+      throw error;
     }
   },
 

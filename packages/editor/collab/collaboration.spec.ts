@@ -904,6 +904,7 @@ describe('collaboration', () => {
       isReady: never,
       upload: never,
       copy: never,
+      link: never,
     };
     const withImages = [...DEFAULT_EXTENSIONS, images(store)];
     /** Selects the first image, and then runs the command. */

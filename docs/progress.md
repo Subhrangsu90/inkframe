@@ -147,7 +147,7 @@ After the gate:
 The tables, routes, screens and the order of work are in the [design](design/phase-2.md).
 
 - [x] Detailed design
-- [ ] Its [questions](design/phase-2.md#1-questions-for-the-developer) answered
+- [x] Its [questions](design/phase-2.md#1-questions-for-the-developer) answered
 - [ ] Library, folders, templates, trash
 - [x] Document lists kept in the tab's memory: shown at once, then refreshed; cleared on signing out (DOC-01)
 - [ ] Accounts, settings, deletion, export
@@ -156,7 +156,8 @@ The tables, routes, screens and the order of work are in the [design](design/pha
 - [ ] Safety net for unsaved edits (COL-04, [decision 0008](decisions/0008-unsaved-edits-in-the-browser.md))
 - [ ] Version history
 - [ ] Image quotas and cleanup, and a limit on how often the server gets images from the web
-- [ ] An image pasted into another document belongs to both, before documents can be deleted for good
+- [x] An image pasted into another document belongs to both, so deleting one leaves it in the other
+- [ ] Copy what is left in `images.document_id` to `document_images` once more, and drop the column. Not in the same release as the step above; at the latest with the image cleanup
 - [ ] Photos lose what the camera wrote into them, such as the place, before sharing (Phase 3)
 - [ ] Backup, restore, storage errors
 - [ ] Markdown, HTML and JSON
@@ -170,7 +171,6 @@ The tables, routes, screens and the order of work are in the [design](design/pha
 - [ ] A full quota, a refused save and a lost connection each show the right message and a way to keep the text
 - [ ] localStorage and caches never hold user content; IndexedDB holds only unsaved edits, and is empty after "Saved" and after signing out
 - [ ] Unsaved edits come back after the browser is killed, and never for another account
-- [ ] Before any tester stores documents: outside security review of accounts, access rules, database roles and storage, with serious findings fixed
 
 ## Phase 3: Sharing → Alpha
 
@@ -187,7 +187,7 @@ The tables, routes, screens and the order of work are in the [design](design/pha
 - [ ] **Before anyone can share:** no typed text is lost, and no block appears twice, when one person changes a block's kind or moves a list item while another types in it. Then `REPLACES_THE_BLOCK` and `MOVES_AN_ITEM` can go from `every-feature.spec.ts` ([decision 0013](decisions/0013-headings-quotes-dividers.md#known-limit-two-people-and-one-block))
 - [ ] Every role is tested against every action over REST and collaboration
 - [ ] A removed person is disconnected within a few seconds
-- [ ] Before alpha users are invited: security review covers roles, invitations and public links, with serious findings fixed
+- [ ] Before alpha users are invited: outside security review of accounts, access rules, database roles, storage, roles, invitations and public links, with serious findings fixed
 
 ## Phase 4: Pages
 

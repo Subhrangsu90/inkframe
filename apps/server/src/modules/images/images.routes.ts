@@ -2,16 +2,18 @@ import { Router, type RequestHandler } from 'express';
 import validate from '../../common/middleware/validate.middleware';
 import CopyImageDto from './dto/copy-image.dto';
 import CreateImageDto from './dto/create-image.dto';
+import LinkImagesDto from './dto/link-images.dto';
 import { createImagesController } from './images.controller';
 import type { ImagesService } from './images.service';
 
-/** Under `/v1/documents`: new images in a document. */
+/** Under `/v1/documents`: images that are added to a document. */
 const createDocumentImagesRoutes = (service: ImagesService, authenticate: RequestHandler) => {
   const controller = createImagesController(service);
   const router = Router();
 
   router.post('/:id/images', authenticate, validate(CreateImageDto), controller.create);
   router.post('/:id/images/copy', authenticate, validate(CopyImageDto), controller.copy);
+  router.post('/:id/images/link', authenticate, validate(LinkImagesDto), controller.link);
 
   return router;
 };

@@ -1,5 +1,6 @@
 import { toImageId } from '@nib0-ui/model';
 import { dropCursor } from 'prosemirror-dropcursor';
+import type { Fragment, Node } from 'prosemirror-model';
 import { NodeSelection, Plugin } from 'prosemirror-state';
 import { createExtension, type EditorExtension } from '../../extension';
 import {
@@ -21,9 +22,9 @@ import { PastedImages } from './pasted-images';
 
 export interface ImagesOptions {
   /**
-   * Called when images in the document exist only in this editor, so that closing the
-   * page loses them. `failed` when at least one waits for the person, and null when the
-   * store has all.
+   * Called when the store doesn't have all images of this document yet, so that closing
+   * the page can lose them. `failed` when at least one waits for the person, and null
+   * when the store has all.
    */
   readonly onUnfinished?: (state: 'sending' | 'failed' | null) => void;
 }
@@ -42,6 +43,23 @@ const frameOf = ({ target }: Event): Element | null =>
   target instanceof Element && !target.closest('button')
     ? target.closest('.nib-image-frame')
     : null;
+
+/** The images in what is pasted that the document doesn't show yet. */
+function findNewImages(pasted: Fragment, doc: Node): Set<string> {
+  const ids = new Set<string>();
+  pasted.descendants(({ type, attrs }) => {
+    const id = type.name === 'image' && toImageId(attrs['src']);
+    if (id) ids.add(id);
+  });
+  if (ids.size) {
+    doc.descendants(({ type, attrs, isTextblock }) => {
+      const id = type.name === 'image' && toImageId(attrs['src']);
+      if (id) ids.delete(id);
+      return !isTextblock;
+    });
+  }
+  return ids;
+}
 
 function uploadsPlugin(store: ImageStore, { onUnfinished }: ImagesOptions): Plugin<ImagesState> {
   const uploads = new ImageUploads(store);
@@ -67,7 +85,9 @@ function uploadsPlugin(store: ImageStore, { onUnfinished }: ImagesOptions): Plug
           view.state.doc.descendants((node) => {
             const id = node.type.name === 'image' && toImageId(node.attrs['src']);
             const upload = id ? uploads.get(id)?.state : undefined;
-            if (upload === 'failed' || (upload === 'sending' && !state)) state = upload;
+            if (upload === 'failed') state = upload;
+            else if (id && !state && (upload === 'sending' || uploads.isLinking(id)))
+              state = 'sending';
             return !node.isTextblock;
           });
         }
@@ -102,8 +122,10 @@ function uploadsPlugin(store: ImageStore, { onUnfinished }: ImagesOptions): Plug
         return true;
       },
       transformPastedHTML: (html) => pasted.read(html),
-      transformPasted(slice) {
+      transformPasted(slice, view) {
         pasted.send(slice);
+        const foreign = findNewImages(slice.content, view.state.doc);
+        if (foreign.size) uploads.link(foreign);
         return slice;
       },
       handlePaste(view, event) {

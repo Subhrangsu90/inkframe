@@ -40,3 +40,13 @@ export const CopyImageBody = z.object({
   address: z.url({ protocol: /^https?$/ }).check(z.maxLength(2000)),
 });
 export type CopyImageBody = z.infer<typeof CopyImageBody>;
+
+/** `POST /v1/documents/:id/images/link`: images pasted from other documents. */
+export const LinkImagesBody = z.object({
+  imageIds: z.array(ImageId).check(z.minLength(1), z.maxLength(100)),
+});
+export type LinkImagesBody = z.infer<typeof LinkImagesBody>;
+
+/** Those of the images that the document shows now. */
+export const LinkedImages = z.object({ imageIds: z.array(z.uuid()) });
+export type LinkedImages = z.infer<typeof LinkedImages>;

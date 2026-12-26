@@ -1,7 +1,7 @@
 import { crc32, deflateSync } from 'node:zlib';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { storageUrl } from '../settings';
-import { newDocument, openDocument, otherBrowser, trash } from './documents';
+import { deleteForGood, newDocument, openDocument, otherBrowser, trash } from './documents';
 
 /** A real PNG in one color. */
 const png = (width = 300, height = 150): Buffer => {
@@ -106,6 +106,41 @@ test('images are pasted and dropped into the text', async ({ page }) => {
   }, data);
   expect(isRefused).toEqual([true, true]);
   await expect(editor.locator('figure')).toHaveCount(2);
+});
+
+test('an image pasted into another document stays when the first is deleted', async ({ page }) => {
+  const first = await newDocument(page);
+  const { editor, status } = await openDocument(page, first);
+  await editor.click();
+  await add(page);
+  await isShown(editor.locator('figure img'));
+  await expect(status).toHaveText('Saved');
+  // Until then its address is a preview, without the id.
+  await page.reload();
+  await isShown(editor.locator('figure img'));
+  const src = await editor.locator('figure img').getAttribute('src');
+  const id = /^\/v1\/images\/([0-9a-f-]{36})\/file$/.exec(src ?? '')?.[1];
+  expect(id).toBeDefined();
+
+  const second = await newDocument(page);
+  await openDocument(page, second);
+  await editor.click();
+  await editor.evaluate((dom, html) => {
+    const clipboardData = {
+      files: [],
+      types: ['text/html'],
+      getData: (t: string) => (t === 'text/html' ? html : ''),
+    };
+    const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', { value: clipboardData });
+    dom.dispatchEvent(event);
+  }, `<figure data-pm-slice="0 0 []"><img src="nib-image:${id}"></figure>`);
+  await isShown(editor.locator('figure img'));
+  await expect(status).toHaveText('Saved');
+
+  await deleteForGood(first);
+  await page.reload();
+  await isShown(editor.locator('figure img'));
 });
 
 test('an upload that fails says so, and can be tried again or removed', async ({ page }) => {

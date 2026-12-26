@@ -14,6 +14,11 @@ export interface ImageStore {
   upload(id: string, file: Blob, options: UploadOptions): Promise<void>;
   /** Gets an image from the web and keeps it under this id. */
   copy(id: string, address: string, options: { signal: AbortSignal }): Promise<void>;
+  /**
+   * Images that were pasted from other documents. The store keeps them for this one
+   * too, so that they stay when the other is deleted. Returns those it could.
+   */
+  link(ids: string[]): Promise<string[]>;
 }
 
 export interface UploadOptions {

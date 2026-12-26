@@ -1,4 +1,4 @@
-import { ErrorBody, Image, ImageUpload, MAX_IMAGE_BYTES } from '@nib0/contracts';
+import { ErrorBody, Image, ImageUpload, LinkedImages, MAX_IMAGE_BYTES } from '@nib0/contracts';
 import { eq, inArray, sql } from 'drizzle-orm';
 import express, { type RequestHandler } from 'express';
 import { randomUUID } from 'node:crypto';
@@ -17,7 +17,7 @@ import { documents } from '../documents/documents.tables';
 import { findImageType } from './images.file-type';
 import { createDocumentImagesRoutes, createImagesRoutes } from './images.routes';
 import { createImagesService } from './images.service';
-import { images } from './images.tables';
+import { documentImages, images } from './images.tables';
 
 const appUrl = serviceUrl('DATABASE_URL');
 const ownerUrl = serviceUrl('DATABASE_OWNER_URL');
@@ -151,6 +151,16 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
       ...extra,
     });
   const finish = (person: string, id: string) => send(person, 'POST', `/v1/images/${id}/uploaded`);
+  const link = (person: string | null, documentId: string, ...imageIds: string[]) =>
+    send(person, 'POST', `/v1/documents/${documentId}/images/link`, { imageIds });
+  /** The documents that show an image, whoever they belong to. */
+  const shownBy = async (id: string): Promise<string[]> => {
+    const rows = await tableOwner
+      .select()
+      .from(documentImages)
+      .where(eq(documentImages.imageId, id));
+    return rows.map(({ documentId }) => documentId);
+  };
   /** An image that is ready. */
   const add = async (person: string, documentId: string): Promise<string> => {
     const id = randomUUID();
@@ -244,7 +254,8 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
     const other = (await documentsService.create(alice, { title: '' })).id;
     expect(code(await start(alice, other, id))).toEqual([409, 'conflict']);
     const [row] = await tableOwner.select().from(images).where(eq(images.id, id));
-    expect(row).toMatchObject({ ownerId: alice, documentId: doc, type: null, size: null });
+    expect(row).toMatchObject({ ownerId: alice, type: null, size: null });
+    expect(await shownBy(id)).toEqual([doc]);
   });
 
   it('can be seen but not added while the document is in the trash', async () => {
@@ -252,6 +263,78 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
     await documentsService.trash(alice, doc);
     expect((await send(alice, 'GET', `/v1/images/${id}/file`)).status).toBe(302);
     expect(code(await start(alice, doc, randomUUID()))).toEqual([404, 'not_found']);
+  });
+
+  describe('in a second document', () => {
+    let second: string;
+    beforeEach(async () => {
+      second = (await documentsService.create(alice, { title: '' })).id;
+    });
+    const linked = ({ body }: { body: unknown }) => LinkedImages.parse(body).imageIds.sort();
+
+    it('stays there when the first one is deleted', async () => {
+      const id = await add(alice, doc);
+      expect(linked(await link(alice, second, id))).toEqual([id]);
+      expect((await shownBy(id)).sort()).toEqual([doc, second].sort());
+      await tableOwner.delete(documents).where(eq(documents.id, doc));
+      expect((await send(alice, 'GET', `/v1/images/${id}/file`)).status).toBe(302);
+      await tableOwner.delete(documents).where(eq(documents.id, second));
+      expect((await send(alice, 'GET', `/v1/images/${id}/file`)).status).toBe(404);
+    });
+
+    it('can be asked for again, and at the same time', async () => {
+      const id = await add(alice, doc);
+      const all = await Promise.all([1, 2, 3].map(() => link(alice, second, id)));
+      expect(all.map(linked)).toEqual([[id], [id], [id]]);
+      expect(await shownBy(id)).toHaveLength(2);
+    });
+
+    it('leaves out what this person can not open, and says nothing more about it', async () => {
+      const id = await add(alice, doc);
+      const bobs = await add(bob, bobsDoc);
+      expect(linked(await link(alice, second, id, bobs, randomUUID()))).toEqual([id]);
+      expect(await shownBy(bobs)).toEqual([bobsDoc]);
+      expect((await send(alice, 'GET', `/v1/images/${bobs}`)).status).toBe(404);
+    });
+
+    it("is refused for someone else's document, one in the trash, and nobody", async () => {
+      const id = await add(alice, doc);
+      expect(code(await link(alice, bobsDoc, id))).toEqual([404, 'not_found']);
+      await documentsService.trash(alice, second);
+      expect(code(await link(alice, second, id))).toEqual([404, 'not_found']);
+      expect((await link(null, doc, id)).status).toBe(401);
+      expect(await shownBy(id)).toEqual([doc]);
+    });
+
+    it('takes 1 to 100 ids', async () => {
+      const ids = (count: number) => Array.from({ length: count }, () => randomUUID());
+      expect((await link(alice, second, ...ids(100))).status).toBe(200);
+      for (const wrong of [[], ids(101), ['x']]) {
+        expect(code(await link(alice, second, ...wrong))).toEqual([400, 'bad_request']);
+      }
+    });
+
+    it('can not be uploaded again from there', async () => {
+      const id = randomUUID();
+      await start(alice, doc, id);
+      await link(alice, second, id);
+      expect((await start(alice, second, id)).status).toBe(201);
+      files.set(`images/${id}`, PNG);
+      await finish(alice, id);
+      expect(code(await start(alice, second, id))).toEqual([409, 'already_uploaded']);
+    });
+  });
+
+  it('that the server before `document_images` added can be opened and linked too', async () => {
+    const id = randomUUID();
+    const old = { ownerId: alice, documentId: doc, type: 'image/png', size: 1 };
+    await tableOwner.insert(images).values({ id, storageKey: `images/${id}`, ...old });
+    expect((await send(alice, 'GET', `/v1/images/${id}/file`)).status).toBe(302);
+    expect((await send(bob, 'GET', `/v1/images/${id}/file`)).status).toBe(404);
+    const second = (await documentsService.create(alice, { title: '' })).id;
+    await link(bob, bobsDoc, id);
+    await link(alice, second, id);
+    expect(await shownBy(id)).toEqual([second]);
   });
 
   describe('from a web address', () => {
@@ -303,7 +386,7 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
   it('keeps the rules in the database too', async () => {
     const id = await add(alice, doc);
     const asBob = await withUser(db, bob, (tx) => tx.select().from(images));
-    expect(asBob).toEqual([]);
+    expect(asBob.filter(({ ownerId }) => ownerId !== bob)).toEqual([]);
     const row = { id: randomUUID(), storageKey: randomUUID() };
     const denied = (work: Promise<unknown>) => expect(work).rejects.toThrow();
     await denied(
@@ -318,8 +401,26 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
     );
     await denied(withUser(db, alice, (tx) => tx.delete(images).where(eq(images.id, id))));
     await denied(withUser(db, alice, (tx) => tx.update(images).set({ documentId: bobsDoc })));
+    // The links too: not from a stranger's image, not into a stranger's document.
+    const bobs = await add(bob, bobsDoc);
+    const linkAs = (person: string, documentId: string, imageId: string) =>
+      withUser(db, person, (tx) => tx.insert(documentImages).values({ documentId, imageId }));
+    await denied(linkAs(bob, bobsDoc, id));
+    await denied(linkAs(bob, doc, bobs));
+    await denied(linkAs(bob, doc, id));
+    expect(await withUser(db, bob, (tx) => tx.select().from(documentImages))).not.toContainEqual(
+      expect.objectContaining({ imageId: id }),
+    );
+    await denied(withUser(db, alice, (tx) => tx.delete(documentImages)));
+    const canOpen = async (person: string) => {
+      const { rows } = await withUser(db, person, (tx) =>
+        tx.execute<{ yes: boolean }>(sql`select can_open_image(${id}) as yes`),
+      );
+      return rows[0]?.yes;
+    };
+    expect([await canOpen(alice), await canOpen(bob)]).toEqual([true, false]);
     const changed = await withUser(db, bob, (tx) =>
-      tx.update(images).set({ type: 'text/html', size: 1 }).returning(),
+      tx.update(images).set({ type: 'text/html', size: 1 }).where(eq(images.id, id)).returning(),
     );
     expect(changed).toEqual([]);
   });
@@ -328,7 +429,8 @@ describe.runIf(appUrl && ownerUrl)('images', () => {
     const id = await add(alice, doc);
     await tableOwner.execute(sql`delete from documents where id = ${doc}`);
     const [row] = await tableOwner.select().from(images).where(eq(images.id, id));
-    expect(row).toMatchObject({ documentId: null, storageKey: `images/${id}` });
+    expect(row).toMatchObject({ ownerId: alice, storageKey: `images/${id}` });
+    expect(await shownBy(id)).toEqual([]);
     expect((await send(alice, 'GET', `/v1/images/${id}`)).status).toBe(404);
   });
 });

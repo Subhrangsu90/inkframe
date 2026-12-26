@@ -22,6 +22,7 @@ const store: ImageStore = {
   isReady: never,
   upload: never,
   copy: never,
+  link: never,
 };
 
 const extensions: readonly EditorExtension[] = [...DEFAULT_EXTENSIONS, images(store)];

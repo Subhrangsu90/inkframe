@@ -51,6 +51,7 @@ describe('ImageTools', () => {
       isReady: async () => true,
       upload: send,
       copy: send,
+      link: async (ids) => ids,
     };
     const readOnly = signal(false);
     const { plugins, made } = createSetup([...DEFAULT_EXTENSIONS, images(store)]);

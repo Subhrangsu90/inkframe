@@ -73,6 +73,7 @@ describe('images', () => {
       isReady: vi.fn(async () => true),
       upload: wait,
       copy: wait,
+      link: vi.fn(async (ids: string[]) => ids),
     } satisfies ImageStore;
     return { store, calls };
   }
@@ -616,6 +617,82 @@ describe('images', () => {
       view.pasteHTML(`<p>a${forged}</p>`);
       view.pasteHTML(`<p data-pm-slice="0 0 []">b${forged}</p>`);
       expect(calls).toEqual([]);
+    });
+
+    describe('an image from another document', () => {
+      const NEW = '0190f3a1-7d1c-7b6e-8a52-3f5c9d2e4b11';
+      const copied = (...ids: string[]) =>
+        `<div data-pm-slice="0 0 []">${ids.map((id) => `<figure><img src="${toImageSource(id)}"></figure>`).join('')}</div>`;
+      afterEach(() => vi.useRealTimers());
+
+      it('is asked for once, and only when it is new here', async () => {
+        const { view, store, calls, onUnfinished, shape } = open([image(), p()]);
+        view.pasteHTML(copied(OLD));
+        view.pasteHTML(copied(OLD, NEW, NEW));
+        expect(store.link.mock.calls).toEqual([[[NEW]]]);
+        expect(shape()).toContain('image image');
+        expect(calls).toEqual([]);
+        expect(onUnfinished.mock.lastCall).toEqual(['sending']);
+        await settle();
+        expect(onUnfinished.mock.lastCall).toEqual([null]);
+      });
+
+      it('is not asked for when this editor has uploaded it', async () => {
+        const { view, store, run, calls } = open([p()]);
+        run(insertImages([file()]));
+        const id = idOf(view);
+        calls[0]!.done();
+        await settle();
+        view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
+        view.pasteHTML(copied(id!));
+        expect(store.link).not.toHaveBeenCalled();
+      });
+
+      it('is asked for until there is an answer, and at once when the connection is back', async () => {
+        vi.useFakeTimers();
+        const { view, store, onUnfinished } = open([p()]);
+        store.link.mockRejectedValue(new Error('offline'));
+        view.pasteHTML(copied(NEW));
+        await vi.advanceTimersByTimeAsync(10 * 60_000);
+        const asked = store.link.mock.calls.length;
+        expect(asked).toBeGreaterThan(15);
+        expect(asked).toBeLessThan(40);
+        expect(onUnfinished.mock.calls).toEqual([['sending']]);
+        store.link.mockImplementation(async (ids: string[]) => ids);
+        dispatchEvent(new Event('online'));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(onUnfinished.mock.lastCall).toEqual([null]);
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(store.link).toHaveBeenCalledTimes(asked + 1);
+      });
+
+      it('that the store has not got is given up after a minute, and holds up nobody', async () => {
+        vi.useFakeTimers();
+        const { view, store, onUnfinished } = open([p()]);
+        store.link.mockResolvedValue([]);
+        view.pasteHTML(copied(NEW));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(onUnfinished.mock.lastCall).toEqual([null]);
+        await vi.advanceTimersByTimeAsync(10 * 60_000);
+        expect(store.link).toHaveBeenCalledTimes(7);
+      });
+
+      it('is asked for in parts when there are many', async () => {
+        const { view, store } = open([p()]);
+        view.pasteHTML(copied(...Array.from({ length: 150 }, () => crypto.randomUUID())));
+        await vi.waitFor(() => expect(store.link).toHaveBeenCalledTimes(2));
+        expect(store.link.mock.calls.map(([ids]) => ids.length)).toEqual([100, 50]);
+      });
+
+      it('is not asked for any more when the editor closes', async () => {
+        vi.useFakeTimers();
+        const { view, store } = open([p()]);
+        store.link.mockRejectedValue(new Error('offline'));
+        view.pasteHTML(copied(NEW));
+        view.destroy();
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(store.link).toHaveBeenCalledOnce();
+      });
     });
 
     it('adds a dropped file between the blocks where it was dropped', () => {

@@ -635,7 +635,7 @@ The converter is plain TypeScript and runs only in the `worker` process. The bro
 | Database | Postgres 18 in Docker | Neon, Singapore |
 | Files | RustFS in Docker (decisions/0003) | Amazon S3, Singapore; staging uses Mumbai |
 | Job queue | Valkey 9 in Docker | Render Key Value (Valkey), Singapore, with disk persistence and the `noeviction` policy |
-| Email | Mailpit in Docker | Open question Q3 |
+| Email | Mailpit in Docker | Resend (D29) |
 
 - Staging deploys the branch `development`, and production will deploy `main` ([decision 0023](decisions/0023-branches.md)). Production is set up before the closed beta.
 - Staging has its own database, bucket and keys, with made-up data only. Production data never leaves production.
@@ -859,7 +859,7 @@ These are planning ranges, not promises. They include tests but not illness, hol
 | Review | Nothing | Comments first, then suggestions, mentions, notifications, version comparison |
 | Launch checks | Security review, restore drill, accessibility basics, privacy policy and terms | Library 1.0, full mobile pass |
 
-This smaller release is roughly **35–85 full-time weeks**, a judgment based on the same sizes with the right-hand column left out. Pagination and Word files are most of the uncertainty. To get feedback sooner, invite a few testers at the end of Phase 2, once the first outside security review (9.3) is done, with a clear notice that it is a test version and that they should keep their own copies.
+This smaller release is roughly **35–85 full-time weeks**, a judgment based on the same sizes with the right-hand column left out. Pagination and Word files are most of the uncertainty. To get feedback sooner, invite a few testers at the Alpha, after Phase 3, once the first outside security review (9.3) is done, with a clear notice that it is a test version and that they should keep their own copies.
 
 In the first release, the Word import report lists everything in the right-hand column as simplified. The DOCX gate applies to the supported list only.
 
@@ -939,7 +939,7 @@ DOC-01 to DOC-09, IO-01 to IO-04, ACC-01 to ACC-03, SYN-01 to SYN-04, COL-03, CO
 | Markdown, HTML and JSON | M |
 | Installable app and offline page | S |
 
-**Gate:** a document made on one computer opens on another with its images and can be restored to an older version. Account deletion leaves no rows or files. A full quota, a refused save and a lost connection each show the right message and a way to keep the text. A check confirms that localStorage and caches never hold user content, and that IndexedDB holds only unsaved edits and is empty after "Saved" and after signing out. Unsaved edits come back after the browser is killed, and never for another account. Before any tester stores documents, an outside security review of accounts, access rules, database roles and storage is done and its serious findings are fixed.
+**Gate:** a document made on one computer opens on another with its images and can be restored to an older version. Account deletion leaves no rows or files. A full quota, a refused save and a lost connection each show the right message and a way to keep the text. A check confirms that localStorage and caches never hold user content, and that IndexedDB holds only unsaved edits and is empty after "Saved" and after signing out. Unsaved edits come back after the browser is killed, and never for another account.
 
 ### Phase 3: Sharing → Alpha
 
@@ -953,7 +953,7 @@ SHR-01 to SHR-03, COL-01, COL-02, DOC-10, DOC-11.
 | Search and library views | M |
 | Convergence test suite: random edits in text, lists, tables and code by three clients, with disconnects | L |
 
-**Gate:** all clients always converge to a valid document. Before anyone can share, no typed text is lost and no block appears twice when one person changes a block's kind or moves a list item while another types in it (decision 0013). Every role is tested against every action over REST and collaboration. A removed person is disconnected within a few seconds. Before alpha users are invited, the security review covers roles, invitations and public links, and its serious findings are fixed.
+**Gate:** all clients always converge to a valid document. Before anyone can share, no typed text is lost and no block appears twice when one person changes a block's kind or moves a list item while another types in it (decision 0013). Every role is tested against every action over REST and collaboration. A removed person is disconnected within a few seconds. Before alpha users are invited, an outside security review of accounts, access rules, database roles, storage, roles, invitations and public links is done, and its serious findings are fixed.
 
 ### Phase 4: Pages
 
@@ -1203,7 +1203,7 @@ WCAG 2.1 AA in both themes. Icon buttons have labels; toggles expose their state
 | Operations | Separate keys per environment, no secrets in the repository or browser, logs without document content, dependency scanning |
 | AI | Keys on the server; provider set not to train on or keep content; no prompts stored |
 
-Get an outside security review before the first testers store documents (end of Phase 2), extend it to sharing before the alpha (Phase 3), and review again before the closed beta, before launch, and before AI and billing go live. Detailed controls belong in the Data Safety Plan.
+Get an outside security review before the first testers store documents, which is before the alpha (Phase 3, D31), and review again before the closed beta, before launch, and before AI and billing go live. Detailed controls belong in the Data Safety Plan.
 
 ### 9.4 Definition of done
 
@@ -1268,14 +1268,16 @@ The app contains no analytics. Use server totals and voluntary feedback only.
 | D25 | App on Vercel, server on Render, database on Neon, all in or near Singapore; the live connection goes straight to Render |
 | D26 | Staging is fully separate and holds only made-up data |
 | D27 | `model` and `convert` are published with the editor library, at the same version |
+| D28 | The smaller first release in 6.1 is shipped, together with "Download everything" but without restoring it (2026-12-26) |
+| D29 | Email goes through Resend (2026-12-26) |
+| D30 | Each person has 1 GB for images to start with; text doesn't count (2026-12-26) |
+| D31 | Testers are invited at the Alpha, after Phase 3. One outside security review before it covers accounts, storage and sharing (2026-12-26) |
 
 ### 11.2 Open
 
 | # | Question | Recommendation | Needed by |
 | --- | --- | --- | --- |
-| Q1 | Ship the smaller first release in 6.1, or wait for Phases 0–7? | Ship the smaller one | End of Phase 0 |
-| Q2 | Launch date | Decide from Phase 1 speed | End of Phase 1 |
-| Q3 | Email provider | Amazon SES (same account as S3) or Resend (simpler setup) | Phase 2 |
+| Q2 | Launch date | Decide from the speed of Phases 1 and 2 | End of Phase 2 |
 | Q4 | May commenters suggest edits? | Not at launch | Phase 6 |
 | Q5 | Is the library open source, and under which license? | Decide before collecting outside contributions | Phase 7 |
 | Q6 | Payment provider | A merchant of record that handles taxes (Dodo Payments or Paddle) | Phase 8 |

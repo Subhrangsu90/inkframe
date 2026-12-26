@@ -93,6 +93,18 @@ describe('the image store', () => {
     await expect(copy).rejects.toMatchObject({ problem: 'not_reachable' });
   });
 
+  it('says which images of other documents this one keeps too', async () => {
+    const path = '/v1/documents/doc/images/link';
+    const other = '0190f3a1-7d1c-4b6e-8a52-3f5c9d2e4b11';
+    answers[path] = () => Response.json({ imageIds: [ID] });
+    expect(await store.link([ID, other])).toEqual([ID]);
+    expect(calls).toEqual([{ path, body: { imageIds: [ID, other] } }]);
+    answers[path] = refuse(404, 'not_found');
+    expect(await store.link([ID])).toEqual([]);
+    answers[path] = refuse(503, 'unavailable');
+    await expect(store.link([ID])).rejects.toThrow();
+  });
+
   it('stops when the editor closes', async () => {
     status = -1;
     const stop = new AbortController();

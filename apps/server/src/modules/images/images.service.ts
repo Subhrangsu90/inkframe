@@ -4,6 +4,8 @@ import {
   type CreateImageBody,
   type Image,
   type ImageUpload,
+  type LinkedImages,
+  type LinkImagesBody,
 } from '@nib0/contracts';
 import { z } from 'zod';
 import { withUser, type Db } from '../../common/config/db';
@@ -52,18 +54,17 @@ const createImagesService = ({ db, documents, storage, fetchFile = fetchImage }:
   /** The row for a new image, or the one an earlier try made. */
   const start = async (userId: string, documentId: string, id: string): Promise<ImageRow> => {
     const row = await withUser(db, userId, async (tx) => {
-      await repository.insert(tx, {
+      const isNew = await repository.insert(tx, {
         id,
         ownerId: userId,
-        documentId,
         storageKey: `images/${id}`,
       });
+      if (isNew) await repository.show(tx, documentId, id);
+      else if (!(await repository.findShown(tx, documentId, [id])).length) return undefined;
       return repository.findById(tx, id);
     });
     // The id belongs to someone else's image, or to one in another document.
-    if (row?.ownerId !== userId || row.documentId !== documentId) {
-      throw ApiError.conflict('This image id is already used.');
-    }
+    if (row?.ownerId !== userId) throw ApiError.conflict('This image id is already used.');
     return row;
   };
 
@@ -134,6 +135,23 @@ const createImagesService = ({ db, documents, storage, fetchFile = fetchImage }:
       const type = findImageType(file);
       if (type) await files.put(row.storageKey, file, type);
       return finish(userId, row, { start: file, size: file.length });
+    },
+
+    /**
+     * Images that were pasted from other documents. Answers with those the document
+     * shows now. The others don't exist, or this person can't open them.
+     */
+    link: async (
+      userId: string,
+      documentId: string,
+      { imageIds }: LinkImagesBody,
+    ): Promise<LinkedImages> => {
+      const { documentId: found } = await documents.findToEdit(userId, documentId);
+      const shown = await withUser(db, userId, async (tx) => {
+        await repository.showReadable(tx, found, imageIds);
+        return repository.findShown(tx, found, imageIds);
+      });
+      return { imageIds: shown };
     },
 
     open: async (userId: string, id: string): Promise<Image> => toImage(await find(userId, id)),

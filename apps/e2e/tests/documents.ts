@@ -14,6 +14,8 @@ export const newDocument = async (page: Page): Promise<string> =>
 
 export const trash = (page: Page, id: string) => post(page, `/v1/documents/${id}/trash`);
 
+export const deleteForGood = (id: string) => query('delete from documents where id = $1', id);
+
 const query = async <Row>(text: string, id: string): Promise<Row[]> => {
   const client = new Client({ connectionString: ownerUrl });
   await client.connect();

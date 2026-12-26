@@ -12,9 +12,19 @@ export interface Upload {
   readonly preview: string | null;
 }
 
+/** How long to wait before asking for the images of other documents again, in seconds. */
+const WAITS = [1, 2, 4, 8, 15, 30];
+/** The most a store is asked for at once. */
+const MAX_LINKS = 100;
+
 /** The images one editor sends to the store, and what became of them. */
 export class ImageUploads {
   private readonly uploads = new Map<string, Upload>();
+  /** Images of other documents, with how often the store said that it hasn't got them. */
+  private readonly links = new Map<string, number>();
+  private isAsking = false;
+  private failures = 0;
+  private timer?: ReturnType<typeof setTimeout>;
   private readonly watchers = new Set<(id: string | null) => void>();
   private readonly stop = new AbortController();
 
@@ -24,6 +34,7 @@ export class ImageUploads {
       'online',
       () => {
         for (const [id, { problem }] of this.uploads) if (problem === 'failed') this.send(id);
+        void this.askForLinks();
       },
       { signal: this.stop.signal },
     );
@@ -59,6 +70,17 @@ export class ImageUploads {
     return id;
   }
 
+  /** Images that came from another document. Asks until the store has answered. */
+  link(ids: Iterable<string>): void {
+    for (const id of ids) if (!this.uploads.has(id)) this.links.set(id, 0);
+    void this.askForLinks();
+  }
+
+  /** Whether the store doesn't know yet that this document shows the image too. */
+  isLinking(id: string): boolean {
+    return this.links.get(id) === 0;
+  }
+
   retry(id: string): void {
     if (this.uploads.get(id)?.state === 'failed') this.send(id);
   }
@@ -69,13 +91,18 @@ export class ImageUploads {
     return problem === 'failed' || problem === 'not_reachable';
   }
 
-  /** Whether there are images that exist only in this editor. */
+  /** Whether there are images that would be lost with this editor. */
   hasUnfinished(): boolean {
-    return [...this.uploads.values()].some(({ state }) => state !== 'done');
+    return (
+      [...this.uploads.values()].some(({ state }) => state !== 'done') ||
+      [...this.links.keys()].some((id) => this.isLinking(id))
+    );
   }
 
   destroy(): void {
     this.stop.abort();
+    clearTimeout(this.timer);
+    this.links.clear();
     this.watchers.clear();
     for (const { preview } of this.uploads.values()) if (preview) URL.revokeObjectURL(preview);
     this.uploads.clear();
@@ -95,6 +122,34 @@ export class ImageUploads {
 
   private tell(id: string | null): void {
     for (const watcher of [...this.watchers]) watcher(id);
+  }
+
+  /**
+   * Without an answer it asks again until there is one. An image the store hasn't got
+   * may still be on its way there, so it asks a few times more and then gives up.
+   */
+  private async askForLinks(): Promise<void> {
+    clearTimeout(this.timer);
+    if (this.isAsking || !this.links.size || this.stop.signal.aborted) return;
+    const ids = [...this.links.keys()].slice(0, MAX_LINKS);
+    this.isAsking = true;
+    let wait: number;
+    try {
+      const linked = new Set(await this.store.link(ids));
+      this.failures = 0;
+      for (const id of ids) {
+        const refusals = (this.links.get(id) ?? 0) + 1;
+        this.links.delete(id);
+        // At the end, so that those not asked for yet come first.
+        if (!linked.has(id) && refusals <= WAITS.length) this.links.set(id, refusals);
+      }
+      wait = Math.min(...[...this.links.values()].map((refusals) => WAITS[refusals - 1] ?? 0));
+    } catch {
+      wait = WAITS[Math.min(this.failures++, WAITS.length - 1)]!;
+    }
+    this.isAsking = false;
+    if (this.links.size) this.timer = setTimeout(() => void this.askForLinks(), wait * 1000);
+    this.tell(null);
   }
 
   private async send(id: string): Promise<void> {

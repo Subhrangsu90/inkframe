@@ -1,4 +1,4 @@
-import type { Image, ImageUpload } from '@nib0/contracts';
+import type { Image, ImageUpload, LinkedImages } from '@nib0/contracts';
 import type { Request, Response } from 'express';
 import ApiResponse from '../../common/utils/api-response';
 import { currentUser } from '../auth/auth.middleware';
@@ -15,6 +15,11 @@ const createImagesController = (service: ImagesService) => ({
   copy: async (req: IdRequest, res: Response) => {
     const image = await service.copy(currentUser(req).id, req.params.id, req.body);
     ApiResponse.created<Image>(res, image);
+  },
+
+  link: async (req: IdRequest, res: Response) => {
+    const linked = await service.link(currentUser(req).id, req.params.id, req.body);
+    ApiResponse.ok<LinkedImages>(res, linked);
   },
 
   finish: async (req: IdRequest, res: Response) => {
